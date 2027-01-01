@@ -192,7 +192,7 @@ summary { cursor: pointer; width: fit-content; }
 
 @media print {
   @page { margin: 18mm; }
-  html, body, .shell.main, .panel.output {
+  :root, body, .shell.main, .panel.output {
     background: white; color: black; color-scheme: light; font: 11pt/1.5 Arial, sans-serif;
     height: auto; width: auto; max-width: none; margin: 0; padding: 0; border: 0; box-shadow: none;
   }
