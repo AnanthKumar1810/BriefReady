@@ -110,10 +110,15 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
           </>
         )}
         <div className="ai-controls">
-          <label className="check consent"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
+          <p className="muted" id="provider-privacy">
+            The public demo uses Gemini. Its billing tier is unverified. Under unpaid terms, Google may use prompts and responses to improve products and people may review them.
+            {" "}<a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer">Gemini data terms</a> vary by region.
+            Use sample text or stay in Manual Mode for sensitive work. Remove personal and confidential details before sending.
+          </p>
+          <p className="muted">BriefReady does not save messages on the server. Drafts stay in this browser until wiped or reset. On deployments configured for OpenAI, API data is excluded from training by default and abuse logs may be kept for up to 30 days by default.</p>
+          <label className="check consent"><input type="checkbox" aria-describedby="provider-privacy" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
             <span>Send redacted message for AI draft analysis</span>
           </label>
-          <p className="muted">BriefReady does not save messages on the server. Drafts stay in this browser until wiped or reset. OpenAI API data is excluded from training by default. Abuse monitoring logs may be kept for up to 30 days by default. Gemini has separate data terms.</p>
           {unmasked.length > 0 && <p className="warning-text">Unchecked details will be included if you send this message.</p>}
           <button className="button secondary" disabled={!consent || !validLength || analyzing} aria-busy={analyzing}
             onClick={() => requestDraft({ ...preview, optIn: consent })}>

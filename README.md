@@ -30,7 +30,9 @@ Copy `.env.example` to `.env.local` only if you need a new file. Set `AI_PROVIDE
 
 BriefReady does not persist client messages on the server. Drafts stay in the browser until reset or wiped. The browser previews detected phone numbers, email addresses, UPI IDs and credentials. Inspect the preview before consenting. Patterns can miss private details, and anything you unmask is sent. Budget and bank account masking are optional code settings that are off in the UI. Anyone with access to your browser profile or exported JSON may be able to read the draft. **Wipe Local Data** removes the saved BriefReady session on this origin. It cannot delete downloaded copies or provider logs.
 
-After opt-in, the analysis route sends the preview to the configured provider. OpenAI does not train on API data by default. The OpenAI Responses request sets `store: false`. [OpenAI's data controls](https://developers.openai.com/api/docs/guides/your-data/) explain that default abuse-monitoring logs may contain prompts and responses and are retained for up to 30 days, or longer when legally required. Eligible organizations can have different controls. Review [Gemini API terms](https://ai.google.dev/gemini-api/terms) for Google's data practices, including differences between paid and unpaid use.
+**The public demo uses Gemini.** The Google Cloud billing tier is unverified. Use fictional examples and keep personal, sensitive or confidential material in Manual Mode. Under [Gemini API terms](https://ai.google.dev/gemini-api/terms), unpaid inputs and outputs may be used for product improvement and human review. Paid-service terms exclude product improvement and permit limited logging for safety and legal purposes. Regional exceptions apply. No fixed Gemini retention period is asserted here.
+
+After opt-in, the analysis route sends the preview to one configured provider. OpenAI does not train on API data by default. The OpenAI Responses request sets `store: false`. [OpenAI's data controls](https://developers.openai.com/api/docs/guides/your-data/) explain that default abuse-monitoring logs may contain prompts and responses and are retained for up to 30 days, or longer when legally required. Eligible organizations can have different controls.
 
 ## Architecture
 
@@ -70,7 +72,7 @@ The team compared the release with the submitted nine-page **BriefReady: Evidenc
 
 | Area | Round 1 baseline | Shipped behavior and reason |
 | --- | --- | --- |
-| Provider and timeout (pp. 5–7) | OpenAI GPT-5.4 mini, 8 seconds | Gemini 3.1 Flash-Lite served the live checks. OpenAI remains configurable. The 25-second provider deadline and 30-second browser backstop allow slower responses. Manual review remains available. |
+| Provider and timeout (pp. 5–7) | OpenAI GPT-5.4 mini, 8 seconds | Gemini 3.1 Flash-Lite served the live checks. The OpenAI adapter remains in `src/lib/draft-extraction.ts`. Provider selection lets the demo use its configured Gemini credentials without changing the review rules. The 25-second provider deadline and 30-second browser backstop allow slower responses. Manual review remains available. |
 | Implementation choices (pp. 4–5, 8) | Booking and shop examples, more comparisons planned | Booking, shops, portals and CMS now have options. A labels B “Proposed exclusion — needs client confirmation” and asks the client to avoid treating a suggestion as a decision. |
 | Evidence (pp. 3, 6) | Map quote offsets back to the original message | AI highlights stay on the submitted preview so masking cannot move them. Normalized matches and repeated-quote warnings help reviewers inspect wording. |
 | Missing details and language (pp. 4–6) | General omissions and selected negations | Five dimensions run in both modes. Selected Telugu-English and Hinglish cues, questions, reversals and benign idioms are scoped to nearby clauses to reduce incorrect commitments. |
@@ -78,7 +80,7 @@ The team compared the release with the submitted nine-page **BriefReady: Evidenc
 | Ranking and output (pp. 3–7) | Rank by affected work with urgency and ownership tie-breaks. Separate client and developer lists. | Editable links determine impact. Ties keep input order. Reviewers edit cards and regenerate a single checklist. Manual claims can be approved without a quote. Open choices require review before pricing. |
 | Stack and protection (pp. 5–7) | shadcn/ui and Vercel Firewall IP throttling | Custom React controls and Tailwind CSS. The IP limiter is per instance. Vercel reported active mitigations and no custom rules at release. |
 
-**Limits.** There is no reverse phrase-to-all-tasks lookup, dedicated gap dismissal, staged progress or dedicated cancel button. The UI describes both providers without dynamically naming the active one before consent. Question relevance and meaning still need human review. The release checks ran locally without a GitHub Actions workflow. The proposed explicit requirement recall, top-question accuracy and freelancer timing targets remain unmeasured. No independent blind teammate cases were supplied.
+**Limits.** There is no reverse phrase-to-all-tasks lookup, dedicated gap dismissal, staged progress or dedicated cancel button. The public demo disclosure is static. Update it if the demo changes provider. Question relevance and meaning still need human review. The release checks ran locally without a GitHub Actions workflow. The proposed explicit requirement recall, top-question accuracy and freelancer timing targets remain unmeasured. No independent blind teammate cases were supplied.
 
 ## Verification and evaluation
 
