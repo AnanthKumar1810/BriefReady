@@ -80,8 +80,10 @@ The original proposal is absent from the repository. The table uses the supplied
 
 ## Verification and evaluation
 
+On a fresh clone, generate the Next.js route types before running TypeScript. This supplies the layout types even if you have never started the dev server.
+
 ```sh
-npx tsc --noEmit && npm run lint && npm test && npm run eval && npm run build
+npx next typegen && npx tsc --noEmit && npm run lint && npm test && npm run eval && npm run build
 ```
 
 The [offline report](eval/RESULTS.md) and [scored records](eval/results.json) cover **30/30 cases scored, 0 unscored**. The runner builds deterministic candidate fixtures, including deliberately unsupported claims. No model is called for these results. The [fixture file](eval/cases.json) contains 10 `tuning` and 20 `held_out` cases.
@@ -108,7 +110,7 @@ The checklist stress test simulates approval of every claim. It exposed one tuni
 **Slice 9 Adversarial Regression Probe (6 cases)** · 6/6 regression cases passed. **Synthetic instruction overrides** · 4/4 synthetic injection tests blocked. Both sets are separate from the split totals. The override tests measure whether the specified candidates were flagged, downgraded and kept out of the simulated checklist. They do not establish general protection.
 
 - `npm run eval:live` sends the 20 held-out prompts to the configured provider and overwrites [the saved live report](eval/RESULTS.live.md) and [responses](eval/results.live.json). Save a copy first if needed.
-- `npm run eval -- --replay` rechecks the saved live responses locally and writes [the replay report](eval/RESULTS.replay.md) and [JSON](eval/results.replay.json). The historical Gemini responses differ from the offline synthetic drafts.
+- `npm run eval -- --replay` rechecks the saved live responses locally and writes [the replay report](eval/RESULTS.replay.md) and [JSON](eval/results.replay.json). The historical Gemini responses differ from the offline synthetic drafts. The original product PDF cites the old filenames. Its supporting data is archived in [RESULTS.live.md](eval/RESULTS.live.md) and [results.live.json](eval/results.live.json) at commit [dd8989a](https://github.com/AnanthKumar1810/BriefReady/tree/dd8989a/eval).
 - `npm run test:smoke` runs the production build in Chromium. Use system Chromium, set `BRIEFREADY_CHROMIUM` or install Playwright's Chromium.
 
 ## Post-hackathon roadmap
