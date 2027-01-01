@@ -99,3 +99,8 @@ describe("human approval", () => {
     });
   });
 });
+
+it.each([{ title: "New" }, { detail: "Changed" }, { exactQuote: null }, { category: "Excluded" as const },
+  { impactedTaskIds: [] }, { implementationOpen: true }])("expires both approval fields on %o", patch => {
+  expect(editClaim(verifiedClaim, patch)).toMatchObject({ approvalState: "needs_reapproval", meaningConfirmedByHuman: false });
+});

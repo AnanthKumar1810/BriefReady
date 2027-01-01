@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { LlmCandidateClaimSchema, LlmCandidateQuestionSchema, type VerifiedClaim } from "./schemas";
 import { detectAndRedactPii } from "./redactor";
-import { detectImplementationFork, inspectClaimEvidence } from "./trust-gate";
+import { downgradeFlags, detectImplementationFork, inspectClaimEvidence } from "./trust-gate";
 
 export const sessionKey = "briefready:session:v1";
 export const maxSessionSize = 4_000_000;
@@ -90,8 +90,6 @@ export function exportSessionJson(session: Session) {
   return raw;
 }
 
-const blocking = new Set(["question_detected", "scope_reversal", "unverified_quote", "negation_detected", "hinglish_exclusion", "prompt_injection_suspected"]);
-
 export function importSessionJson(raw: string, origin: "file" | "browser" = "file"): RestoreResult {
   try {
     if (new Blob([raw]).size > maxSessionSize) throw new Error();
@@ -108,11 +106,10 @@ export function importSessionJson(raw: string, origin: "file" | "browser" = "fil
       if (claim.approvalState !== "approved") return { ...claim, meaningConfirmedByHuman: false };
       const reasons: string[] = [];
       if (!claim.meaningConfirmedByHuman) reasons.push("human confirmation is missing");
-      if (claim.category === "Confirmed") {
-        if (claim.quoteStatus !== "verified") reasons.push("the quote could not be verified");
-        const warnings = claim.trustFlags.filter(flag => blocking.has(flag));
-        if (warnings.length) reasons.push("check the source wording (" + warnings.join(", ") + ")");
-      }
+      const warnings = claim.trustFlags.filter(flag =>
+        flag === "unverified_quote" || flag === "prompt_injection_suspected" ||
+        (claim.category === "Confirmed" && downgradeFlags.has(flag)));
+      if (warnings.length) reasons.push("check the source wording (" + warnings.join(", ") + ")");
       if (!reasons.length) return claim;
       history.push(audit("Approval Requires Review", claim.title.slice(0, 150) + " — " + reasons.join(", ")));
       return { ...claim, approvalState: "needs_reapproval", meaningConfirmedByHuman: false };
@@ -134,5 +131,10 @@ export function loadSession(): RestoreResult | null {
 }
 
 export function clearAllLocalData() {
-  localStorage.removeItem(sessionKey);
+  try {
+    localStorage.removeItem(sessionKey);
+    return true;
+  } catch {
+    return false;
+  }
 }

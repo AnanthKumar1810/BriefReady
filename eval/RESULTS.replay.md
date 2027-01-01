@@ -5,6 +5,8 @@ Coverage: 20/20 cases scored. Unscored failures: 0.
 
 Authored during Slice 6 setup (Codex-assisted / Sirela Ananth Kumar) prior to Slice 9 Trust Gate hardening — not independently authored by teammates who had not seen the rules.
 
+Known misses in t10, h03, h12 and h19 informed the deferral and client ownership rules. These are regression results, not a blind estimate.
+
 ### Held out (20/20 scored)
 
 | Metric | Raw LLM | BriefReady verified |

@@ -1,4 +1,6 @@
 import { z } from "zod";
+// Avoid Zod’s dynamic-code capability probe under the browser CSP.
+if (typeof window !== "undefined") z.config({ jitless: true });
 
 export const ClaimCategorySchema = z.enum([
   "Confirmed",
@@ -43,6 +45,9 @@ export type QuoteVerificationStatus =
   | "not_applicable";
 
 export type TrustFlag =
+  | "scope_deferred"
+  | "client_owned"
+  | "multiple_quote_matches"
   | "quote_unverified"
   | "quote_not_found"
   | "source_conflict"
@@ -75,6 +80,8 @@ export type VerifiedClaim = z.infer<typeof LlmCandidateClaimSchema> & {
   source: "ai" | "human";
   quoteStatus: QuoteVerificationStatus;
   quoteOffsets: QuoteOffsets | null;
+  // In-memory only. Restored drafts use the re-verified saved source.
+  evidenceSource?: string;
   trustFlags: TrustFlag[];
   trustEvidence?: { flag: TrustFlag; offsets: QuoteOffsets }[];
   implementationForks: ImplementationFork[];

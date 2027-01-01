@@ -94,3 +94,15 @@ it("does not make a hallucinated address match through redaction", () => {
     ok: true, session: { claims: [{ approvalState: "needs_reapproval", quoteStatus: "not_found" }] },
   });
 });
+
+it.each(["Excluded", "Unclear", "Missing"] as const)("rejects a forged quote even for %s", category => {
+  const session = fixture();
+  Object.assign(session.claims[0], { category, exactQuote: "invented" });
+  const raw = exportSessionJson(session);
+  localStorage.setItem(sessionKey, raw);
+  for (const restored of [loadSession(), importSessionJson(raw)]) {
+    expect(restored).toMatchObject({ ok: true, session: { claims: [{
+      quoteStatus: "not_found", approvalState: "needs_reapproval", meaningConfirmedByHuman: false,
+    }] } });
+  }
+});

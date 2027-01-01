@@ -1,10 +1,9 @@
 import type { verifyExtraction } from "@/lib/trust-gate";
-import type { QuoteOffsets, RankedQuestion, VerifiedClaim } from "@/lib/schemas";
+import type { RankedQuestion, VerifiedClaim } from "@/lib/schemas";
 
 export type DraftInput = {
   message: string;
   optIn: boolean;
-  toSourceOffsets: (offsets: QuoteOffsets) => QuoteOffsets | null;
 };
 
 export type Comparison = ReturnType<typeof verifyExtraction>["beforeVerification"];

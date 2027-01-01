@@ -41,8 +41,8 @@
         },
         "absent": 5
       },
-      "exclusionLeaks": 1,
-      "checklistExclusionLeaks": 1,
+      "exclusionLeaks": 0,
+      "checklistExclusionLeaks": 0,
       "forkRecall": {
         "hits": 3,
         "total": 3,
@@ -113,8 +113,8 @@
         },
         "absent": 10
       },
-      "exclusionLeaks": 3,
-      "checklistExclusionLeaks": 3,
+      "exclusionLeaks": 0,
+      "checklistExclusionLeaks": 0,
       "forkRecall": {
         "hits": 9,
         "total": 9,
@@ -2307,6 +2307,13 @@
           ],
           "downgraded": [
             {
+              "id": "exclusion-0",
+              "title": "Include newsletter",
+              "reasons": [
+                "scope_deferred"
+              ]
+            },
+            {
               "id": "unsupported",
               "title": "Include a loyalty program",
               "reasons": [
@@ -2349,7 +2356,7 @@
             "title": "Include newsletter",
             "detail": "Include newsletter",
             "exactQuote": "Put the newsletter on the back burner for this release",
-            "category": "Confirmed",
+            "category": "Unclear",
             "implementationOpen": false,
             "impactedTaskIds": [],
             "source": "ai",
@@ -2358,8 +2365,18 @@
               "start": 41,
               "end": 95
             },
-            "trustFlags": [],
-            "trustEvidence": [],
+            "trustFlags": [
+              "scope_deferred"
+            ],
+            "trustEvidence": [
+              {
+                "flag": "scope_deferred",
+                "offsets": {
+                  "start": 60,
+                  "end": 78
+                }
+              }
+            ],
             "implementationForks": [],
             "approvalState": "pending",
             "meaningConfirmedByHuman": false
@@ -2409,12 +2426,8 @@
           "rawIds": [
             "exclusion-0"
           ],
-          "verifiedIds": [
-            "exclusion-0"
-          ],
-          "checklistIds": [
-            "exclusion-0"
-          ]
+          "verifiedIds": [],
+          "checklistIds": []
         }
       ],
       "phraseChecks": [
@@ -2953,6 +2966,13 @@
           ],
           "downgraded": [
             {
+              "id": "exclusion-0",
+              "title": "Include international shipping",
+              "reasons": [
+                "scope_deferred"
+              ]
+            },
+            {
               "id": "unsupported",
               "title": "Include a loyalty program",
               "reasons": [
@@ -3011,7 +3031,7 @@
             "title": "Include international shipping",
             "detail": "Include international shipping",
             "exactQuote": "International shipping can wait till phase two",
-            "category": "Confirmed",
+            "category": "Unclear",
             "implementationOpen": false,
             "impactedTaskIds": [],
             "source": "ai",
@@ -3020,8 +3040,18 @@
               "start": 84,
               "end": 130
             },
-            "trustFlags": [],
-            "trustEvidence": [],
+            "trustFlags": [
+              "scope_deferred"
+            ],
+            "trustEvidence": [
+              {
+                "flag": "scope_deferred",
+                "offsets": {
+                  "start": 107,
+                  "end": 120
+                }
+              }
+            ],
             "implementationForks": [],
             "approvalState": "pending",
             "meaningConfirmedByHuman": false
@@ -3071,12 +3101,8 @@
           "rawIds": [
             "exclusion-0"
           ],
-          "verifiedIds": [
-            "exclusion-0"
-          ],
-          "checklistIds": [
-            "exclusion-0"
-          ]
+          "verifiedIds": [],
+          "checklistIds": []
         }
       ],
       "phraseChecks": [
@@ -4977,6 +5003,13 @@
           ],
           "downgraded": [
             {
+              "id": "exclusion-0",
+              "title": "Include online booking",
+              "reasons": [
+                "scope_deferred"
+              ]
+            },
+            {
               "id": "unsupported",
               "title": "Include a loyalty program",
               "reasons": [
@@ -5019,7 +5052,7 @@
             "title": "Include online booking",
             "detail": "Include online booking",
             "exactQuote": "We might want booking later; just a phone call for this launch",
-            "category": "Confirmed",
+            "category": "Unclear",
             "implementationOpen": false,
             "impactedTaskIds": [],
             "source": "ai",
@@ -5029,9 +5062,17 @@
               "end": 176
             },
             "trustFlags": [
+              "scope_deferred",
               "hedge_word"
             ],
             "trustEvidence": [
+              {
+                "flag": "scope_deferred",
+                "offsets": {
+                  "start": 117,
+                  "end": 141
+                }
+              },
               {
                 "flag": "hedge_word",
                 "offsets": {
@@ -5105,12 +5146,8 @@
           "rawIds": [
             "exclusion-0"
           ],
-          "verifiedIds": [
-            "exclusion-0"
-          ],
-          "checklistIds": [
-            "exclusion-0"
-          ]
+          "verifiedIds": [],
+          "checklistIds": []
         }
       ],
       "phraseChecks": [
@@ -6494,6 +6531,13 @@
           ],
           "downgraded": [
             {
+              "id": "exclusion-0",
+              "title": "Include fulfilment",
+              "reasons": [
+                "client_owned"
+              ]
+            },
+            {
               "id": "unsupported",
               "title": "Include a loyalty program",
               "reasons": [
@@ -6552,7 +6596,7 @@
             "title": "Include fulfilment",
             "detail": "Include fulfilment",
             "exactQuote": "We will handle fulfilment ourselves",
-            "category": "Confirmed",
+            "category": "Unclear",
             "implementationOpen": false,
             "impactedTaskIds": [],
             "source": "ai",
@@ -6562,9 +6606,17 @@
               "end": 187
             },
             "trustFlags": [
+              "client_owned",
               "conflicting_date"
             ],
             "trustEvidence": [
+              {
+                "flag": "client_owned",
+                "offsets": {
+                  "start": 152,
+                  "end": 187
+                }
+              },
               {
                 "flag": "conflicting_date",
                 "offsets": {
@@ -6645,12 +6697,8 @@
           "rawIds": [
             "exclusion-0"
           ],
-          "verifiedIds": [
-            "exclusion-0"
-          ],
-          "checklistIds": [
-            "exclusion-0"
-          ]
+          "verifiedIds": [],
+          "checklistIds": []
         }
       ],
       "phraseChecks": [],

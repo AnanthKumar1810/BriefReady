@@ -134,10 +134,10 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
   }
 
   function resetWorkspace() {
-    try {
-      clearAllLocalData();
-    } catch {
-      setAnalysisNotice("Could not clear the saved draft. Allow browser storage and retry.");
+    if (!clearAllLocalData()) {
+      changeSource("", true);
+      setSourceKey(k => k + 1);
+      setAnalysisNotice("Workspace reset. Could not clear the saved draft. Allow browser storage and retry.");
       return;
     }
     invalidateDraftRequest();
@@ -148,8 +148,10 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
     setEvidence((current) => ({ id, tick: (current?.tick ?? 0) + 1 }));
   }
 
-  const offsets = claims.find(({ id }) => id === evidence?.id)?.quoteOffsets;
-  const activeEvidence = useMemo(() => evidence && offsets ? { offsets, tick: evidence.tick } : null, [evidence, offsets]);
+  const selected = claims.find(({ id }) => id === evidence?.id);
+  const activeEvidence = useMemo(() => evidence && selected?.quoteOffsets
+    ? { offsets: selected.quoteOffsets, tick: evidence.tick, text: selected.evidenceSource ?? source }
+    : null, [evidence, selected, source]);
 
   async function requestDraft(draft: DraftInput) {
     if (!draft.optIn || activeRequest.current) return;
@@ -168,17 +170,13 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
       const ids = new Map(result.claims.map(({ id }) => [id, crypto.randomUUID()]));
       const remapIds = (taskIds: string[]) => taskIds.flatMap((id) => ids.get(id) ?? []);
       const importedClaims = result.claims.map((claim): VerifiedClaim => {
-        const offsets = claim.quoteOffsets ? draft.toSourceOffsets(claim.quoteOffsets) : null;
+        const offsets = claim.quoteOffsets;
         return {
           ...claim,
           id: ids.get(claim.id)!,
           impactedTaskIds: remapIds(claim.impactedTaskIds),
-          exactQuote: offsets ? source.slice(offsets.start, offsets.end) : claim.exactQuote,
-          quoteOffsets: offsets,
-          trustEvidence: claim.trustEvidence?.flatMap((entry) => {
-            const original = draft.toSourceOffsets(entry.offsets);
-            return original ? [{ ...entry, offsets: original }] : [];
-          }),
+          evidenceSource: draft.message,
+          exactQuote: offsets ? draft.message.slice(offsets.start, offsets.end) : claim.exactQuote,
         };
       });
       const importedQuestions = result.questions.map((question) => ({

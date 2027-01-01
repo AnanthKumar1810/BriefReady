@@ -14,7 +14,7 @@ const sampleLabels = ["Salon website", "Boutique shop", "Clinic redesign"];
 type Props = {
   source: string;
   changeSource: (value: string, newProject?: boolean) => void;
-  evidence: { offsets: QuoteOffsets; tick: number } | null;
+  evidence: { text: string; offsets: QuoteOffsets; tick: number } | null;
   requestDraft: (draft: DraftInput) => void;
   analyzing: boolean;
   hasDraft: boolean;
@@ -28,37 +28,13 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
   const [activeSample, setActiveSample] = useState<string | null>(null);
   const findings = useMemo(() => detectAndRedactPii(source).findings, [source]);
   const preview = useMemo(() => {
-    const text: string[] = [];
-    const positions: QuoteOffsets[] = [];
-    const visible = new Set(unmasked);
-    let cursor = 0;
-    function appendOriginal(end: number) {
-      text.push(source.slice(cursor, end));
-      for (; cursor < end; cursor++) positions.push({ start: cursor, end: cursor + 1 });
-    }
-    for (const finding of findings) {
-      if (visible.has(finding.id)) continue;
-      appendOriginal(finding.start);
-      text.push(finding.placeholder);
-      for (let i = 0; i < finding.placeholder.length; i++) {
-        positions.push({ start: finding.start, end: finding.end });
+    let text = source;
+    for (const finding of [...findings].reverse()) {
+      if (!unmasked.includes(finding.id)) {
+        text = text.slice(0, finding.start) + finding.placeholder + text.slice(finding.end);
       }
-      cursor = finding.end;
     }
-    appendOriginal(source.length);
-    const fullText = text.join("");
-    const leading = fullText.length - fullText.trimStart().length;
-    const message = fullText.trim();
-
-    return {
-      message,
-      toSourceOffsets({ start, end }: QuoteOffsets) {
-        // The server indexes the trimmed, redacted message. Convert back to the
-        // original locally, expanding any matched placeholder to its source span.
-        if (start < 0 || end <= start || end > message.length) return null;
-        return { start: positions[leading + start].start, end: positions[leading + end - 1].end };
-      },
-    };
+    return { message: text.trim() };
   }, [source, findings, unmasked]);
   const validLength = !truncated && preview.message.length >= 10 && preview.message.length <= 12_000;
   const markRef = useRef<HTMLElement>(null);
@@ -66,13 +42,13 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
     if (evidence) markRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [evidence]);
 
-  function update(value: string, sample: string | null = null) {
+  function update(value: string, sample: string | null = null, replace = false) {
     setTruncated(value.length > 12_000);
     setActiveSample(sample);
-    if (source !== value || sample !== null) {
+    if (replace || source !== value || sample !== null) {
       setConsent(false);
       setUnmasked([]);
-      changeSource(value, sample !== null);
+      changeSource(value, replace || sample !== null || !value);
     }
   }
 
@@ -84,6 +60,14 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
       </div>
       <label htmlFor="source-message" className="sr-only">Paste the client message</label>
       <textarea id="source-message" className="source-input" value={source}
+        onPaste={event => {
+          const { selectionStart, selectionEnd } = event.currentTarget;
+          const text = event.clipboardData.getData("text/plain");
+          if (source && text && selectionStart === 0 && selectionEnd === source.length) {
+            event.preventDefault();
+            update(text.replace(/\r\n?/g, "\n"), null, true);
+          }
+        }}
         placeholder="Paste the client message here…" onChange={(event) => update(event.target.value)} />
       <div className="source-meta"><span>{source.length === 12000 ? "Character limit reached" : hasDraft ? "Changing the message clears this review" : "Paste or type here"}</span><span>{source.length.toLocaleString("en-US")} / 12,000</span></div>
       {truncated && <p className="warning-text" role="alert">The end of your message was cut off. Please shorten your message before sending.</p>}
@@ -99,9 +83,9 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
         <section className="inset evidence" aria-label="Source evidence">
           <h3><ScanLine size={16} aria-hidden /> Source evidence</h3>
           <div className="evidence-text" tabIndex={0}>
-            {source.slice(0, evidence.offsets.start)}
-            <mark ref={markRef}>{source.slice(evidence.offsets.start, evidence.offsets.end)}</mark>
-            {source.slice(evidence.offsets.end)}
+            {evidence.text.slice(0, evidence.offsets.start)}
+            <mark ref={markRef}>{evidence.text.slice(evidence.offsets.start, evidence.offsets.end)}</mark>
+            {evidence.text.slice(evidence.offsets.end)}
           </div>
         </section>
       )}
@@ -127,8 +111,9 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
         )}
         <div className="ai-controls">
           <label className="check consent"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-            <span>Send redacted message for AI draft analysis (BriefReady&apos;s server stores nothing)</span>
+            <span>Send redacted message for AI draft analysis</span>
           </label>
+          <p className="muted">BriefReady does not save messages on the server. Drafts stay in this browser until wiped or reset. OpenAI API data is excluded from training by default. Abuse monitoring logs may be kept for up to 30 days by default. Gemini has separate data terms.</p>
           {unmasked.length > 0 && <p className="warning-text">Unchecked details will be included if you send this message.</p>}
           <button className="button secondary" disabled={!consent || !validLength || analyzing} aria-busy={analyzing}
             onClick={() => requestDraft({ ...preview, optIn: consent })}>

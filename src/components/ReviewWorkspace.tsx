@@ -64,7 +64,7 @@ export function ReviewWorkspace({ report, source, claims, ranked, selectedId, sh
               : "Paste a client message or try a sample to see a requirement next to its source."}</p>
         </div>
       )}
-      <div className="claims">{visible.map((claim) => <ClaimCard key={claim.id} claim={claim} source={source}
+      <div className="claims">{visible.map((claim) => <ClaimCard key={claim.id} claim={claim} source={claim.evidenceSource ?? source}
         selected={selectedId === claim.id} onSelect={() => showEvidence(claim.id)} onUpdate={updateClaim} />)}</div>
       <QuestionsPanel claims={claims} questions={ranked} addQuestion={addQuestion} updateImpacts={updateImpacts} />
     </section>

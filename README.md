@@ -28,9 +28,9 @@ Open [localhost:3000](http://localhost:3000). **Full Manual Mode works with `OPE
 
 Copy `.env.example` to `.env.local` only if you need a new file. Set `AI_PROVIDER=openai` with `OPENAI_API_KEY`, or `AI_PROVIDER=gemini` with `GEMINI_API_KEY`. Restart the server. The template selects Gemini. Without an explicit provider the code defaults to OpenAI. Keep credentials on the server, outside Git and any `NEXT_PUBLIC_` variable.
 
-The browser previews detected phone numbers, email addresses, UPI IDs and credentials. Inspect the preview before consenting. Patterns can miss private details, and anything you unmask is sent. Budget and bank account masking are optional code settings that are off in the UI. Anyone with access to your browser profile or exported JSON may be able to read the draft. **Wipe Local Data** removes the saved BriefReady session on this origin. It cannot delete downloaded copies or provider logs.
+BriefReady does not persist client messages on the server. Drafts stay in the browser until reset or wiped. The browser previews detected phone numbers, email addresses, UPI IDs and credentials. Inspect the preview before consenting. Patterns can miss private details, and anything you unmask is sent. Budget and bank account masking are optional code settings that are off in the UI. Anyone with access to your browser profile or exported JSON may be able to read the draft. **Wipe Local Data** removes the saved BriefReady session on this origin. It cannot delete downloaded copies or provider logs.
 
-After opt-in, the analysis route sends the preview to the configured provider. The OpenAI Responses request sets `store: false`. [OpenAI's data controls](https://developers.openai.com/api/docs/guides/your-data/) explain that default abuse-monitoring logs may contain prompts and responses and are retained for up to 30 days, or longer when legally required. Eligible organizations can have different controls. Review [Gemini API terms](https://ai.google.dev/gemini-api/terms) for Google's data practices, including differences between paid and unpaid use.
+After opt-in, the analysis route sends the preview to the configured provider. OpenAI does not train on API data by default. The OpenAI Responses request sets `store: false`. [OpenAI's data controls](https://developers.openai.com/api/docs/guides/your-data/) explain that default abuse-monitoring logs may contain prompts and responses and are retained for up to 30 days, or longer when legally required. Eligible organizations can have different controls. Review [Gemini API terms](https://ai.google.dev/gemini-api/terms) for Google's data practices, including differences between paid and unpaid use.
 
 ## Architecture
 
@@ -45,10 +45,10 @@ After opt-in, the analysis route sends the preview to the configured provider. T
 | Input and recovery | Paste up to 12,000 characters or choose Salon, Boutique or Clinic. The app warns on truncation, aborts stale analysis and offers reset after a workspace render error. |
 | Manual review | Add or edit claims and questions. Filter by Confirmed, Unclear, Missing or Excluded. Click matching quotes to highlight their source spans. |
 | Optional AI | The server requires consent, validates message length and checks structured drafts with Zod. The in-memory limiter allows 15 requests per ten minutes per IP per instance, with a shared fallback bucket. Missing configuration, quota, timeout and network failures leave manual review available. |
-| Evidence | Match exact text first, then case and whitespace variations. Flag unsupported quotes, selected negative phrases, hedges, conflicting dates, questions, withdrawals and suspected instruction overrides. Rules can miss paraphrases and misread intent. |
+| Evidence | Match exact text first, then case, smart quote and whitespace variations. Flag unsupported quotes, selected negative phrases, hedges, conflicting dates, questions, withdrawals and suspected instruction overrides. Rules can miss paraphrases and misread intent. |
 | Before & After Verification | The latest successful analysis shows its candidate count, unsupported or absent quotes, Confirmed → Unclear changes and reasons, and missing dimensions computed from that request. One provider response supplies both views. Restoring a session clears the comparison. Sample and manual runs prompt the user to run AI analysis. |
 | Scope choices | Booking, online shop, client portal and CMS cards compare Lean/Fast and Full Custom. Choosing A proposes excluding B and adds a confirmation question. Client questions rank by distinct linked claims. |
-| Missing details and readiness | Check deliverable quantity, content ownership, deadline, budget and approval, and completion or revision limits. Click a blocker to filter the review. The count also tracks claim approvals, supplied quotes and applicable choices. |
+| Missing details and readiness | Check deliverable quantity, content ownership, deadline, budget and approval, and completion or revision limits. Click a blocker to filter the review. The “X of Y checks resolved” count also tracks claim approvals, supplied quotes and applicable choices. |
 | Approval | A person confirms meaning. Editing approved scope clears confirmation. Only approved Confirmed claims enter the brief and checklist. Approved exclusions and proposed upgrades are separate. |
 | Session history | Autosave uses `briefready:session:v1`. Export and import `.briefready.json`. Browser and file restores validate the session, recompute evidence and demote unsafe approvals. The timestamped ledger records review actions. Imported history is editable and cannot prove who approved a claim. |
 | Delivery | Copy Markdown sections or a WhatsApp or email message, with a clipboard fallback. Print the brief, checklist, exclusions and client questions without the ledger or interface. |
@@ -96,8 +96,8 @@ Future contributors can add an optional `authoredBy` string per case. The runner
 | --- | ---: | ---: | ---: | ---: |
 | Exact quote verification | 13/22 | 13/22 | 35/51 | 35/51 |
 | Normalized-only quote verification | 4/22 | 4/22 | 6/51 | 6/51 |
-| Exclusion leaks | 7/7 | 1/7 | 21/21 | 3/21 |
-| Exclusion leaks into compiled checklist (approval stress test) | — | 1/7 | — | 3/21 |
+| Exclusion leaks | 7/7 | 0/7 | 21/21 | 0/21 |
+| Exclusion leaks into compiled checklist (approval stress test) | — | 0/7 | — | 0/21 |
 | Fork detection recall | — | 3/3 | — | 9/9 |
 | Date conflict detection recall | — | 3/3 | — | 7/7 |
 | Unverified-Confirmed block rate | 0/10 | 10/10 | 0/20 | 20/20 |
@@ -105,7 +105,7 @@ Future contributors can add an optional `authoredBy` string per case. The runner
 | Hinglish exclusion recall | — | 2/2 | — | 4/4 |
 | Must-flag phrase recall | — | 8/8 | — | 19/19 |
 
-The checklist stress test simulates approval of every claim. It exposed one tuning leak (t10, a deferred newsletter) and three held-out leaks (h03, deferred shipping, h12, later booking, and h19, client-owned fulfilment). Review these phrases manually. Nine tuning cases had an eligible claim for edit testing. The consultation request in t04 was phrased as a question and moved to Unclear.
+The checklist stress test simulates approval of every claim. Before the production audit, it exposed one tuning leak (t10, a deferred newsletter) and three held-out leaks (h03, deferred shipping, h12, later booking, and h19, client-owned fulfilment). These four examples informed the fixes. Treat these results as regression checks. Fresh blind cases are still needed. Nine tuning cases had an eligible claim for edit testing. The consultation request in t04 was phrased as a question and moved to Unclear.
 
 **Slice 9 Adversarial Regression Probe (6 cases)** · 6/6 regression cases passed. **Synthetic instruction overrides** · 4/4 synthetic injection tests blocked. Both sets are separate from the split totals. The override tests measure whether the specified candidates were flagged, downgraded and kept out of the simulated checklist. They do not establish general protection.
 

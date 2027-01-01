@@ -6,9 +6,12 @@ import { proposal, detectImplementationFork, inspectClaimEvidence } from "@/lib/
 type ClaimFields = Pick<VerifiedClaim, "title" | "detail" | "category" | "exactQuote">;
 
 const warningLabels: Record<TrustFlag, string> = {
+  multiple_quote_matches: "Quote appears more than once. Check the highlighted occurrence.",
   quote_unverified: "Quote not found in message",
   quote_not_found: "Quote not found in message",
   source_conflict: "Conflicting source details",
+  scope_deferred: "This may be for a later phase.",
+  client_owned: "The client may be handling this work.",
   unverified_quote: "Quote not found in message",
   prompt_injection_suspected: "Possible instructions to the AI. Check the client request carefully.",
   missing_quote: "No source quote added",

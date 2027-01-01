@@ -1,11 +1,11 @@
 export async function copyText(text: string) {
-  if (navigator.clipboard?.writeText) {
-    try {
+  try {
+    if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
       return;
-    } catch {
-      // Some browsers only allow the legacy copy command in an embedded preview.
     }
+  } catch {
+    // Even accessing the clipboard property can be denied.
   }
   const field = document.createElement("textarea");
   field.value = text;

@@ -1005,9 +1005,18 @@
               "end": 131
             },
             "trustFlags": [
-              "negation_detected"
+              "negation_detected",
+              "scope_deferred"
             ],
-            "trustEvidence": [],
+            "trustEvidence": [
+              {
+                "flag": "scope_deferred",
+                "offsets": {
+                  "start": 107,
+                  "end": 120
+                }
+              }
+            ],
             "implementationForks": [],
             "approvalState": "pending",
             "meaningConfirmedByHuman": false
@@ -3298,9 +3307,17 @@
               "end": 177
             },
             "trustFlags": [
+              "scope_deferred",
               "hedge_word"
             ],
             "trustEvidence": [
+              {
+                "flag": "scope_deferred",
+                "offsets": {
+                  "start": 117,
+                  "end": 141
+                }
+              },
               {
                 "flag": "hedge_word",
                 "offsets": {
@@ -5154,9 +5171,17 @@
               "end": 188
             },
             "trustFlags": [
+              "client_owned",
               "conflicting_date"
             ],
             "trustEvidence": [
+              {
+                "flag": "client_owned",
+                "offsets": {
+                  "start": 152,
+                  "end": 187
+                }
+              },
               {
                 "flag": "conflicting_date",
                 "offsets": {

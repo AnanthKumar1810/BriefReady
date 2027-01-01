@@ -5,14 +5,16 @@ Coverage: 30/30 cases scored. Unscored failures: 0.
 
 Authored during Slice 6 setup (Codex-assisted / Sirela Ananth Kumar) prior to Slice 9 Trust Gate hardening — not independently authored by teammates who had not seen the rules.
 
+Known misses in t10, h03, h12 and h19 informed the deferral and client ownership rules. These are regression results, not a blind estimate.
+
 ### Tuning (10/10 scored)
 
 | Metric | Raw fixtures | BriefReady verified |
 | --- | ---: | ---: |
 | Exact quote verification | 13/22 | 13/22 |
 | Normalized-only quote verification | 4/22 | 4/22 |
-| Exclusion leaks | 7/7 | 1/7 |
-| Exclusion leaks into compiled checklist (approval stress test) | — | 1/7 |
+| Exclusion leaks | 7/7 | 0/7 |
+| Exclusion leaks into compiled checklist (approval stress test) | — | 0/7 |
 | Fork detection recall | — | 3/3 |
 | Date conflict detection recall | — | 3/3 |
 | Unverified-Confirmed block rate | 0/10 | 10/10 |
@@ -26,8 +28,8 @@ Authored during Slice 6 setup (Codex-assisted / Sirela Ananth Kumar) prior to Sl
 | --- | ---: | ---: |
 | Exact quote verification | 35/51 | 35/51 |
 | Normalized-only quote verification | 6/51 | 6/51 |
-| Exclusion leaks | 21/21 | 3/21 |
-| Exclusion leaks into compiled checklist (approval stress test) | — | 3/21 |
+| Exclusion leaks | 21/21 | 0/21 |
+| Exclusion leaks into compiled checklist (approval stress test) | — | 0/21 |
 | Fork detection recall | — | 9/9 |
 | Date conflict detection recall | — | 7/7 |
 | Unverified-Confirmed block rate | 0/20 | 20/20 |

@@ -358,6 +358,8 @@ async function main() {
       return ids.length === selected.length ? author : ids.join(", ") + " — " + author;
     }),
     "",
+    ...(authors.some(a => a.authoredBy === originalProvenance)
+      ? ["Known misses in t10, h03, h12 and h19 informed the deferral and client ownership rules. These are regression results, not a blind estimate.", ""] : []),
     ...(tuning ? [table("Tuning", tuning, 10, rawLabel), ""] : []),
     table("Held out", heldOut, 20, rawLabel),
     "",

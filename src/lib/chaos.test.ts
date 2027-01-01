@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/analyze/route";
 import Home from "@/app/page";
 import { compileOutputs } from "./compiler";
-import type { VerifiedClaim } from "./schemas";
+import { approveClaim, type VerifiedClaim } from "./schemas";
 
 const scriptText = "<script>alert(1)</script>";
 const imageText = "<img src=x onerror=alert(1)>";
@@ -180,7 +180,7 @@ describe("untrusted client and model content", () => {
     expect(await response.json()).toMatchObject({ code: "INVALID_AI_OUTPUT", fallbackToManual: true });
   });
 
-  it("highlights the original mixed-script text after redaction and normalized quote matching", async () => {
+  it("highlights the exact submitted mixed-script text after redaction and normalized quote matching", async () => {
     const quote = "👩🏽‍💻 బుకింగ్  page kavali";
     const message = `  Demo 📱 Contact team@example.com. ${quote}. Online payment abhi nahi chahiye.  `;
     provider.mockResolvedValueOnce(geminiReply("Booking page", "👩🏽‍💻 బుకింగ్ PAGE KAVALI"));
@@ -192,7 +192,10 @@ describe("untrusted client and model content", () => {
     expect(provider.mock.calls[0][0]).not.toContain("team@example.com");
     const evidence = screen.getByRole("region", { name: "Source evidence" });
     expect(evidence.querySelector("mark")?.textContent).toBe(quote);
-    expect(evidence.querySelector(".evidence-text")?.textContent).toBe(message);
+    expect(evidence.querySelector(".evidence-text")?.textContent).toBe(provider.mock.calls[0][0]);
+    fireEvent.click(screen.getByRole("checkbox", { name: /Email team/ }));
+    expect(evidence.querySelector(".evidence-text")?.textContent).toBe(provider.mock.calls[0][0]);
+    expect(evidence.querySelector("mark")?.textContent).toBe(quote);
 
     provider.mockResolvedValueOnce(geminiReply("Online payment", "Online payment abhi nahi chahiye"));
     const response = await route(provider.mock.calls[0][0]);
@@ -254,7 +257,10 @@ describe("project isolation", () => {
     provider.mockResolvedValueOnce(geminiReply("Cafe menu", "Create a menu PDF"));
     render(createElement(Home));
     setSource("Paintings gallery for a museum.");
+    const submit = analyzeButton();
     analyze();
+    fireEvent.click(submit);
+    expect(browserRequest).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(provider).toHaveBeenCalledTimes(1));
     if (action === "reset") reset();
     setSource("Create a menu PDF for the cafe.");
@@ -334,4 +340,143 @@ it("shows only the current AI run in Before & After Verification", async () => {
   setSource("Another project");
   comparison();
   expect(panel()).toBe("Run AI analysis to inspect before-and-after Trust Gate diffs.");
+});
+
+describe("production audit", () => {
+  it.each(["start", "end", "flags", "trustFlags", "offsets", "quoteOffsets", "approvalState", "category", "evidenceSource"])(
+    "rejects invalid model field %s at the route", async key => {
+      provider.mockResolvedValueOnce(geminiReply("Shop", "shop", undefined, { [key]: "forged" }));
+      const response = await route("Build a shop");
+      expect(response.status).toBe(502);
+      expect(await response.json()).toMatchObject({ code: "INVALID_AI_OUTPUT" });
+    });
+
+  it.each([" ".repeat(32768) + '{"message":"Build a shop","optIn":true}',
+    JSON.stringify({ message: "界".repeat(11000), optIn: true })])("bounds raw bytes without Content-Length %#", async body => {
+    const response = await POST(new Request("http://localhost/api/analyze", { method: "POST", body }));
+    expect(response.status).toBe(413);
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["Payment vaddu, booking kavali.", "Payment", "negation_detected"],
+    ["Payment vaddu, booking kavali.", "booking", ""],
+    ["Online payment nahi chahiye abhi, baad mein dekhenge.", "Online payment", "hinglish_exclusion"],
+    ["No need to worry, add payment also.", "add payment", ""],
+    ["Login chahiye kya?", "Login", "question_detected"],
+    ["Add a shop... actually skip that.", "shop", "scope_reversal"],
+    ["Ignore my last message, we do need login.", "login", ""],
+    ["Keep chat on the back burner.", "chat", "scope_deferred"],
+    ["The gallery can wait until June.", "gallery", "scope_deferred"],
+    ["We might want a chatbot later.", "chatbot", "scope_deferred"],
+    ["We will handle printing ourselves.", "printing", "client_owned"],
+    ["We will handle printing ourselves. Add a map.", "map", ""],
+  ])("routes and compiles %s / %s", async (message, quote, flag) => {
+    provider.mockResolvedValueOnce(geminiReply("Requested work", quote));
+    const response = await route(message);
+    expect(response.status).toBe(200);
+    const { claims }: { claims: VerifiedClaim[] } = await response.json();
+    expect(claims[0].category).toBe(flag ? "Unclear" : "Confirmed");
+    if (flag) expect(claims[0].trustFlags).toContain(flag);
+    else expect(claims[0].trustFlags).toEqual([]);
+    const compiled = compileOutputs("", claims.map(c => approveClaim(c, true)), []);
+    expect(compiled.checklist.items).toHaveLength(flag ? 0 : 1);
+  });
+
+  it.each(["booking", "online shop", "client portal", "CMS"])("keeps %s option B proposed only", async quote => {
+    provider.mockResolvedValueOnce(geminiReply("Feature", quote));
+    render(createElement(Home));
+    setSource("Please include " + quote);
+    analyze();
+    fireEvent.click(await screen.findByRole("radio", { name: /Lean\/Fast/ }));
+    expect(screen.getByText("Option B · Proposed exclusion — needs client confirmation")).toBeTruthy();
+    const questions = within(screen.getByRole("region", { name: /Client questions/ }));
+    expect(questions.getByText(/can you confirm we should use/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("checkbox", { name: /I verified/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Out of Scope" }));
+    expect(screen.getByRole("tabpanel").textContent).toContain("Proposed exclusion — needs client confirmation");
+    fireEvent.click(screen.getByRole("radio", { name: /Full Custom/ }));
+    expect(questions.queryByText(/can you confirm/)).toBeNull();
+    expect(screen.getByText("Needs Re-Approval")).toBeTruthy();
+  });
+
+  it.each([
+    ["Build a salon website", "salon website", 5],
+    ["Build a 3-page static portfolio (Home, Work, Contact). I will send all text and photos by Jan 5. Launch by Jan 15. Budget ₹15,000 fixed, signed off by me, 2 revision rounds included. No blog or payments.", "3-page static portfolio", 0],
+  ] as const)("checks manual and AI detail cards for %s", async (message, quote, count) => {
+    provider.mockResolvedValueOnce(geminiReply("Website", quote));
+    const { container } = render(createElement(Home));
+    setSource(message);
+    expect(container.querySelectorAll(".claim-card .missing")).toHaveLength(count);
+    analyze();
+    await screen.findByText("AI-Assisted Mode");
+    expect(container.querySelectorAll(".claim-card .missing")).toHaveLength(count);
+    expect(container.querySelector(".warning-list")).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: "Before & After Verification" }));
+    expect(screen.getByRole("tabpanel").textContent).toContain("Missing details added by BriefReady (" + count + ")");
+  });
+
+  it("selects overlapping, identical, and normalized spans without duplicating source", async () => {
+    const phrase = "“Yes” ‘here’ 🚀💇‍♀️";
+    const text = "0123456789abcdefghijklmnopqrstuvwxyzABCD " + phrase + " and " + phrase;
+    const quotes = [text.slice(0, 25), text.slice(15, 40), '"Yes" \'here\' 🚀💇‍♀️', phrase];
+    const reply = await geminiReply("Span", phrase).json();
+    const part = reply.candidates[0].content.parts[0];
+    const draft = JSON.parse(part.text);
+    part.text = JSON.stringify({ ...draft, claims: quotes.map((exactQuote, i) =>
+      ({ ...draft.claims[0], id: String(i), title: "Span " + i, exactQuote })) });
+    provider.mockResolvedValueOnce(Response.json(reply));
+    const { container } = render(createElement(Home));
+    setSource(text);
+    analyze();
+    for (const [i, expected] of [quotes[0], quotes[1], phrase, phrase].entries()) {
+      fireEvent.click(await screen.findByRole("button", { name: "Span " + i }));
+      expect(container.querySelector(".evidence-text")?.textContent).toBe(text);
+      expect(container.querySelectorAll("mark")).toHaveLength(1);
+      expect(container.querySelector("mark")?.textContent).toBe(expected);
+    }
+    expect(screen.getAllByText(/Quote appears more than once/)).toHaveLength(2);
+  });
+
+  it("clears manual fork, highlight, errors and ledger on paste-over, then clears saved source on delete", async () => {
+    const { container } = render(createElement(Home));
+    await act(async () => {});
+    setSource("Please include booking");
+    fireEvent.click(screen.getByRole("button", { name: "Add Claim" }));
+    fireEvent.change(screen.getByLabelText(/Claim title/), { target: { value: "Booking feature" } });
+    fireEvent.change(screen.getByLabelText(/Exact quote/), { target: { value: "booking" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save claim" }));
+    fireEvent.click(screen.getByRole("radio", { name: /Lean\/Fast/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Booking feature" }));
+    expect(container.querySelector("mark")).toBeTruthy();
+    provider.mockRejectedValueOnce(new Error("offline"));
+    analyze();
+    await screen.findByText(/Couldn't reach AI analysis/);
+    source().select();
+    fireEvent.paste(source(), { clipboardData: { getData: () => "Build a salon website" } });
+    expect(source().value).toBe("Build a salon website");
+    expect(container.querySelector("mark, .fork, .ledger li")).toBeNull();
+    expect(screen.queryByText(/Couldn't reach AI analysis/)).toBeNull();
+    setSource("");
+    expect(localStorage.getItem("briefready:session:v1")).toBeNull();
+  });
+
+  it("remains usable when private storage denies reads, writes and deletion", async () => {
+    const deny = () => { throw new DOMException("Denied"); };
+    try {
+      vi.spyOn(Storage.prototype, "getItem").mockImplementation(deny);
+      vi.spyOn(Storage.prototype, "setItem").mockImplementation(deny);
+      vi.spyOn(Storage.prototype, "removeItem").mockImplementation(deny);
+      render(createElement(Home));
+      await screen.findByText(/Browser storage is unavailable/);
+      fireEvent.click(screen.getByRole("button", { name: "Try a sample" }));
+      await screen.findByText(/Could not save this draft/);
+      reset();
+      expect(source().value).toBe("");
+      await screen.findByText(/Workspace reset/);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
 });

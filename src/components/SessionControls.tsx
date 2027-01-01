@@ -11,6 +11,7 @@ export function SessionControls({ session, restore, reset }: {
   const input = useRef<HTMLInputElement>(null);
   const request = useRef(0);
   const mounted = useRef(false);
+  const wasActive = useRef(false);
   const active = !!(session.source || session.claims.length || session.questions.length || session.audit.length);
   useEffect(() => {
     let cancelled = false;
@@ -26,7 +27,13 @@ export function SessionControls({ session, restore, reset }: {
   }, [restore]);
 
   useEffect(() => {
-    if (!ready || !active) return;
+    if (!ready) return;
+    if (!active) {
+      if (wasActive.current && !clearAllLocalData()) queueMicrotask(() => setNotice("Could not clear your saved draft. Allow browser storage and retry."));
+      wasActive.current = false;
+      return;
+    }
+    wasActive.current = true;
     try {
       localStorage.setItem(sessionKey, exportSessionJson(session));
     } catch {
@@ -79,12 +86,8 @@ export function SessionControls({ session, restore, reset }: {
     <button className="button secondary small" onClick={() => input.current?.click()}>Import session</button>
     <button className="button ghost small" onClick={() => {
       if (!window.confirm("Wipe the saved BriefReady draft and clear this workspace?")) return;
-      try {
-        clearAllLocalData();
-        reset();
-      } catch {
-        setNotice("Could not wipe your draft. Allow browser storage and try again.");
-      }
+      if (clearAllLocalData()) reset();
+      else setNotice("Could not wipe your draft. Allow browser storage and try again.");
     }}>Wipe Local Data</button>
     {notice && <div className="toast" role="alert">{notice}</div>}
   </section>;

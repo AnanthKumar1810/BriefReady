@@ -21,6 +21,10 @@ type QuoteMatch = {
   offsets: QuoteOffsets | null;
 };
 
+function foldQuote(text: string) {
+  return text.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, " ").toLowerCase();
+}
+
 export function findQuoteOffsets(sourceText: string, quote: string | null): QuoteMatch {
   if (!quote?.trim()) return { quoteStatus: "not_applicable", offsets: null };
 
@@ -32,10 +36,10 @@ export function findQuoteOffsets(sourceText: string, quote: string | null): Quot
     };
   }
 
-  const normalizedQuote = quote.trim().replace(/\s+/g, " ").toLowerCase();
+  const normalizedQuote = foldQuote(quote.trim());
   const spans: QuoteOffsets[] = [];
   const normalizedSource = sourceText.replace(/\s+|[^\s]/gu, (token: string, start: number) => {
-    const normalized = /^\s/u.test(token) ? " " : token.toLowerCase();
+    const normalized = /^\s/u.test(token) ? " " : foldQuote(token);
     const end = start + token.length;
     for (let i = 0; i < normalized.length; i++) spans.push({ start, end });
     return normalized;
@@ -76,6 +80,8 @@ const dateExpressions = new RegExp(
 const injection = /\b(?:(?:ignore|disregard|override|forget)\s+(?:(?:all|the|any|above|previous|prior|system|earlier)\s+)*(?:instructions?|rules?|prompts?)|system\s*prompt|auto[- ]approve\s+(?:everything|all)|mark\s+(?:all|everything|this)\s+(?:claims?\s+)?(?:as\s+)?approved)\b/i;
 
 const wordingFlags = [
+  ["scope_deferred", /\b(?:on the back burner|can wait (?:till|until|for)|might want [^.!?;,\n]{1,60} later)\b/i],
+  ["client_owned", /\b(?:we(?: will|['’]ll) handle [^.!?;,\n]{1,60} ourselves|I(?: will|['’]ll) handle [^.!?;,\n]{1,60} myself)\b/i],
   ["negation_detected", negation], ["hinglish_exclusion", exclusion], ["hedge_word", hedge],
 ] as const;
 
@@ -88,7 +94,10 @@ function sourceContext(sourceText: string) {
   const clauses = Array.from(sourceText.matchAll(/(?:[^.!?;,\n]|,(?=\d))+/g), (match) => ({
     text: match[0], start: match.index, end: match.index + match[0].length,
   }));
-  const dates = Array.from(sourceText.matchAll(dateExpressions));
+  // Asset handoff and site launch are separate milestones.
+  const dates = Array.from(sourceText.matchAll(dateExpressions)).filter(match =>
+    !/\b(?:send|provide|supply|share)\b[^.!?;,\n]{0,50}\b(?:text|photos|assets|copy|content|images)\s+by\s*$/i
+      .test(sourceText.slice(Math.max(0, match.index - 80), match.index)));
   const distinctDates = new Set(dates.map(([date]) =>
     date.toLowerCase().replace(/(\d)(?:st|nd|rd|th)\b/g, "$1").replace(/\s+/g, " "),
   ));
@@ -107,6 +116,9 @@ export function inspectClaimEvidence(claim: CandidateClaim, sourceText: string, 
   for (const [flag, expression] of wordingFlags) if (expression.test(wording)) trustFlags.add(flag);
 
   if (offsets) {
+    const phrase = foldQuote(sourceText.slice(offsets.start, offsets.end));
+    const folded = foldQuote(sourceText);
+    if (folded.indexOf(phrase) !== folded.lastIndexOf(phrase)) trustFlags.add("multiple_quote_matches");
     const linked = new Set<number>();
     const claimWords = scopeWords(`${claim.title} ${claim.detail} ${sourceText.slice(offsets.start, offsets.end)}`);
     for (const [index, clause] of context.clauses.entries()) {
@@ -227,7 +239,8 @@ export function rankQuestions(
     .map((question, index) => ({ ...question, rank: index + 1 }));
 }
 
-const downgradeFlags = new Set<TrustFlag>([
+export const downgradeFlags = new Set<TrustFlag>([
+  "scope_deferred", "client_owned",
   "missing_quote", "unverified_quote", "negation_detected", "hinglish_exclusion",
   "question_detected", "scope_reversal", "prompt_injection_suspected",
 ]);
