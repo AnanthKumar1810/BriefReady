@@ -6,7 +6,7 @@ digraph BriefReady {
   manual [label="Manual Mode\nEnter claims and questions"]
   preview [label="Browser\nCheck redaction and opt in"]
   ai [label="POST /api/analyze\nValidate input and limit requests\nOpenAI or Gemini → validated draft" fillcolor="#E8EEFF"]
-  verify [label="Trust Gate\nCheck quotes and wording\nFind options and missing details" fillcolor="#D6F5F0" color="#65BDB2"]
+  verify [label="Trust Gate · src/lib/trust-gate.ts\nCheck quotes and wording\nFind options and missing details" fillcolor="#D6F5F0" color="#65BDB2"]
   compare [label="AI run only\nBefore & After Verification" fillcolor="#E8EEFF"]
   review [label="Scope review\nCheck evidence, select options and approve"]
   storage [label="Local draft or JSON file\nMask before saving\nValidate and recheck on restore"]

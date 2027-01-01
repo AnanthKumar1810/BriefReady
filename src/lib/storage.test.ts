@@ -106,3 +106,23 @@ it.each(["Excluded", "Unclear", "Missing"] as const)("rejects a forged quote eve
     }] } });
   }
 });
+
+it("saves ranked AI questions without persisting derived fields or relaxing imports", () => {
+  const session = fixture();
+  const questions = verifyExtraction(session.source, {
+    projectSummary: "", claims: [], questions: [{
+      id: "q1", question: "Which booking system?", reason: "Choose scope", impactedTaskIds: [],
+    }],
+  }).questions;
+  const ranked = { ...questions[0], impactedTaskIds: ["task"] };
+  expect(ranked.rank).toBe(1);
+  const raw = exportSessionJson({ ...session, mode: "ai", questions: [ranked] });
+  localStorage.setItem(sessionKey, raw);
+  for (const restored of [loadSession(), importSessionJson(raw)]) {
+    if (!restored?.ok) throw new Error("Expected a saved AI draft");
+    expect(restored.session.questions).toEqual([{
+      id: "q1", question: "Which booking system?", reason: "Choose scope", impactedTaskIds: ["task"],
+    }]);
+  }
+  expect(importSessionJson(JSON.stringify({ ...JSON.parse(raw), questions: [ranked] })).ok).toBe(false);
+});

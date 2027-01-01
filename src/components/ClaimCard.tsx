@@ -121,6 +121,9 @@ export function ClaimCard({ claim, source, selected, onSelect, onUpdate }: {
             <button className="quote-pill" onClick={onSelect} disabled={!claim.quoteOffsets}><Quote size={14} aria-hidden /><span>{claim.exactQuote}</span></button>
           )}
           {warnings.length > 0 && <ul className="warning-list">{warnings.map((warning) => <li key={warning}><AlertTriangle size={13} aria-hidden />{warning}</li>)}</ul>}
+          {claim.category === "Confirmed" && claim.source === "human" && !claim.exactQuote && (
+            <p className="warning-text">Without a quote, this approval expires on reload or import. Select Edit and paste the client’s exact words to keep it.</p>
+          )}
           {claim.category === "Confirmed" && claim.implementationForks.map((fork) => (
             <fieldset className="fork" key={fork.id}>
               <legend>{fork.title} options</legend>

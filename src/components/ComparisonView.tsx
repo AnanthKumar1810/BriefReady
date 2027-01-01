@@ -14,10 +14,16 @@ const reasons: Record<string, string> = {
 
 export function ComparisonView({ summary }: { summary: Comparison | null }) {
   if (!summary) return <p>Run AI analysis to inspect before-and-after Trust Gate diffs.</p>;
+  const absent = summary.unverifiedQuotes.filter(c => c.quoteStatus === "not_applicable");
+  const unmatched = summary.unverifiedQuotes.filter(c => c.quoteStatus !== "not_applicable");
   return <div className="comparison">
     <p>Last AI analysis · {summary.candidateCount} candidate {summary.candidateCount === 1 ? "claim" : "claims"} before verification. Later edits are separate.</p>
-    <h3>Quotes that could not be verified ({summary.unverifiedQuotes.length})</h3>
-    {summary.unverifiedQuotes.map(c => <p key={c.id}>{c.title} — {c.quoteStatus === "not_applicable" ? "no quote supplied" : "quote not found"}</p>)}
+    <h3>Quotes not found in the message ({unmatched.length})</h3>
+    {unmatched.map(c => <p key={c.id}>{c.title} — check the quoted text</p>)}
+    {absent.length > 0 && <>
+      <h3>Claims without a source quote ({absent.length})</h3>
+      {absent.map(c => <p key={c.id}>{c.title} — no quote supplied</p>)}
+    </>}
     <h3>Confirmed → Unclear ({summary.downgraded.length})</h3>
     {summary.downgraded.map(c => <p key={c.id}>{c.title} — {c.reasons.map(flag => reasons[flag]).join(", ")}</p>)}
     <h3>Missing details added by BriefReady ({summary.addedMissingDimensions.length})</h3>

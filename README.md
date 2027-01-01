@@ -21,7 +21,7 @@ Open [localhost:3000](http://localhost:3000). **Full Manual Mode works with `OPE
 
 1. Select **Try a sample**. The salon example highlights the booking request immediately.
 2. Choose **Option A**, check the quote against the message and select **Approve**. Inspect **Deliverables Checklist** and **Client Message**.
-3. Edit the approved title. The claim needs re-approval and leaves the checklist. Use the readiness blockers to find work that still needs review.
+3. Return to the claim card and edit the approved title. The claim needs re-approval and leaves the checklist. Use the readiness blockers to find work that still needs review.
 4. Export a session for another review or choose **Print / Save Client PDF** for client-facing sections only.
 
 ### Optional provider setup and privacy
@@ -44,11 +44,11 @@ After opt-in, the analysis route sends the preview to one configured provider. O
 
 | Area | Behavior |
 | --- | --- |
-| Input and recovery | Paste up to 12,000 characters or choose Salon, Boutique or Clinic. The app warns on truncation, aborts stale analysis and offers reset after a workspace render error. |
+| Input and recovery | Paste up to 12,000 characters or choose Salon, Boutique or Clinic. AI requests also have a 32 KB JSON body limit, so long multilingual messages may need shortening. The app warns on truncation, aborts stale analysis and offers reset after a workspace render error. |
 | Manual review | Add or edit claims and questions. Filter by Confirmed, Unclear, Missing or Excluded. Click matching quotes to highlight their source spans. |
 | Optional AI | The server requires consent, validates message length and checks structured drafts with Zod. The in-memory limiter allows 15 requests per ten minutes per IP per instance, with a shared fallback bucket. Missing configuration, quota, timeout and network failures leave manual review available. |
 | Evidence | Match exact text first, then case, smart quote and whitespace variations. Flag unsupported quotes, selected negative phrases, hedges, conflicting dates, questions, withdrawals and suspected instruction overrides. Rules can miss paraphrases and misread intent. |
-| Before & After Verification | The latest successful analysis shows its candidate count, unsupported or absent quotes, Confirmed → Unclear changes and reasons, and missing dimensions computed from that request. One provider response supplies both views. Restoring a session clears the comparison. Sample and manual runs prompt the user to run AI analysis. |
+| Before & After Verification | The latest successful analysis shows its candidate count, separate counts for unmatched quotes and claims without a source quote, Confirmed → Unclear changes and reasons, and missing dimensions computed from that request. One provider response supplies both views. Restoring a session clears the comparison. Sample and manual runs prompt the user to run AI analysis. |
 | Scope choices | Booking, online shop, client portal and CMS cards compare Lean/Fast and Full Custom. Choosing A proposes excluding B and adds a confirmation question. Client questions rank by distinct linked claims. |
 | Missing details and readiness | Check deliverable quantity, content ownership, deadline, budget and approval, and completion or revision limits. Click a blocker to filter the review. The “X of Y checks resolved” count also tracks claim approvals, supplied quotes and applicable choices. |
 | Approval | A person confirms meaning. Editing approved scope clears confirmation. Only approved Confirmed claims enter the brief and checklist. Approved exclusions and proposed upgrades are separate. |
@@ -61,10 +61,14 @@ Import [BriefReady.postman_collection.json](docs/BriefReady.postman_collection.j
 
 | Request | Expected result |
 | --- | --- |
-| GET /api/health | 200, status `ok`. Checks the app route only. |
+| GET /api/health | 200, `{"status":"ok"}`, `Cache-Control: no-store`. Checks application availability only. |
 | POST /api/analyze with consent and sample | 200 with `claims` and `beforeVerification` when a working provider is configured. With no provider key the route returns 503 and the success assertion fails. |
 | POST /api/analyze with empty message | 400, `INVALID_MESSAGE_LENGTH` |
 | POST /api/analyze with optIn false | 400, `OPT_IN_REQUIRED` |
+
+### Reading a verification result
+
+A Missing claim such as “Assets” may have no quote. That means there was no text to match. A supplied quote that fails to match the message is a separate warning. A polite request such as “Can you add the Maps link?” can move from Confirmed to Unclear. Check the client’s intent before committing to the work. Approving an Unclear item alone leaves it out of the checklist.
 
 ## What Changed From Round 1 Proposal
 
@@ -72,12 +76,12 @@ The team compared the release with the submitted nine-page **BriefReady: Evidenc
 
 | Area | Round 1 baseline | Shipped behavior and reason |
 | --- | --- | --- |
-| Provider and timeout (pp. 5–7) | OpenAI GPT-5.4 mini, 8 seconds | Gemini 3.1 Flash-Lite served the live checks. The OpenAI adapter remains in `src/lib/draft-extraction.ts`. Provider selection lets the demo use its configured Gemini credentials without changing the review rules. The 25-second provider deadline and 30-second browser backstop allow slower responses. Manual review remains available. |
+| Provider and timeout (pp. 5–7) | OpenAI `gpt-5.4-mini`, 8 seconds | Google Gemini `gemini-3.1-flash-lite` served the live checks. The OpenAI adapter remains in `src/lib/draft-extraction.ts`. Provider selection lets the demo use its configured Gemini credentials without changing the review rules. The 25-second provider deadline and 30-second browser backstop allow slower responses. Manual review remains available. |
 | Implementation choices (pp. 4–5, 8) | Booking and shop examples, more comparisons planned | Booking, shops, portals and CMS now have options. A labels B “Proposed exclusion — needs client confirmation” and asks the client to avoid treating a suggestion as a decision. |
 | Evidence (pp. 3, 6) | Map quote offsets back to the original message | AI highlights stay on the submitted preview so masking cannot move them. Normalized matches and repeated-quote warnings help reviewers inspect wording. |
 | Missing details and language (pp. 4–6) | General omissions and selected negations | Five dimensions run in both modes. Selected Telugu-English and Hinglish cues, questions, reversals and benign idioms are scoped to nearby clauses to reduce incorrect commitments. |
 | Review and handoff (pp. 5–7) | Tab memory and copyable outputs | Local autosave, validated JSON restore, audit history, readiness blockers and print support repeat review. Before & After Verification explains changes from one provider run. |
-| Ranking and output (pp. 3–7) | Rank by affected work with urgency and ownership tie-breaks. Separate client and developer lists. | Editable links determine impact. Ties keep input order. Reviewers edit cards and regenerate a single checklist. Manual claims can be approved without a quote. Open choices require review before pricing. |
+| Ranking and output (pp. 3–7) | Rank by affected work with urgency and ownership tie-breaks. Separate client and developer lists. | Editable links determine impact. Ties keep input order. Reviewers edit cards and regenerate a single checklist. Manual Confirmed claims can be approved without a quote, but that approval expires on reload or import. Open choices require review before pricing. |
 | Stack and protection (pp. 5–7) | shadcn/ui and Vercel Firewall IP throttling | Custom React controls and Tailwind CSS. The IP limiter is per instance. Vercel reported active mitigations and no custom rules at release. |
 
 **Limits.** There is no reverse phrase-to-all-tasks lookup, dedicated gap dismissal, staged progress or dedicated cancel button. The public demo disclosure is static. Update it if the demo changes provider. Question relevance and meaning still need human review. The release checks ran locally without a GitHub Actions workflow. The proposed explicit requirement recall, top-question accuracy and freelancer timing targets remain unmeasured. No independent blind teammate cases were supplied.

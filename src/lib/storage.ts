@@ -79,7 +79,10 @@ function sanitize(data: Stored): Stored {
       source: c.source, approvalState: c.approvalState, meaningConfirmedByHuman: c.meaningConfirmedByHuman,
       implementationForks: c.implementationForks.map(({ id, selectedOption }) => ({ id, selectedOption })),
     })),
-    questions: data.questions.map(q => ({ ...q, question: clean(q.question), reason: clean(q.reason) })),
+    // AI questions also carry computed rank, priority and impactCount. Recompute those on review.
+    questions: data.questions.map(q => ({
+      id: q.id, question: clean(q.question), reason: clean(q.reason), impactedTaskIds: q.impactedTaskIds,
+    })),
     audit: data.audit.map(e => ({ ...e, detail: clean(e.detail) })),
   };
 }
