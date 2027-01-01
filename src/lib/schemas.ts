@@ -49,6 +49,8 @@ export type TrustFlag =
   | "unverified_quote"
   | "prompt_injection_suspected"
   | "missing_quote"
+  | "question_detected"
+  | "scope_reversal"
   | "negation_detected"
   | "hinglish_exclusion"
   | "hedge_word"

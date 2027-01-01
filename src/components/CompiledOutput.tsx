@@ -1,3 +1,5 @@
+import { ComparisonView } from "./ComparisonView";
+import type { Comparison } from "./useDraftAnalysis";
 import { AuditLedger } from "./AuditLedger";
 import type { AuditEntry } from "@/lib/storage";
 import { copyText } from "@/lib/clipboard";
@@ -5,7 +7,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Check, Clipboard, Download, FileOutput } from "lucide-react";
 import type { compileOutputs } from "@/lib/compiler";
 
-const tabs = ["Project Brief", "Deliverables Checklist", "Out of Scope", "Client Message"] as const;
+const tabs = ["Project Brief", "Deliverables Checklist", "Out of Scope", "Client Message", "Before & After Verification"] as const;
 const emptyMessages = [
   "Approve a Confirmed claim to start your project brief.",
   "Approved Confirmed claims will appear as checklist items.",
@@ -13,7 +15,7 @@ const emptyMessages = [
   "Add a client question or approve a claim to prepare a message.",
 ];
 
-export function CompiledOutput({ outputs, ledger }: { ledger: AuditEntry[]; outputs: ReturnType<typeof compileOutputs> }) {
+export function CompiledOutput({ outputs, ledger, comparison }: { comparison: Comparison | null; ledger: AuditEntry[]; outputs: ReturnType<typeof compileOutputs> }) {
   const [tab, setTab] = useState(0);
   const [format, setFormat] = useState<"whatsapp" | "email">("whatsapp");
   const [toast, setToast] = useState("");
@@ -22,13 +24,14 @@ export function CompiledOutput({ outputs, ledger }: { ledger: AuditEntry[]; outp
   const sections = [outputs.brief, outputs.checklist, outputs.exclusions, outputs.questions];
   const clientSections = sections.filter(({ items }) => items.length > 0);
   const isMessage = tab === 3;
-  const hasContent = isMessage ? clientSections.length > 0 : sections[tab].items.length > 0;
+  const comparing = tab === 4;
+  const hasContent = comparing ? false : isMessage ? clientSections.length > 0 : sections[tab].items.length > 0;
   const emailReady = clientSections.map(({ whatsapp }) =>
     whatsapp.replace(/^\*([^\n]+)\*/, "$1")).join("\n\n");
-  const text = isMessage
+  const text = comparing ? "" : isMessage
     ? format === "whatsapp" ? clientSections.map(({ whatsapp }) => whatsapp).join("\n\n") : emailReady
     : sections[tab].markdown;
-  const preview = isMessage ? text : sections[tab].whatsapp.split("\n").slice(1).join("\n");
+  const preview = comparing || isMessage ? text : sections[tab].whatsapp.split("\n").slice(1).join("\n");
 
   useEffect(() => () => clearTimeout(timeout.current), []);
 
@@ -81,7 +84,7 @@ export function CompiledOutput({ outputs, ledger }: { ledger: AuditEntry[]; outp
           <button className="filter" aria-pressed={format === "whatsapp"} onClick={() => setFormat("whatsapp")}>WhatsApp</button>
           <button className="filter" aria-pressed={format === "email"} onClick={() => setFormat("email")}>Email</button>
         </div>}
-        {hasContent ? <pre>{preview}</pre> : <p className="muted output-empty"><Download size={17} aria-hidden />{emptyMessages[tab]}</p>}
+        {comparing ? <ComparisonView summary={comparison} /> : hasContent ? <pre>{preview}</pre> : <p className="muted output-empty"><Download size={17} aria-hidden />{emptyMessages[tab]}</p>}
       </div>
       <AuditLedger entries={ledger} />
       <div className="client-print">

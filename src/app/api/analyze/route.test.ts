@@ -156,6 +156,13 @@ describe("POST /api/analyze", () => {
       ],
       meta: { model: "gpt-5.4-mini", latencyMs: expect.any(Number) },
     });
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(body.beforeVerification).toMatchObject({
+      candidateCount: 3,
+      unverifiedQuotes: [{ id: "unsupported", title: "Add loyalty points" }],
+      downgraded: [{ id: "unsupported", reasons: ["unverified_quote"] }],
+    });
+    expect(body.beforeVerification.addedMissingDimensions).toHaveLength(5);
     const { start, end } = body.claims[0].quoteOffsets;
     expect(message.slice(start, end)).toBe(extraction.claims[0].exactQuote);
     const [parameters, options] = create.mock.calls[0];
@@ -193,7 +200,7 @@ describe("POST /api/analyze", () => {
     expect(body.error).not.toContain("provider details");
   });
 
-  it("aborts OpenAI at eight seconds and permits a successful retry", async () => {
+  it("aborts OpenAI at 25 seconds and permits a successful retry", async () => {
     vi.useFakeTimers();
     let started!: (signal: AbortSignal) => void;
     const startedRequest = new Promise<AbortSignal>((resolve) => { started = resolve; });
@@ -206,7 +213,7 @@ describe("POST /api/analyze", () => {
 
     const pending = POST(request({ message, optIn: true }));
     const signal = await startedRequest;
-    await vi.advanceTimersByTimeAsync(7_999);
+    await vi.advanceTimersByTimeAsync(24_999);
     expect(signal.aborted).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
     expect(signal.aborted).toBe(true);

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { generateGeminiDraft } from "./gemini";
 import { LlmExtractionSchema } from "./schemas";
 
-export const DRAFT_TIMEOUT_MS = 8_000;
+export const DRAFT_TIMEOUT_MS = 25_000;
 
 const outputSchema = z.toJSONSchema(LlmExtractionSchema, { target: "draft-7" });
 delete outputSchema.$schema;

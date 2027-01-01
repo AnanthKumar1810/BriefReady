@@ -12,6 +12,8 @@ const warningLabels: Record<TrustFlag, string> = {
   unverified_quote: "Quote not found in message",
   prompt_injection_suspected: "Possible instructions to the AI. Check the client request carefully.",
   missing_quote: "No source quote added",
+  question_detected: "The client asked a question. Confirm what they want.",
+  scope_reversal: "The client appears to have withdrawn this request.",
   negation_detected: "Possible exclusion in the message",
   hinglish_exclusion: "Possible exclusion / Hinglish negation",
   hedge_word: "Tentative wording",

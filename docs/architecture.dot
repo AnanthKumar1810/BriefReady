@@ -1,0 +1,25 @@
+digraph BriefReady {
+  graph [bgcolor="#F6F9FC" pad=.32 nodesep=.32 ranksep=.46 dpi=150 fontname="DejaVu Sans"]
+  node [shape=box style="rounded,filled" fontname="DejaVu Sans" fontsize=11 margin=".21,.15" color="#C4D4E3" fillcolor="white" fontcolor="#122F47"]
+  edge [color="#59748F" arrowsize=.75 fontname="DejaVu Sans" fontsize=9 fontcolor="#425D77"]
+  input [label="Client message or sample" fillcolor="#153650" fontcolor="white"]
+  manual [label="Manual Mode\nEnter claims and questions"]
+  preview [label="Browser\nCheck redaction and opt in"]
+  ai [label="POST /api/analyze\nValidate input and limit requests\nOpenAI or Gemini → validated draft" fillcolor="#E8EEFF"]
+  verify [label="Trust Gate\nCheck quotes and wording\nFind options and missing details" fillcolor="#D6F5F0" color="#65BDB2"]
+  compare [label="AI run only\nBefore & After Verification" fillcolor="#E8EEFF"]
+  review [label="Scope review\nCheck evidence, select options and approve"]
+  storage [label="Local draft or JSON file\nMask before saving\nValidate and recheck on restore"]
+  outputs [label="Client outputs\nBrief • Checklist • Exclusions • Questions\nCopy or print to PDF" fillcolor="#153650" fontcolor="white"]
+  input -> manual
+  input -> preview -> ai -> verify
+  manual -> verify
+  verify -> compare
+  verify -> review
+  review -> outputs [label="  Compile"]
+  review -> storage [label=" Save"]
+  storage -> verify [label=" Restore" constraint=false]
+  {rank=same;manual;preview}
+  {rank=same;verify;compare}
+  {rank=same;storage;review}
+}

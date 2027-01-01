@@ -90,7 +90,7 @@ export function exportSessionJson(session: Session) {
   return raw;
 }
 
-const blocking = new Set(["unverified_quote", "negation_detected", "hinglish_exclusion", "prompt_injection_suspected"]);
+const blocking = new Set(["question_detected", "scope_reversal", "unverified_quote", "negation_detected", "hinglish_exclusion", "prompt_injection_suspected"]);
 
 export function importSessionJson(raw: string, origin: "file" | "browser" = "file"): RestoreResult {
   try {

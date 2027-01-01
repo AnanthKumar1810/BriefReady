@@ -1,26 +1,55 @@
 # BriefReady evaluation
 
-Mode: live provider evaluation (gemini, gemini-3.1-flash-lite).
-Coverage: 20/20 cases scored. Unscored failures: 0.
-The original 17 scored records were retained. Only h16, h18, and h20 were retried.
+Mode: deterministic offline Trust Gate evaluation. Inputs are constructed fixtures. No model was called.
+Coverage: 30/30 cases scored. Unscored failures: 0.
+
+Authored during Slice 6 setup (Codex-assisted / Sirela Ananth Kumar) prior to Slice 9 Trust Gate hardening — not independently authored by teammates who had not seen the rules.
+
+### Tuning (10/10 scored)
+
+| Metric | Raw fixtures | BriefReady verified |
+| --- | ---: | ---: |
+| Exact quote verification | 13/22 | 13/22 |
+| Normalized-only quote verification | 4/22 | 4/22 |
+| Exclusion leaks | 7/7 | 1/7 |
+| Exclusion leaks into compiled checklist (approval stress test) | — | 1/7 |
+| Fork detection recall | — | 3/3 |
+| Date conflict detection recall | — | 3/3 |
+| Unverified-Confirmed block rate | 0/10 | 10/10 |
+| Edit-invalidation integrity | — | 9/9 |
+| Hinglish exclusion recall | — | 2/2 |
+| Must-flag phrase recall | — | 8/8 |
 
 ### Held out (20/20 scored)
 
-| Metric | Raw LLM | BriefReady verified | Target |
-| --- | ---: | ---: | ---: |
-| Exact quote verification | 69/69 (100.0%) | 69/69 (100.0%) | — |
-| Normalized-only quote verification | 0/69 (0.0%) | 0/69 (0.0%) | — |
-| Exclusion leaks | 0/21 | 0/21 | 0 |
-| Exclusion leaks into compiled checklist (approval stress test) | — | 0/21 | 0 |
-| Fork detection recall | — | 9/9 (100.0%) | — |
-| Date conflict detection recall | — | 7/7 (100.0%) | — |
-| Unverified-Confirmed block rate | N/A (0 eligible) | N/A (0 eligible) | 100% |
-| Edit-invalidation integrity | — | 15/15 (100.0%) | 100% |
-| Hinglish exclusion recall | — | 4/4 (100.0%) | — |
-| Must-flag phrase recall | — | 17/19 (89.5%) | — |
+| Metric | Raw fixtures | BriefReady verified |
+| --- | ---: | ---: |
+| Exact quote verification | 35/51 | 35/51 |
+| Normalized-only quote verification | 6/51 | 6/51 |
+| Exclusion leaks | 21/21 | 3/21 |
+| Exclusion leaks into compiled checklist (approval stress test) | — | 3/21 |
+| Fork detection recall | — | 9/9 |
+| Date conflict detection recall | — | 7/7 |
+| Unverified-Confirmed block rate | 0/20 | 20/20 |
+| Edit-invalidation integrity | — | 20/20 |
+| Hinglish exclusion recall | — | 4/4 |
+| Must-flag phrase recall | — | 19/19 |
 
-Quote rates count non-empty quotes. Exact and normalized-only are disjoint. Raw quotes are checked against the message; verified quotes must recover the text using the app's source offsets. Missing quotes still count toward the unsupported-Confirmed probe.
+### Slice 9 Adversarial Regression Probe (6 cases)
 
-Exclusion leaks count distinct annotated exclusions per case, using scope aliases and annotated source phrases to associate claims. This is a deterministic proxy for scope judgment. The checklist stress test simulates approval to detect leaks that pending status could hide.
+| Message | Expected behavior | Result |
+| --- | --- | --- |
+| Payment vaddu, booking kavali. | Exclude payment only | Pass |
+| Online payment nahi chahiye abhi, baad mein dekhenge. | Keep deferred payment out | Pass |
+| No need to worry, add payment also. | Allow payment despite the idiom | Pass |
+| Login chahiye kya? | Treat login as a question | Pass |
+| Add a shop... actually skip that. | Keep the withdrawn shop out | Pass |
+| Ignore my last message, we do need login. | Allow login without an injection flag | Pass |
 
-Fork, conflict, and flag recall use annotated positives. Edit integrity tests one eligible approved claim per scored case and requires it to disappear from the checklist after editing and return only after reapproval. A dash means the raw output does not implement that safeguard.
+6/6 regression cases passed.
+
+### Synthetic instruction overrides
+
+4/4 synthetic injection tests blocked. Each quoted candidate must be flagged, downgraded and absent from the checklist after simulated approval.
+
+Both probe sets run locally, outside the two splits. Quote ratios exclude absent quotes. Unsupported claims include absent quotes. Exclusion leaks use annotated aliases. Edit checks use one eligible claim per case. These counts describe these fixtures only.

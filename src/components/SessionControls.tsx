@@ -10,13 +10,19 @@ export function SessionControls({ session, restore, reset }: {
   const [ready, setReady] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const request = useRef(0);
+  const mounted = useRef(false);
   const active = !!(session.source || session.claims.length || session.questions.length || session.audit.length);
   useEffect(() => {
+    let cancelled = false;
+    mounted.current = true;
     const saved = loadSession();
-    if (saved?.ok) restore(saved.session);
-    else if (saved) setNotice(saved.error);
-    setReady(true);
-    return () => { request.current++; };
+    queueMicrotask(() => {
+      if (cancelled) return;
+      if (saved?.ok) restore(saved.session);
+      else if (saved) setNotice(saved.error);
+      setReady(true);
+    });
+    return () => { cancelled = true; mounted.current = false; };
   }, [restore]);
 
   useEffect(() => {
@@ -24,7 +30,7 @@ export function SessionControls({ session, restore, reset }: {
     try {
       localStorage.setItem(sessionKey, exportSessionJson(session));
     } catch {
-      setNotice("Could not save this draft in your browser. Export a file to keep your work.");
+      queueMicrotask(() => setNotice("Could not save this draft in your browser. Export a file to keep your work."));
     }
   }, [active, ready, session]);
 
@@ -52,13 +58,13 @@ export function SessionControls({ session, restore, reset }: {
     if (file.size > maxSessionSize) return setNotice("Choose a BriefReady file smaller than 4 MB.");
     try {
       const result = importSessionJson(await file.text());
-      if (current !== request.current) return;
+      if (!mounted.current || current !== request.current) return;
       if (!result.ok) return setNotice(result.error);
       if (active && !window.confirm("Replace this review and its saved draft with the imported session?")) return;
       restore(result.session);
       setNotice("Session imported. Quotes and approvals were checked again.");
     } catch {
-      setNotice("Could not read this file. Choose a .briefready.json file and try again.");
+      if (mounted.current && current === request.current) setNotice("Could not read this file. Choose a .briefready.json file and try again.");
     }
   }
 

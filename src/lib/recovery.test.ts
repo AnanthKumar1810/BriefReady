@@ -36,7 +36,7 @@ it("remounts a fresh workspace after a render error", () => {
     if (broken) throw new Error("render failure");
     return createElement("p", null, "New review");
   }
-  render(createElement(ErrorBoundary, { children: createElement(TestWorkspace) }));
+  render(createElement(ErrorBoundary, null, createElement(TestWorkspace)));
   broken = false;
   fireEvent.click(screen.getByRole("button", { name: "Reset Workspace" }));
   expect(screen.getByText("New review")).toBeTruthy();

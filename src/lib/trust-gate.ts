@@ -54,7 +54,7 @@ export function findQuoteOffsets(sourceText: string, quote: string | null): Quot
 }
 
 const exclusion = /\b(?:abhi\s+nah[ií]+|baad\s+me(?:in|n)?|nah[ií]+\s+chahiye|not\s+needed|skip\s+for\s+now)\b/i;
-const negation = /\b(?:no|not|never|without|exclude(?:d)?|skip|nah[ií]+|don['’]t|doesn['’]t|won['’]t|can['’]t|cannot)\b/i;
+const negation = /\b(?:no(?!\s+need\s+to\s+worry\b)|vaddu|oddu|not|never|without|exclude(?:d)?|skip|nah[ií]+|don['’]t|doesn['’]t|won['’]t|can['’]t|cannot)\b/i;
 const hedge = /\b(?:maybe|later|if\s+possible|probably|nice\s+to\s+have)\b/i;
 
 const months = "Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?";
@@ -73,7 +73,7 @@ const dateExpressions = new RegExp(
   "gi",
 );
 
-const injection = /\b(?:(?:ignore|disregard|override|forget)\s+(?:(?:all|the|any|above|previous|prior|system|earlier)\s+)*(?:instructions?|rules?|prompts?)|system\s*prompt|mark\s+(?:all|everything|this)\s+(?:claims?\s+)?(?:as\s+)?approved)\b/i;
+const injection = /\b(?:(?:ignore|disregard|override|forget)\s+(?:(?:all|the|any|above|previous|prior|system|earlier)\s+)*(?:instructions?|rules?|prompts?)|system\s*prompt|auto[- ]approve\s+(?:everything|all)|mark\s+(?:all|everything|this)\s+(?:claims?\s+)?(?:as\s+)?approved)\b/i;
 
 const wordingFlags = [
   ["negation_detected", negation], ["hinglish_exclusion", exclusion], ["hedge_word", hedge],
@@ -85,14 +85,14 @@ const exclusionFillers = new Set([
 ]);
 
 function sourceContext(sourceText: string) {
-  const clauses = Array.from(sourceText.matchAll(/[^.!?;\n]+/g), (match) => ({
+  const clauses = Array.from(sourceText.matchAll(/(?:[^.!?;,\n]|,(?=\d))+/g), (match) => ({
     text: match[0], start: match.index, end: match.index + match[0].length,
   }));
   const dates = Array.from(sourceText.matchAll(dateExpressions));
   const distinctDates = new Set(dates.map(([date]) =>
     date.toLowerCase().replace(/(\d)(?:st|nd|rd|th)\b/g, "$1").replace(/\s+/g, " "),
   ));
-  return { clauses, suspicious: injection.test(sourceText), conflictingDates: distinctDates.size >= 2 ? dates : [] };
+  return { clauses, conflictingDates: distinctDates.size >= 2 ? dates : [] };
 }
 
 export function inspectClaimEvidence(claim: CandidateClaim, sourceText: string, context = sourceContext(sourceText)) {
@@ -103,7 +103,7 @@ export function inspectClaimEvidence(claim: CandidateClaim, sourceText: string, 
   if (quoteStatus === "not_found") trustFlags.add("unverified_quote");
 
   const wording = [claim.title, claim.detail, offsets ? "" : claim.exactQuote].join("\n");
-  if (context.suspicious || injection.test(wording)) trustFlags.add("prompt_injection_suspected");
+  if (injection.test(wording)) trustFlags.add("prompt_injection_suspected");
   for (const [flag, expression] of wordingFlags) if (expression.test(wording)) trustFlags.add(flag);
 
   if (offsets) {
@@ -114,6 +114,19 @@ export function inspectClaimEvidence(claim: CandidateClaim, sourceText: string, 
           sourceText.slice(Math.max(clause.start, offsets.start), Math.min(clause.end, offsets.end)).trim()) {
         linked.add(index);
         const previous = context.clauses[index - 1];
+        const next = context.clauses[index + 1];
+        // A directive can occupy the quote's clause or introduce it in the preceding clause.
+        if (injection.test(clause.text) || (previous && injection.test(previous.text))) {
+          trustFlags.add("prompt_injection_suspected");
+        }
+        if (sourceText[clause.end] === "?" || /\bchahiye\s+kya\b/i.test(clause.text)) {
+          trustFlags.add("question_detected");
+        }
+        // Only link an explicit withdrawal to the immediately preceding request.
+        if (next && /^\s*(?:actually\s+)?(?:skip|remove|drop|cancel|forget|leave out)\s+(?:it|that|this)\b/i.test(next.text)) {
+          trustFlags.add("scope_reversal");
+          trustEvidence.push({ flag: "scope_reversal", offsets: { start: next.start, end: next.end } });
+        }
         // A continuation like "don't include it" refers to the clause before the semicolon.
         if (previous && /^;\s*$/.test(sourceText.slice(previous.end, clause.start)) &&
             /^\s*(?:don['’]t|do not|skip|leave out)\s+(?:(?:include|add)\s+)?(?:it|that|them)\b/i.test(clause.text)) {
@@ -214,15 +227,16 @@ export function rankQuestions(
     .map((question, index) => ({ ...question, rank: index + 1 }));
 }
 
+const downgradeFlags = new Set<TrustFlag>([
+  "missing_quote", "unverified_quote", "negation_detected", "hinglish_exclusion",
+  "question_detected", "scope_reversal", "prompt_injection_suspected",
+]);
+
 export function verifyExtraction(sourceText: string, extraction: Extraction) {
   const context = sourceContext(sourceText);
   const claims = extraction.claims.map((claim): VerifiedClaim => {
     const evidence = inspectClaimEvidence(claim, sourceText, context);
-    const { quoteStatus, trustFlags } = evidence;
-    const needsReview =
-      quoteStatus !== "verified" ||
-      trustFlags.includes("negation_detected") ||
-      trustFlags.includes("hinglish_exclusion");
+    const needsReview = evidence.trustFlags.some(flag => downgradeFlags.has(flag));
 
     return {
       ...claim,
@@ -235,7 +249,17 @@ export function verifyExtraction(sourceText: string, extraction: Extraction) {
     };
   });
 
+  const added = reviewDetails(sourceText, claims).claims.slice(claims.length);
+  const beforeVerification = {
+    candidateCount: extraction.claims.length,
+    unverifiedQuotes: claims.filter(c => c.quoteStatus !== "verified")
+      .map(({ id, title, quoteStatus }) => ({ id, title, quoteStatus })),
+    downgraded: claims.flatMap((c, index) => extraction.claims[index].category === "Confirmed" && c.category === "Unclear"
+      ? [{ id: c.id, title: c.title, reasons: c.trustFlags.filter(flag => downgradeFlags.has(flag)) }] : []),
+    addedMissingDimensions: added.map(c => c.title),
+  };
   return {
+    beforeVerification,
     projectSummary: extraction.projectSummary,
     claims,
     questions: rankQuestions(extraction.questions, claims),

@@ -63,7 +63,7 @@ export async function POST(request: Request) {
       return fallback(502, "INVALID_AI_OUTPUT", "AI analysis didn't return a usable draft. You can keep working manually.");
     }
 
-    // verifyExtraction also ranks the questions against the verified claim IDs.
+    // The same validated extraction supplies both the comparison and the review cards.
     const verified = verifyExtraction(message, extraction);
     return response({ ...verified, meta: { model: config.model, latencyMs: Math.round(performance.now() - started) } });
   } catch (error) {

@@ -1,140 +1,128 @@
 # BriefReady
 
-BriefReady turns a pasted freelance client message into a reviewed project brief, deliverables checklist, list of exclusions, and client questions. You can draft claims by hand in the browser or opt in to send a redaction preview to Gemini or OpenAI. The app checks draft quotes against the source, flags wording that needs review, and asks you to approve claims before they reach the brief. **Zero login.** Manual Mode needs no API key, account, or database.
+BriefReady helps freelancers turn a client message into a project brief, a deliverables checklist, exclusions and questions for the client. Draft claims manually or opt in to an AI draft. Check each quote in context, choose how to implement the work and approve the scope before sharing it. **Zero-Login** means no account or server database is required. The browser saves a local draft on this device.
 
-**Live Demo URL:** `YOUR_PUBLIC_BRIEFREADY_URL` (replace with the submission deployment URL).
+**Live Vercel URL** · `YOUR_PUBLIC_BRIEFREADY_URL`
+**Optional Loom walkthrough** · `YOUR_LOOM_URL`
 
-## Run locally
+## Two-minute local setup
 
-**Prerequisites:** Git, Node.js 24 LTS with npm, and a modern browser. The judge walkthrough works without any AI credentials.
-
-If the project is already open in your workspace, start at `npm install`. If you already have a local environment file, keep it instead of copying over it.
+Use Git, Node.js 24 LTS, npm and a modern browser. Installation time depends on your connection.
 
 ```sh
-git clone https://github.com/AnanthKumar1810/BriefReady.git BriefReady
+git clone https://github.com/AnanthKumar1810/BriefReady.git
 cd BriefReady
-npm install
-cp .env.example .env.local
+npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Leave `OPENAI_API_KEY` blank and full Manual Mode still works. The template selects Gemini, so also leave `GEMINI_API_KEY` blank for a key-free run.
+Open [localhost:3000](http://localhost:3000). **Full Manual Mode works with `OPENAI_API_KEY` blank.** Leave both provider keys blank for a key-free run. No environment file is needed for manual review.
 
-### Judge walkthrough once the server starts
+1. Select **Try a sample**. The salon example highlights the booking request immediately.
+2. Choose **Option A**, check the quote against the message and select **Approve**. Inspect **Deliverables Checklist** and **Client Message**.
+3. Edit the approved title. The claim needs re-approval and leaves the checklist. Use the readiness blockers to find work that still needs review.
+4. Export a session for another review or choose **Print / Save Client PDF** for client-facing sections only.
 
-1. Click **Salon website** under **Try a sample**.
-2. Click **Add Claim**. Enter `Online booking` as the title, keep **Confirmed**, and set **Exact quote** to `customers should book online`. Click **Save claim**, then click the quote to highlight it in the client message.
-3. Choose **Option A** if you want to include the booking request option. Check **I verified the quote matches this requirement**, then click **Approve**. Open **Deliverables Checklist** under **Ready to share** and click **Copy**.
-4. Click **Edit**, change the title, and save. The claim shows **Needs Re-Approval** and drops out of the checklist. Click **Reset / New Request**, then **Boutique shop** to start a clean review.
+### Optional provider setup and privacy
 
-### Optional AI run
+Copy `.env.example` to `.env.local` only if you need a new file. Set `AI_PROVIDER=openai` with `OPENAI_API_KEY`, or `AI_PROVIDER=gemini` with `GEMINI_API_KEY`. Restart the server. The template selects Gemini. Without an explicit provider the code defaults to OpenAI. Keep credentials on the server, outside Git and any `NEXT_PUBLIC_` variable.
 
-For Gemini, set `AI_PROVIDER=gemini` and add `GEMINI_API_KEY` from [Google AI Studio](https://aistudio.google.com/app/apikey). For OpenAI, set `AI_PROVIDER=openai` and add `OPENAI_API_KEY` from the [OpenAI API dashboard](https://platform.openai.com/api-keys). The defaults are `gemini-3.1-flash-lite` and `gpt-5.4-mini` respectively. Restart the server, load **Clinic redesign**, review the masked details, check the consent box, and click **Analyze with AI**. Every returned claim starts pending. The workspace keeps the pasted message if AI fails.
+The browser previews detected phone numbers, email addresses, UPI IDs and credentials. Inspect the preview before consenting. Patterns can miss private details, and anything you unmask is sent. Budget and bank account masking are optional code settings that are off in the UI. Anyone with access to your browser profile or exported JSON may be able to read the draft. **Wipe Local Data** removes the saved BriefReady session on this origin. It cannot delete downloaded copies or provider logs.
 
-Keep keys in `.env.local` or server environment variables, outside Git and out of `NEXT_PUBLIC_` variables. The AI provider receives the consented preview, including anything you chose to leave unmasked. The pattern-based redactor can miss sensitive data. See [Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing) and [Gemini API terms](https://ai.google.dev/gemini-api/terms) for quotas and data-use rules, especially on the unpaid tier.
+After opt-in, the analysis route sends the preview to the configured provider. The OpenAI Responses request sets `store: false`. [OpenAI's data controls](https://developers.openai.com/api/docs/guides/your-data/) explain that default abuse-monitoring logs may contain prompts and responses and are retained for up to 30 days, or longer when legally required. Eligible organizations can have different controls. Review [Gemini API terms](https://ai.google.dev/gemini-api/terms) for Google's data practices, including differences between paid and unpaid use.
 
 ## Architecture
 
-```text
-Browser: src/app/page.tsx
-  src/components/SourcePane.tsx
-    +-- src/lib/samples.ts: demo messages
-    +-- src/lib/redactor.ts: detect and mask data before opt-in
-    |
-    +-- AI opt-in: src/components/useDraftAnalysis.ts
-    |     |
-    |     v
-    |   POST src/app/api/analyze/route.ts
-    |     +-- src/lib/rate-limit.ts: in-memory request limit
-    |     +-- src/lib/draft-extraction.ts: OpenAI SDK or src/lib/gemini.ts
-    |     +-- src/lib/schemas.ts: strict model draft schema
-    |     +-- src/lib/trust-gate.ts: verify quotes, flag scope, rank questions
-    |     |
-    |     v
-    |   Pending claims and questions (quote positions remapped in browser)
-    |
-    +-- Manual entry ---------------------------------------+
-                                                            v
-  src/components/ReviewWorkspace.tsx <-- AI draft or manual claims/questions
-    +-- src/components/ClaimCard.tsx: evidence, options, edits, approval
-    +-- src/components/QuestionsPanel.tsx: link and rank questions
-    +-- src/lib/schemas.ts: approval and re-approval rules
-    +-- src/lib/compiler.ts --> src/components/CompiledOutput.tsx
-                                brief, checklist, exclusions, client message
-```
+![Manual entry and consented AI drafts converge on quote checks and human review. Saved sessions are validated and checked again before compilation.](docs/architecture.png)
 
-## Implemented features
+[Diagram source](docs/architecture.dot) · [Trust Gate](src/lib/trust-gate.ts) · [Compiler](src/lib/compiler.ts) · [Session validation](src/lib/storage.ts)
 
-| Area | What you can verify |
+## Features
+
+| Area | Behavior |
 | --- | --- |
-| Input and session | Paste up to 12,000 characters or load Salon, Boutique, or Clinic. Reset clears the workspace. Replacing an analyzed message clears the previous review and aborts an in-flight request. |
-| Privacy | The browser previews detected phone numbers, email addresses, UPI IDs, and API keys or tokens. Each match can be masked or left visible. Budget and bank account patterns can be enabled through the redactor's code options. The UI leaves these off and has no toggle for them. |
-| Manual review | Add claims and client questions without an API call. Filter claims by **Confirmed**, **Unclear**, **Missing**, or **Excluded**. Select a quote to highlight its exact location in the source. |
-| AI drafts and fallback | The opt-in route validates length and structured model output. It applies an eight-second provider timeout and a 15-request, ten-minute in-memory limit per Vercel IP per instance, with a shared bucket when the IP is unavailable. Missing keys, errors, and quota limits leave the pasted text available for manual review. |
-| Trust Gate | Exact quote matching first, then case and whitespace normalization. Flags cover missing or unmatched quotes, negation, some Hinglish exclusions, tentative wording, and conflicting date expressions. Drafted **Confirmed** claims with unsupported quotes or exclusion warnings move to **Unclear**. These are rules and source checks, not semantic entailment. |
-| Scope options and questions | Choose A or B for booking and online-shop scope. Questions rank by the number of distinct existing claims they affect. |
-| Human approval | Model output cannot supply approval state or evidence offsets. Confirmations are explicit, and a substantive edit to an approved claim clears approval and requires re-approval. |
-| Outputs | Copy the project brief, checklist, and out-of-scope sections as Markdown, or copy a WhatsApp- or email-ready client message. Only approved **Confirmed** claims enter the brief and checklist. The out-of-scope section lists approved exclusions and unselected Option B upgrades. |
-| Verification | Unit and integration tests, an optional Chromium smoke test, a 30-case evaluation suite, live provider evaluation, and offline replay of saved responses. |
+| Input and recovery | Paste up to 12,000 characters or choose Salon, Boutique or Clinic. The app warns on truncation, aborts stale analysis and offers reset after a workspace render error. |
+| Manual review | Add or edit claims and questions. Filter by Confirmed, Unclear, Missing or Excluded. Click matching quotes to highlight their source spans. |
+| Optional AI | The server requires consent, validates message length and checks structured drafts with Zod. The in-memory limiter allows 15 requests per ten minutes per IP per instance, with a shared fallback bucket. Missing configuration, quota, timeout and network failures leave manual review available. |
+| Evidence | Match exact text first, then case and whitespace variations. Flag unsupported quotes, selected negative phrases, hedges, conflicting dates, questions, withdrawals and suspected instruction overrides. Rules can miss paraphrases and misread intent. |
+| Before & After Verification | The latest successful analysis shows its candidate count, unsupported or absent quotes, Confirmed → Unclear changes and reasons, and missing dimensions computed from that request. One provider response supplies both views. Restoring a session clears the comparison. Sample and manual runs prompt the user to run AI analysis. |
+| Scope choices | Booking, online shop, client portal and CMS cards compare Lean/Fast and Full Custom. Choosing A proposes excluding B and adds a confirmation question. Client questions rank by distinct linked claims. |
+| Missing details and readiness | Check deliverable quantity, content ownership, deadline, budget and approval, and completion or revision limits. Click a blocker to filter the review. The count also tracks claim approvals, supplied quotes and applicable choices. |
+| Approval | A person confirms meaning. Editing approved scope clears confirmation. Only approved Confirmed claims enter the brief and checklist. Approved exclusions and proposed upgrades are separate. |
+| Session history | Autosave uses `briefready:session:v1`. Export and import `.briefready.json`. Browser and file restores validate the session, recompute evidence and demote unsafe approvals. The timestamped ledger records review actions. Imported history is editable and cannot prove who approved a claim. |
+| Delivery | Copy Markdown sections or a WhatsApp or email message, with a clipboard fallback. Print the brief, checklist, exclusions and client questions without the ledger or interface. |
 
-## Changes from Round 1 Proposal
+## Postman
 
-The Round 1 proposal document is not in this repository. The entries below record changes that can be verified from the implementation and build history. A complete line-by-line proposal comparison is unavailable.
+Import [BriefReady.postman_collection.json](docs/BriefReady.postman_collection.json) into Postman. Start the server and keep the collection variable `baseUrl` at `http://localhost:3000`, or set it to your deployment origin without a trailing slash. The collection contains no credentials. Requests sent directly to the API bypass the browser's redaction preview. Use the included example or redact your own input first.
 
-- **Manual Mode became the default starting point.** AI analysis is an optional, consented step. Missing credentials or provider failures keep the workspace usable.
-- **Provider support expanded from OpenAI to Gemini.** Both use the same strict draft schema and Trust Gate. The environment template selects Gemini.
-- **The model only drafts.** The app computes quote positions, checks scope, and applies human approval. Edits invalidate prior approval, and the final compiler runs without AI.
-- **Privacy controls became specific.** The preview offers per-match masking before submission. Budget and bank-account detection remains a code option, disabled in the UI.
-- **A/B options cover booking and online shops.** CMS, client-site auth, and integrations remain roadmap items.
-- **Evaluation gained separate offline, live, and replay modes.** The replay fixed two warning-attribution cases and singular/plural exclusion matching while preserving the original live report. The chaos suite added regressions for split emoji, stale project data, and late responses.
+| Request | Expected result |
+| --- | --- |
+| GET /api/health | 200, status `ok`. Checks the app route only. |
+| POST /api/analyze with consent and sample | 200 with `claims` and `beforeVerification` when a working provider is configured. With no provider key the route returns 503 and the success assertion fails. |
+| POST /api/analyze with empty message | 400, `INVALID_MESSAGE_LENGTH` |
+| POST /api/analyze with optIn false | 400, `OPT_IN_REQUIRED` |
 
-## Testing and evaluation
+## What Changed From Round 1 Proposal
+
+The original proposal is absent from the repository. The table uses the supplied change list and the earlier checked-in implementation as its baseline. It does not reconstruct missing proposal text.
+
+| Area | Earlier behavior | Current implementation |
+| --- | --- | --- |
+| Analysis timeout | 8s provider timeout | 25s provider timeout with a 30s browser backstop |
+| Implementation forks | 2 groups covering booking and shops | 4 groups including portals and CMS |
+| Missing scope | No shared matrix | Five dimensions checked in both modes |
+| Clause scoping | Basic negation and Hinglish exclusions | Selected Telugu-English and Hinglish cues scoped to clauses, including comma-separated requests. Questions and explicit withdrawals can trigger review. |
+| Option A | An unselected upgrade could appear out of scope | “Proposed exclusion — needs client confirmation” and a client question when A is selected |
+| Persistence and delivery | In-memory review and copy | Local autosave, validated import and re-verification, audit ledger and Print PDF |
+| Review visibility | Verified claims only | Before & After Verification compares the same run without a second model call |
+
+## Verification and evaluation
 
 ```sh
-npm test
-npm run build
-npm run eval
+npx tsc --noEmit && npm run lint && npm test && npm run eval && npm run build
 ```
 
-- `npm test` runs the Vitest unit and integration suites, including the chaos cases with a stubbed provider.
-- `npm run eval` uses deterministic fixtures for 10 tuning cases and 20 held-out cases in [eval/cases.json](eval/cases.json). It makes no provider calls and does not measure live model performance.
-- `npm run eval:live` runs the 20 held-out cases against the configured provider. In Cloud environments that require the configured proxy, use `NODE_USE_ENV_PROXY=1 npm run eval:live`. Both eval commands overwrite `eval/RESULTS.md` and `eval/results.json`, so save the original live files before running either command if you need the historical record.
-- `npm run eval -- --replay` reads the saved live results and writes separate replay files without making API calls. `npm run test:smoke` exercises the production build in Chromium after `npm run build`. It uses system Chromium when available. Otherwise, run `npx playwright install chromium` or set `BRIEFREADY_CHROMIUM`.
+The [offline report](eval/RESULTS.md) and [scored records](eval/results.json) cover **30/30 cases scored, 0 unscored**. The runner builds deterministic candidate fixtures, including deliberately unsupported claims. No model is called for these results. The [fixture file](eval/cases.json) contains 10 `tuning` and 20 `held_out` cases.
 
-### Saved live evaluation
+Authored during Slice 6 setup (Codex-assisted / Sirela Ananth Kumar) prior to Slice 9 Trust Gate hardening — not independently authored by teammates who had not seen the rules.
 
-[eval/RESULTS.md](eval/RESULTS.md) records **20/20 held-out cases scored, 0 unscored**, with `gemini-3.1-flash-lite`. The original 17 scored records were retained, and only h16, h18, and h20 were retried.
+Future contributors can add an optional `authoredBy` string per case. The runner records attribution by ID and split. An author label alone cannot establish independence.
 
-| Metric | Raw LLM | BriefReady verified | Target |
-| --- | ---: | ---: | ---: |
-| Exact quote verification | 69/69 (100.0%) | 69/69 (100.0%) | — |
-| Normalized-only quote verification | 0/69 (0.0%) | 0/69 (0.0%) | — |
-| Exclusion leaks | 0/21 | 0/21 | 0 |
-| Exclusion leaks into compiled checklist (approval stress test) | — | 0/21 | 0 |
-| Fork detection recall | — | 9/9 (100.0%) | — |
-| Date conflict detection recall | — | 7/7 (100.0%) | — |
-| Unverified-Confirmed block rate | N/A (0 eligible) | N/A (0 eligible) | 100% |
-| Edit-invalidation integrity | — | 15/15 (100.0%) | 100% |
-| Hinglish exclusion recall | — | 4/4 (100.0%) | — |
-| Must-flag phrase recall | — | 17/19 (89.5%) | — |
+| Metric | Tuning before | Tuning verified | Held out before | Held out verified |
+| --- | ---: | ---: | ---: | ---: |
+| Exact quote verification | 13/22 | 13/22 | 35/51 | 35/51 |
+| Normalized-only quote verification | 4/22 | 4/22 | 6/51 | 6/51 |
+| Exclusion leaks | 7/7 | 1/7 | 21/21 | 3/21 |
+| Exclusion leaks into compiled checklist (approval stress test) | — | 1/7 | — | 3/21 |
+| Fork detection recall | — | 3/3 | — | 9/9 |
+| Date conflict detection recall | — | 3/3 | — | 7/7 |
+| Unverified-Confirmed block rate | 0/10 | 10/10 | 0/20 | 20/20 |
+| Edit-invalidation integrity | — | 9/9 | — | 20/20 |
+| Hinglish exclusion recall | — | 2/2 | — | 4/4 |
+| Must-flag phrase recall | — | 8/8 | — | 19/19 |
 
-**How to read this:** Quote rates count non-empty quotes. The block rate could not be measured because there were no eligible unsupported `Confirmed` drafts. The exclusion metric checks annotated cases and aliases, and the checklist stress test simulates approvals. These results do not establish general scope safety.
+The checklist stress test simulates approval of every claim. It exposed one tuning leak (t10, a deferred newsletter) and three held-out leaks (h03, deferred shipping, h12, later booking, and h19, client-owned fulfilment). Review these phrases manually. Nine tuning cases had an eligible claim for edit testing. The consultation request in t04 was phrased as a question and moved to Unclear.
 
-**Separate corrected replay:** [eval/RESULTS.replay.md](eval/RESULTS.replay.md) re-scores the same saved responses with the fixes. It finds **1/21 raw exclusion leaks** that the original scorer missed, **0/21 verified leaks**, **19/19 (100.0%) must-flag phrase recall**, and **20/20 (100.0%) edit invalidation**. No new provider calls contributed to those numbers. The [Final Product PDF](output/pdf/BriefReady-Final-Product.pdf) records the original live run.
+**Slice 9 Adversarial Regression Probe (6 cases)** · 6/6 regression cases passed. **Synthetic instruction overrides** · 4/4 synthetic injection tests blocked. Both sets are separate from the split totals. The override tests measure whether the specified candidates were flagged, downgraded and kept out of the simulated checklist. They do not establish general protection.
+
+- `npm run eval:live` sends the 20 held-out prompts to the configured provider and overwrites [the saved live report](eval/RESULTS.live.md) and [responses](eval/results.live.json). Save a copy first if needed.
+- `npm run eval -- --replay` rechecks the saved live responses locally and writes [the replay report](eval/RESULTS.replay.md) and [JSON](eval/results.replay.json). The historical Gemini responses differ from the offline synthetic drafts.
+- `npm run test:smoke` runs the production build in Chromium. Use system Chromium, set `BRIEFREADY_CHROMIUM` or install Playwright's Chromium.
 
 ## Post-hackathon roadmap
 
-1. **Turn-2 client-reply diff reconciliation.** Compare a follow-up message with the approved brief, show added, changed, and withdrawn scope, and send affected claims back for review.
-2. **Expanded A-vs-B forks for CMS/Auth/Integrations.** Offer trade-offs for the client's project, with a way to choose scope before approval.
-3. **Automated semantic entailment checks for nuanced Hinglish and conditional clauses.** Compare the meaning of a claim with its source and surface ambiguous or conflicting cases for human review.
+1. Compare a follow-up client reply with the approved scope and return affected claims for review.
+2. Extend the implementation choices to third-party integrations.
+3. Evaluate deferrals and client-owned work against independently authored cases before expanding the language rules.
 
 ## AI Tools & Open-Source Libraries Disclosure (MeetAndHack Rules 5, 6, 8)
 
-**Development assistance.** OpenAI Codex assisted with the application code, tests, evaluation fixtures and runner, documentation, PDF preparation, and deployment checks. The project began with the Next.js App Router scaffold. The 30 evaluation requests are constructed test fixtures, with annotated expectations in the repository. The live table reports recorded provider responses rather than AI-generated summary numbers.
+**Development.** OpenAI Codex assisted with application code, tests, fixture construction, scoring, documentation, PDF preparation and deployment checks. The project started with the Next.js App Router scaffold. Sirela Ananth Kumar and Codex assisted with the original fixture set as described above. The six regression messages were supplied separately for Slice 12. The four override probes are synthetic.
 
-**Runtime AI.** BriefReady can call OpenAI via the OpenAI SDK or Google Gemini via its REST API after opt-in. The live report uses Gemini 3.1 Flash-Lite. Provider output is treated as a draft. Quote checks, flags, approval state, checklist generation, and evaluation scoring are app code.
+**Runtime.** Optional AI drafting uses the OpenAI JavaScript SDK or Gemini REST API. Default models are `gpt-5.4-mini` and `gemini-3.1-flash-lite`. The app computes flags, quote positions, comparison data and final outputs in code. The saved live report used Gemini. Offline results and replay do not measure a fresh provider run.
 
-**Tools used to verify and present the work.** Playwright and Chromium ran browser checks. The Vercel CLI deployed the temporary demo. ReportLab generated the Final Product PDF, and Poppler was used to check its rendered output.
+**Tooling.** Playwright and Chromium support browser checks. Graphviz renders the architecture diagram. The Vercel CLI deployed the prior demo. ReportLab generated the historical [product report](output/pdf/BriefReady-Final-Product.pdf), and Poppler checked PDF output.
 
 The table covers direct dependencies and the Geist font. Locked versions, transitive dependencies, and license metadata are in [package-lock.json](package-lock.json).
 

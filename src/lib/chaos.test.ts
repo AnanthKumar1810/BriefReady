@@ -314,3 +314,24 @@ describe("first review", () => {
     expect(source().value).toBe("Build a salon website");
   });
 });
+
+it("shows only the current AI run in Before & After Verification", async () => {
+  provider.mockResolvedValueOnce(geminiReply("Login", "Login"));
+  render(createElement(Home));
+  const comparison = () => fireEvent.click(screen.getByRole("tab", { name: "Before & After Verification" }));
+  const panel = () => screen.getByRole("tabpanel").textContent;
+  fireEvent.click(screen.getByRole("button", { name: "Try a sample" }));
+  comparison();
+  expect(panel()).toBe("Run AI analysis to inspect before-and-after Trust Gate diffs.");
+  expect(provider).not.toHaveBeenCalled();
+  setSource("Login chahiye kya?");
+  analyze();
+  await screen.findByText("AI-Assisted Mode");
+  comparison();
+  expect(panel()).toContain("Login — client question");
+  expect(panel()).toContain("Missing details added by BriefReady (5)");
+  expect(browserRequest).toHaveBeenCalledTimes(1);
+  setSource("Another project");
+  comparison();
+  expect(panel()).toBe("Run AI analysis to inspect before-and-after Trust Gate diffs.");
+});

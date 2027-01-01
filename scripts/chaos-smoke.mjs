@@ -1,10 +1,13 @@
 // Run after npm run build. Chromium comes from Playwright or BRIEFREADY_CHROMIUM.
-const assert = require("node:assert/strict");
-const { spawn } = require("node:child_process");
-const { existsSync } = require("node:fs");
-const { createServer } = require("node:net");
-const { setTimeout: delay } = require("node:timers/promises");
-const { chromium } = require("playwright");
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
+import { createServer } from "node:net";
+import { setTimeout as delay } from "node:timers/promises";
+import { chromium } from "playwright";
+
+const require = createRequire(import.meta.url);
 
 async function freePort() {
   const probe = createServer();
@@ -101,12 +104,12 @@ async function run() {
     console.log("PASS: mixed-script evidence offsets, inert HTML in the DOM, and no auto-approval.");
 
     await editor.fill("Create a menu PDF for this cafe.");
-    assert.equal(await page.locator(".claim-card").count(), 0);
+    assert.equal(await page.getByRole("article").count(), 0);
     assert.equal(await mark.count(), 0);
     await consent.check();
     await analyze.click();
     await page.getByRole("button", { name: secondTitle, exact: true }).click();
-    assert.equal(await page.locator(".claim-card").count(), 1);
+    assert.equal(await page.getByRole("article").count(), 1);
     assert.equal(await firstClaim.count(), 0);
     assert.equal(await mark.textContent(), secondQuote);
     assert.equal(requests, 2);
@@ -115,7 +118,7 @@ async function run() {
     await page.getByRole("button", { name: "Reset / New Request" }).click();
     assert.equal(await editor.inputValue(), "");
     assert.equal(await mark.count(), 0);
-    assert.equal(await page.locator(".claim-card").count(), 0);
+    assert.equal(await page.getByRole("article").count(), 0);
     await page.getByText("Local Manual Mode", { exact: true }).waitFor();
     assert.deepEqual(errors, []);
     console.log("PASS: reset clears the workspace with no page errors.");

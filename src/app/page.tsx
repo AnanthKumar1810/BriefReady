@@ -9,7 +9,7 @@ import { SourcePane } from "@/components/SourcePane";
 import { ReviewWorkspace } from "@/components/ReviewWorkspace";
 import { CompiledOutput } from "@/components/CompiledOutput";
 import type { DraftQuestion } from "@/components/QuestionsPanel";
-import { useDraftAnalysis, type DraftInput } from "@/components/useDraftAnalysis";
+import { useDraftAnalysis, type Comparison, type DraftInput } from "@/components/useDraftAnalysis";
 import { compileOutputs } from "@/lib/compiler";
 import { editClaim, type VerifiedClaim } from "@/lib/schemas";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -24,6 +24,7 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
   const [questions, setQuestions] = useState<DraftQuestion[]>([]);
   const [evidence, setEvidence] = useState<{ id: string; tick: number } | null>(null);
   const [mode, setMode] = useState<"manual" | "ai">("manual");
+  const [comparison, setComparison] = useState<Comparison | null>(null);
   const [summary, setSummary] = useState("");
   const [analysisNotice, setAnalysisNotice] = useState("");
   const [analyzing, setAnalyzing] = useState(false);
@@ -54,6 +55,7 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
   const restore = useCallback((saved: Session) => {
     invalidateDraftRequest();
     setSourceKey(k => k + 1);
+    setComparison(null);
     setSource(saved.source);
     setClaims(saved.claims);
     setQuestions(saved.questions);
@@ -104,6 +106,7 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
     }
     if (!newProject) record(...claims.filter(c => c.approvalState === "approved")
       .map(c => audit("Claim Edited (Approval Expired)", c.title + " — source changed")));
+    setComparison(null);
     setSource(next);
     setEvidence(null);
     setAnalysisNotice("");
@@ -153,7 +156,8 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
     const version = sourceVersion.current;
     const controller = new AbortController();
     activeRequest.current = controller;
-    const timer = setTimeout(() => controller.abort(), 12_000);
+    const timer = setTimeout(() => controller.abort(), 30_000);
+    setComparison(null);
     setAnalyzing(true);
     setAnalysisNotice("");
     try {
@@ -185,6 +189,7 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
       setClaims((current) => [...current, ...importedClaims]);
       setQuestions((current) => [...current, ...importedQuestions]);
       record(audit("AI Draft Verified", importedClaims.length + " claims checked against the message"));
+      setComparison(result.beforeVerification);
       setSummary(result.projectSummary);
       setHasDraft(true);
       setMode("ai");
@@ -241,7 +246,7 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
               current.map((question) => question.id === id ? { ...question, impactedTaskIds } : question))}
           />
         </div>
-        <CompiledOutput key={reviewVersion} outputs={outputs} ledger={ledger} />
+        <CompiledOutput key={reviewVersion} outputs={outputs} ledger={ledger} comparison={comparison} />
       </main>
     </>
   );

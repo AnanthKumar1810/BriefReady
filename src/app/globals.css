@@ -201,3 +201,7 @@ summary { cursor: pointer; width: fit-content; }
   .client-print h2 { color: black; font-size: 15pt; border-bottom: 1px solid #bbb; margin: 16pt 0 6pt; break-after: avoid; }
   .client-print p { margin: 4pt 0; white-space: pre-wrap; break-inside: avoid; }
 }
+
+.comparison { overflow-wrap: anywhere; }
+.comparison h3 { margin: 14px 0 4px; color: var(--accent); }
+.comparison p + p { margin-top: 4px; }
