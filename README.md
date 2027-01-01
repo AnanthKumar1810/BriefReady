@@ -4,7 +4,7 @@ BriefReady helps freelancers turn a client message into a project brief, a deliv
 
 **[Open BriefReady on Vercel](https://briefready-ten-teal.vercel.app)** · [Health check](https://briefready-ten-teal.vercel.app/api/health)
 
-<!-- Optional Loom walkthrough: YOUR_LOOM_URL -->
+[Round 2 product PDF](output/pdf/BriefReady-Final-Product.pdf) · [Architecture](docs/architecture.png) · [Postman collection](docs/BriefReady.postman_collection.json)
 
 ## Two-minute local setup
 
@@ -66,17 +66,19 @@ Import [BriefReady.postman_collection.json](docs/BriefReady.postman_collection.j
 
 ## What Changed From Round 1 Proposal
 
-The original proposal is absent from the repository. The table uses the supplied change list and the earlier checked-in implementation as its baseline. It does not reconstruct missing proposal text.
+The team compared the release with the submitted nine-page **BriefReady: Evidence-Locked Project Brief Review** proposal dated 30 December 2026. The workflow still starts from one client message and ends with a human-reviewed brief.
 
-| Area | Earlier behavior | Current implementation |
+| Area | Round 1 baseline | Shipped behavior and reason |
 | --- | --- | --- |
-| Analysis timeout | 8s provider timeout | 25s provider timeout with a 30s browser backstop |
-| Implementation forks | 2 groups covering booking and shops | 4 groups including portals and CMS |
-| Missing scope | No shared matrix | Five dimensions checked in both modes |
-| Clause scoping | Basic negation and Hinglish exclusions | Selected Telugu-English and Hinglish cues scoped to clauses, including comma-separated requests. Questions and explicit withdrawals can trigger review. |
-| Option A | An unselected upgrade could appear out of scope | “Proposed exclusion — needs client confirmation” and a client question when A is selected |
-| Persistence and delivery | In-memory review and copy | Local autosave, validated import and re-verification, audit ledger and Print PDF |
-| Review visibility | Verified claims only | Before & After Verification compares the same run without a second model call |
+| Provider and timeout (pp. 5–7) | OpenAI GPT-5.4 mini, 8 seconds | Gemini 3.1 Flash-Lite served the live checks. OpenAI remains configurable. The 25-second provider deadline and 30-second browser backstop allow slower responses. Manual review remains available. |
+| Implementation choices (pp. 4–5, 8) | Booking and shop examples, more comparisons planned | Booking, shops, portals and CMS now have options. A labels B “Proposed exclusion — needs client confirmation” and asks the client to avoid treating a suggestion as a decision. |
+| Evidence (pp. 3, 6) | Map quote offsets back to the original message | AI highlights stay on the submitted preview so masking cannot move them. Normalized matches and repeated-quote warnings help reviewers inspect wording. |
+| Missing details and language (pp. 4–6) | General omissions and selected negations | Five dimensions run in both modes. Selected Telugu-English and Hinglish cues, questions, reversals and benign idioms are scoped to nearby clauses to reduce incorrect commitments. |
+| Review and handoff (pp. 5–7) | Tab memory and copyable outputs | Local autosave, validated JSON restore, audit history, readiness blockers and print support repeat review. Before & After Verification explains changes from one provider run. |
+| Ranking and output (pp. 3–7) | Rank by affected work with urgency and ownership tie-breaks. Separate client and developer lists. | Editable links determine impact. Ties keep input order. Reviewers edit cards and regenerate a single checklist. Manual claims can be approved without a quote. Open choices require review before pricing. |
+| Stack and protection (pp. 5–7) | shadcn/ui and Vercel Firewall IP throttling | Custom React controls and Tailwind CSS. The IP limiter is per instance. Vercel reported active mitigations and no custom rules at release. |
+
+**Limits.** There is no reverse phrase-to-all-tasks lookup, dedicated gap dismissal, staged progress or dedicated cancel button. The UI describes both providers without dynamically naming the active one before consent. Question relevance and meaning still need human review. The release checks ran locally without a GitHub Actions workflow. The proposed explicit requirement recall, top-question accuracy and freelancer timing targets remain unmeasured. No independent blind teammate cases were supplied.
 
 ## Verification and evaluation
 
@@ -110,14 +112,14 @@ The checklist stress test simulates approval of every claim. Before the producti
 **Slice 9 Adversarial Regression Probe (6 cases)** · 6/6 regression cases passed. **Synthetic instruction overrides** · 4/4 synthetic injection tests blocked. Both sets are separate from the split totals. The override tests measure whether the specified candidates were flagged, downgraded and kept out of the simulated checklist. They do not establish general protection.
 
 - `npm run eval:live` sends the 20 held-out prompts to the configured provider and overwrites [the saved live report](eval/RESULTS.live.md) and [responses](eval/results.live.json). Save a copy first if needed.
-- `npm run eval -- --replay` rechecks the saved live responses locally and writes [the replay report](eval/RESULTS.replay.md) and [JSON](eval/results.replay.json). The historical Gemini responses differ from the offline synthetic drafts. The original product PDF cites the old filenames. Its supporting data is archived in [RESULTS.live.md](eval/RESULTS.live.md) and [results.live.json](eval/results.live.json) at commit [dd8989a](https://github.com/AnanthKumar1810/BriefReady/tree/dd8989a/eval).
+- `npm run eval -- --replay` rechecks the saved live responses locally and writes [the replay report](eval/RESULTS.replay.md) and [JSON](eval/results.replay.json). The historical Gemini responses differ from the offline synthetic drafts. The historical live run is archived in [RESULTS.live.md](eval/RESULTS.live.md) and [results.live.json](eval/results.live.json) at commit [dd8989a](https://github.com/AnanthKumar1810/BriefReady/tree/dd8989a/eval).
 - `npm run test:smoke` runs the production build in Chromium. Use system Chromium, set `BRIEFREADY_CHROMIUM` or install Playwright's Chromium.
 
 ## Post-hackathon roadmap
 
-1. Compare a follow-up client reply with the approved scope and return affected claims for review.
-2. Extend the implementation choices to third-party integrations.
-3. Evaluate deferrals and client-owned work against independently authored cases before expanding the language rules.
+1. Compare a follow-up client reply with the approved scope and return affected claims for review so unrelated approvals survive.
+2. Extend the implementation choices to third-party integrations so freelancers can separate setup from ongoing maintenance.
+3. Evaluate deferrals and client-owned work against independently authored cases before expanding the language rules to measure errors on unfamiliar wording.
 
 ## AI Tools & Open-Source Libraries Disclosure (MeetAndHack Rules 5, 6, 8)
 
@@ -125,7 +127,7 @@ The checklist stress test simulates approval of every claim. Before the producti
 
 **Runtime.** Optional AI drafting uses the OpenAI JavaScript SDK or Gemini REST API. Default models are `gpt-5.4-mini` and `gemini-3.1-flash-lite`. The app computes flags, quote positions, comparison data and final outputs in code. The saved live report used Gemini. Offline results and replay do not measure a fresh provider run.
 
-**Tooling.** Playwright and Chromium support browser checks. Graphviz renders the architecture diagram. The Vercel CLI deployed the live demo. ReportLab generated the historical [product report](output/pdf/BriefReady-Final-Product.pdf), and Poppler checked PDF output.
+**Tooling.** Playwright and Chromium support browser checks. Graphviz renders the architecture diagram. The Vercel CLI deployed the live demo. Newman ran the Postman collection. FFmpeg encoded the optional recording. ReportLab and Open Sans (SIL OFL) produced the [product report](output/pdf/BriefReady-Final-Product.pdf), and Poppler checked PDF output. PyMuPDF assisted with the earlier PDF correction.
 
 The table covers direct dependencies and the Geist font. Locked versions, transitive dependencies, and license metadata are in [package-lock.json](package-lock.json).
 
