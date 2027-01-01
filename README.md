@@ -2,8 +2,9 @@
 
 BriefReady helps freelancers turn a client message into a project brief, a deliverables checklist, exclusions and questions for the client. Draft claims manually or opt in to an AI draft. Check each quote in context, choose how to implement the work and approve the scope before sharing it. **Zero-Login** means no account or server database is required. The browser saves a local draft on this device.
 
-**Live Vercel URL** · `YOUR_PUBLIC_BRIEFREADY_URL`
-**Optional Loom walkthrough** · `YOUR_LOOM_URL`
+**[Open BriefReady on Vercel](https://briefready-ten-teal.vercel.app)** · [Health check](https://briefready-ten-teal.vercel.app/api/health)
+
+<!-- Optional Loom walkthrough: YOUR_LOOM_URL -->
 
 ## Two-minute local setup
 
@@ -122,7 +123,7 @@ The checklist stress test simulates approval of every claim. It exposed one tuni
 
 **Runtime.** Optional AI drafting uses the OpenAI JavaScript SDK or Gemini REST API. Default models are `gpt-5.4-mini` and `gemini-3.1-flash-lite`. The app computes flags, quote positions, comparison data and final outputs in code. The saved live report used Gemini. Offline results and replay do not measure a fresh provider run.
 
-**Tooling.** Playwright and Chromium support browser checks. Graphviz renders the architecture diagram. The Vercel CLI deployed the prior demo. ReportLab generated the historical [product report](output/pdf/BriefReady-Final-Product.pdf), and Poppler checked PDF output.
+**Tooling.** Playwright and Chromium support browser checks. Graphviz renders the architecture diagram. The Vercel CLI deployed the live demo. ReportLab generated the historical [product report](output/pdf/BriefReady-Final-Product.pdf), and Poppler checked PDF output.
 
 The table covers direct dependencies and the Geist font. Locked versions, transitive dependencies, and license metadata are in [package-lock.json](package-lock.json).
 
