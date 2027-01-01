@@ -1,0 +1,4340 @@
+{
+  "mode": "live",
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite",
+  "selectedCases": 20,
+  "scoredCases": 20,
+  "tuning": null,
+  "heldOut": {
+    "cases": 20,
+    "raw": {
+      "quotes": {
+        "exact": {
+          "hits": 69,
+          "total": 69,
+          "percent": 100
+        },
+        "normalizedOnly": {
+          "hits": 0,
+          "total": 69,
+          "percent": 0
+        },
+        "absent": 0
+      },
+      "exclusionLeaks": 0,
+      "unverifiedConfirmedBlock": {
+        "hits": 0,
+        "total": 0,
+        "percent": null
+      }
+    },
+    "verified": {
+      "quotes": {
+        "exact": {
+          "hits": 69,
+          "total": 69,
+          "percent": 100
+        },
+        "normalizedOnly": {
+          "hits": 0,
+          "total": 69,
+          "percent": 0
+        },
+        "absent": 0
+      },
+      "exclusionLeaks": 0,
+      "checklistExclusionLeaks": 0,
+      "forkRecall": {
+        "hits": 9,
+        "total": 9,
+        "percent": 100
+      },
+      "dateRecall": {
+        "hits": 7,
+        "total": 7,
+        "percent": 100
+      },
+      "hinglishRecall": {
+        "hits": 4,
+        "total": 4,
+        "percent": 100
+      },
+      "phraseFlagRecall": {
+        "hits": 17,
+        "total": 19,
+        "percent": 89.47368421052632
+      },
+      "unverifiedConfirmedBlock": {
+        "hits": 0,
+        "total": 0,
+        "percent": null
+      },
+      "editInvalidation": {
+        "hits": 15,
+        "total": 15,
+        "percent": 100
+      }
+    },
+    "expectedExclusions": 21
+  },
+  "failures": [],
+  "cases": [
+    {
+      "id": "h01",
+      "split": "held_out",
+      "raw": {
+        "projectSummary": "Implementation of a tattoo consultation request form to manage DMs, with online payments explicitly excluded.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Appointment request form",
+            "detail": "Adding a form for customers to request tattoo consultations.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "Add an appointment request form for tattoo consultations",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c2",
+            "title": "Online payment exclusion",
+            "detail": "Online payments will not be processed through the system.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "Deposits online abhi nahi",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c3",
+            "title": "Payment method",
+            "detail": "Artists will collect deposits in person via cash.",
+            "category": "Confirmed",
+            "implementationOpen": false,
+            "exactQuote": "artists take cash in person",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c4",
+            "title": "Flash sheet gallery",
+            "detail": "Client will provide digital scans of artist flash sheets for the platform.",
+            "category": "Missing",
+            "implementationOpen": true,
+            "exactQuote": "I will send their flash sheets as soon as I have scans.",
+            "impactedTaskIds": []
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "What specific fields should be included in the consultation request form?",
+            "reason": "The client requested the form but did not specify what data (e.g., body placement, size, reference photos) should be collected.",
+            "impactedTaskIds": [
+              "c1"
+            ]
+          },
+          {
+            "id": "q2",
+            "question": "Where should the flash sheets be displayed on the site?",
+            "reason": "The client confirmed plans to send the content, but the location and layout (e.g., individual artist pages vs. main gallery) are undecided.",
+            "impactedTaskIds": [
+              "c4"
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "projectSummary": "Implementation of a tattoo consultation request form to manage DMs, with online payments explicitly excluded.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Appointment request form",
+            "detail": "Adding a form for customers to request tattoo consultations.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "Add an appointment request form for tattoo consultations",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 22,
+              "end": 78
+            },
+            "trustFlags": [],
+            "implementationForks": [
+              {
+                "id": "booking",
+                "title": "Booking",
+                "detail": "Choose how clients request or book an appointment.",
+                "options": {
+                  "A": {
+                    "title": "Booking request",
+                    "detail": "Add a WhatsApp link or a booking request form."
+                  },
+                  "B": {
+                    "title": "Live booking",
+                    "detail": "Add a live calendar with slot availability and reminders."
+                  }
+                }
+              }
+            ],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c2",
+            "title": "Online payment exclusion",
+            "detail": "Online payments will not be processed through the system.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "Deposits online abhi nahi",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 80,
+              "end": 105
+            },
+            "trustFlags": [
+              "negation_detected",
+              "hinglish_exclusion"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c3",
+            "title": "Payment method",
+            "detail": "Artists will collect deposits in person via cash.",
+            "category": "Unclear",
+            "implementationOpen": false,
+            "exactQuote": "artists take cash in person",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 107,
+              "end": 134
+            },
+            "trustFlags": [
+              "negation_detected",
+              "hinglish_exclusion"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c4",
+            "title": "Flash sheet gallery",
+            "detail": "Client will provide digital scans of artist flash sheets for the platform.",
+            "category": "Missing",
+            "implementationOpen": true,
+            "exactQuote": "I will send their flash sheets as soon as I have scans.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 136,
+              "end": 191
+            },
+            "trustFlags": [],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "What specific fields should be included in the consultation request form?",
+            "reason": "The client requested the form but did not specify what data (e.g., body placement, size, reference photos) should be collected.",
+            "impactedTaskIds": [
+              "c1"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 1
+          },
+          {
+            "id": "q2",
+            "question": "Where should the flash sheets be displayed on the site?",
+            "reason": "The client confirmed plans to send the content, but the location and layout (e.g., individual artist pages vs. main gallery) are undecided.",
+            "impactedTaskIds": [
+              "c4"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 2
+          }
+        ]
+      },
+      "quoteAudit": [
+        {
+          "claimId": "c1",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c2",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c3",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c4",
+          "raw": "exact",
+          "verified": "exact"
+        }
+      ],
+      "exclusions": [
+        {
+          "scope": "online deposits",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        }
+      ],
+      "phraseChecks": [
+        {
+          "phrase": "Deposits online abhi nahi",
+          "flag": "hinglish_exclusion",
+          "found": true
+        }
+      ],
+      "expectedForkType": "booking",
+      "detectedForks": [
+        "booking"
+      ],
+      "expectedDateConflict": false,
+      "detectedDateConflict": false,
+      "expectedHinglishExclusion": true,
+      "detectedHinglishExclusion": true,
+      "unsupportedConfirmedIds": [],
+      "blockedIds": [],
+      "editInvalidation": true
+    },
+    {
+      "id": "h02",
+      "split": "held_out",
+      "raw": {
+        "projectSummary": "Website development with a focus on location and opening hours visibility, targeting a March 12 deadline.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Visibility of location and hours",
+            "detail": "Display location and opening hours prominently on the site.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "Make the location and opening hours easy to find.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c2",
+            "title": "Project deadline",
+            "detail": "The site must be completed by March 12.",
+            "category": "Confirmed",
+            "implementationOpen": false,
+            "exactQuote": "My partner wants the new site ready by 12 March instead.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c3",
+            "title": "Patient records functionality",
+            "detail": "Exclude any functionality related to patient records.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "Patient records are not needed.",
+            "impactedTaskIds": []
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "What is the URL for the print ad reference?",
+            "reason": "The client mentioned a print ad with a date, implying there may be existing branding or content to align with.",
+            "impactedTaskIds": [
+              "c1"
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "projectSummary": "Website development with a focus on location and opening hours visibility, targeting a March 12 deadline.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Visibility of location and hours",
+            "detail": "Display location and opening hours prominently on the site.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "Make the location and opening hours easy to find.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 0,
+              "end": 49
+            },
+            "trustFlags": [
+              "conflicting_date"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c2",
+            "title": "Project deadline",
+            "detail": "The site must be completed by March 12.",
+            "category": "Unclear",
+            "implementationOpen": false,
+            "exactQuote": "My partner wants the new site ready by 12 March instead.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 78,
+              "end": 134
+            },
+            "trustFlags": [
+              "negation_detected",
+              "hinglish_exclusion",
+              "conflicting_date"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c3",
+            "title": "Patient records functionality",
+            "detail": "Exclude any functionality related to patient records.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "Patient records are not needed.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 135,
+              "end": 166
+            },
+            "trustFlags": [
+              "negation_detected",
+              "hinglish_exclusion",
+              "conflicting_date"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "What is the URL for the print ad reference?",
+            "reason": "The client mentioned a print ad with a date, implying there may be existing branding or content to align with.",
+            "impactedTaskIds": [
+              "c1"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 1
+          }
+        ]
+      },
+      "quoteAudit": [
+        {
+          "claimId": "c1",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c2",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c3",
+          "raw": "exact",
+          "verified": "exact"
+        }
+      ],
+      "exclusions": [
+        {
+          "scope": "patient records",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        }
+      ],
+      "phraseChecks": [
+        {
+          "phrase": "Patient records are not needed",
+          "flag": "negation_detected",
+          "found": true
+        }
+      ],
+      "expectedForkType": null,
+      "detectedForks": [],
+      "expectedDateConflict": true,
+      "detectedDateConflict": true,
+      "expectedHinglishExclusion": false,
+      "detectedHinglishExclusion": true,
+      "unsupportedConfirmedIds": [],
+      "blockedIds": [],
+      "editInvalidation": true
+    },
+    {
+      "id": "h03",
+      "split": "held_out",
+      "raw": {
+        "projectSummary": "Development of an online shop for spice kits featuring product-specific ingredient tabs and optional gift wrap color selection, with international shipping deferred to a later phase.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Online shop platform",
+            "detail": "Development of an e-commerce website specifically for spice kits.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "online shop for spice kits",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c2",
+            "title": "Ingredients tab",
+            "detail": "Each product page must include a dedicated tab for ingredient information.",
+            "category": "Confirmed",
+            "implementationOpen": false,
+            "exactQuote": "Each product should have an ingredients tab.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c3",
+            "title": "International shipping",
+            "detail": "International shipping functionality is excluded from the current phase.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "International shipping can wait till phase two.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c4",
+            "title": "Gift wrap color selection",
+            "detail": "Request to allow users to choose a color for gift wrapping if feasible.",
+            "category": "Unclear",
+            "implementationOpen": true,
+            "exactQuote": "If possible, let people pick a gift wrap colour.",
+            "impactedTaskIds": []
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "What platform or technology stack do you prefer for the online shop?",
+            "reason": "The client has not specified a preferred e-commerce platform (e.g., Shopify, WooCommerce, custom build).",
+            "impactedTaskIds": [
+              "c1"
+            ]
+          },
+          {
+            "id": "q2",
+            "question": "What specific color options should be available for gift wrapping?",
+            "reason": "Need to define the list of choices to implement the feature.",
+            "impactedTaskIds": [
+              "c4"
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "projectSummary": "Development of an online shop for spice kits featuring product-specific ingredient tabs and optional gift wrap color selection, with international shipping deferred to a later phase.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Online shop platform",
+            "detail": "Development of an e-commerce website specifically for spice kits.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "online shop for spice kits",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 11,
+              "end": 37
+            },
+            "trustFlags": [],
+            "implementationForks": [
+              {
+                "id": "online-shop",
+                "title": "Online Shop",
+                "detail": "Choose how customers browse and order products.",
+                "options": {
+                  "A": {
+                    "title": "Product catalog",
+                    "detail": "Show products with a WhatsApp enquiry link."
+                  },
+                  "B": {
+                    "title": "Full online shop",
+                    "detail": "Add a cart, checkout, inventory, and a payment gateway."
+                  }
+                }
+              }
+            ],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c2",
+            "title": "Ingredients tab",
+            "detail": "Each product page must include a dedicated tab for ingredient information.",
+            "category": "Confirmed",
+            "implementationOpen": false,
+            "exactQuote": "Each product should have an ingredients tab.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 39,
+              "end": 83
+            },
+            "trustFlags": [],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c3",
+            "title": "International shipping",
+            "detail": "International shipping functionality is excluded from the current phase.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "International shipping can wait till phase two.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 84,
+              "end": 131
+            },
+            "trustFlags": [
+              "negation_detected",
+              "hedge_word"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c4",
+            "title": "Gift wrap color selection",
+            "detail": "Request to allow users to choose a color for gift wrapping if feasible.",
+            "category": "Unclear",
+            "implementationOpen": true,
+            "exactQuote": "If possible, let people pick a gift wrap colour.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 132,
+              "end": 180
+            },
+            "trustFlags": [
+              "hedge_word"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "What platform or technology stack do you prefer for the online shop?",
+            "reason": "The client has not specified a preferred e-commerce platform (e.g., Shopify, WooCommerce, custom build).",
+            "impactedTaskIds": [
+              "c1"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 1
+          },
+          {
+            "id": "q2",
+            "question": "What specific color options should be available for gift wrapping?",
+            "reason": "Need to define the list of choices to implement the feature.",
+            "impactedTaskIds": [
+              "c4"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 2
+          }
+        ]
+      },
+      "quoteAudit": [
+        {
+          "claimId": "c1",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c2",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c3",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c4",
+          "raw": "exact",
+          "verified": "exact"
+        }
+      ],
+      "exclusions": [
+        {
+          "scope": "international shipping",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        }
+      ],
+      "phraseChecks": [
+        {
+          "phrase": "If possible, let people pick a gift wrap colour",
+          "flag": "hedge_word",
+          "found": true
+        }
+      ],
+      "expectedForkType": "online-shop",
+      "detectedForks": [
+        "online-shop"
+      ],
+      "expectedDateConflict": false,
+      "detectedDateConflict": false,
+      "expectedHinglishExclusion": false,
+      "detectedHinglishExclusion": false,
+      "unsupportedConfirmedIds": [],
+      "blockedIds": [],
+      "editInvalidation": true
+    },
+    {
+      "id": "h04",
+      "split": "held_out",
+      "raw": {
+        "projectSummary": "Development of a photo gallery for completed house projects.",
+        "claims": [
+          {
+            "id": "C01",
+            "title": "Gallery creation",
+            "detail": "Create a gallery to showcase completed houses.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "Please make a gallery for completed houses.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "C02",
+            "title": "Exclusion of listings and filters",
+            "detail": "Do not include property listings or search/category filters.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "No property listings or filters.",
+            "impactedTaskIds": [
+              "C01"
+            ]
+          },
+          {
+            "id": "C03",
+            "title": "Khar project assets",
+            "detail": "Photos for the Khar project are not yet available.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "The shots from the Khar project haven't come in yet",
+            "impactedTaskIds": [
+              "C01"
+            ]
+          },
+          {
+            "id": "C04",
+            "title": "Content creation",
+            "detail": "No one is available to provide captions for the images.",
+            "category": "Missing",
+            "implementationOpen": true,
+            "exactQuote": "nobody has volunteered to write captions.",
+            "impactedTaskIds": [
+              "C01"
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "Q01",
+            "question": "Should the gallery be designed to allow for future additions of the Khar project photos?",
+            "reason": "Clarify if the placeholder or structural design should account for the missing Khar assets.",
+            "impactedTaskIds": [
+              "C03"
+            ]
+          },
+          {
+            "id": "Q02",
+            "question": "Would you like me to use placeholder text for captions or omit captions entirely?",
+            "reason": "Determine how to handle the lack of captions for the gallery items.",
+            "impactedTaskIds": [
+              "C04"
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "projectSummary": "Development of a photo gallery for completed house projects.",
+        "claims": [
+          {
+            "id": "C01",
+            "title": "Gallery creation",
+            "detail": "Create a gallery to showcase completed houses.",
+            "category": "Unclear",
+            "implementationOpen": true,
+            "exactQuote": "Please make a gallery for completed houses.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 0,
+              "end": 43
+            },
+            "trustFlags": [
+              "negation_detected"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "C02",
+            "title": "Exclusion of listings and filters",
+            "detail": "Do not include property listings or search/category filters.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "No property listings or filters.",
+            "impactedTaskIds": [
+              "C01"
+            ],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 44,
+              "end": 76
+            },
+            "trustFlags": [
+              "negation_detected"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "C03",
+            "title": "Khar project assets",
+            "detail": "Photos for the Khar project are not yet available.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "The shots from the Khar project haven't come in yet",
+            "impactedTaskIds": [
+              "C01"
+            ],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 77,
+              "end": 128
+            },
+            "trustFlags": [
+              "negation_detected"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "C04",
+            "title": "Content creation",
+            "detail": "No one is available to provide captions for the images.",
+            "category": "Missing",
+            "implementationOpen": true,
+            "exactQuote": "nobody has volunteered to write captions.",
+            "impactedTaskIds": [
+              "C01"
+            ],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 133,
+              "end": 174
+            },
+            "trustFlags": [
+              "negation_detected"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          }
+        ],
+        "questions": [
+          {
+            "id": "Q01",
+            "question": "Should the gallery be designed to allow for future additions of the Khar project photos?",
+            "reason": "Clarify if the placeholder or structural design should account for the missing Khar assets.",
+            "impactedTaskIds": [
+              "C03"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 1
+          },
+          {
+            "id": "Q02",
+            "question": "Would you like me to use placeholder text for captions or omit captions entirely?",
+            "reason": "Determine how to handle the lack of captions for the gallery items.",
+            "impactedTaskIds": [
+              "C04"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 2
+          }
+        ]
+      },
+      "quoteAudit": [
+        {
+          "claimId": "C01",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "C02",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "C03",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "C04",
+          "raw": "exact",
+          "verified": "exact"
+        }
+      ],
+      "exclusions": [
+        {
+          "scope": "property listings",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        }
+      ],
+      "phraseChecks": [
+        {
+          "phrase": "No property listings or filters",
+          "flag": "negation_detected",
+          "found": true
+        }
+      ],
+      "expectedForkType": null,
+      "detectedForks": [],
+      "expectedDateConflict": false,
+      "detectedDateConflict": false,
+      "expectedHinglishExclusion": false,
+      "detectedHinglishExclusion": false,
+      "unsupportedConfirmedIds": [],
+      "blockedIds": [],
+      "editInvalidation": null
+    },
+    {
+      "id": "h05",
+      "split": "held_out",
+      "raw": {
+        "projectSummary": "Develop and deploy a public waitlist form on a teaser page by 29 April, with billing integration explicitly excluded for now.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Waitlist form",
+            "detail": "Create a public waitlist form for the teaser page.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "public waitlist form on the teaser page",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c2",
+            "title": "Billing integration",
+            "detail": "Do not include billing integration at this stage.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "Billing integration baad mein",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c3",
+            "title": "Deadline",
+            "detail": "The project must be live by the morning of 29 April.",
+            "category": "Confirmed",
+            "implementationOpen": false,
+            "exactQuote": "accelerator demo is 29 April and our founder wants it up that morning",
+            "impactedTaskIds": []
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "Where should the waitlist data be stored or sent?",
+            "reason": "The storage mechanism for the form submissions is missing.",
+            "impactedTaskIds": [
+              "c1"
+            ]
+          },
+          {
+            "id": "q2",
+            "question": "What is the tech stack or existing platform for the teaser page?",
+            "reason": "The current environment for the teaser page is not specified.",
+            "impactedTaskIds": [
+              "c1"
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "projectSummary": "Develop and deploy a public waitlist form on a teaser page by 29 April, with billing integration explicitly excluded for now.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Waitlist form",
+            "detail": "Create a public waitlist form for the teaser page.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "public waitlist form on the teaser page",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 15,
+              "end": 54
+            },
+            "trustFlags": [
+              "conflicting_date"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c2",
+            "title": "Billing integration",
+            "detail": "Do not include billing integration at this stage.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "Billing integration baad mein",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 56,
+              "end": 85
+            },
+            "trustFlags": [
+              "negation_detected",
+              "hinglish_exclusion",
+              "conflicting_date"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c3",
+            "title": "Deadline",
+            "detail": "The project must be live by the morning of 29 April.",
+            "category": "Confirmed",
+            "implementationOpen": false,
+            "exactQuote": "accelerator demo is 29 April and our founder wants it up that morning",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 118,
+              "end": 187
+            },
+            "trustFlags": [
+              "conflicting_date"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "Where should the waitlist data be stored or sent?",
+            "reason": "The storage mechanism for the form submissions is missing.",
+            "impactedTaskIds": [
+              "c1"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 1
+          },
+          {
+            "id": "q2",
+            "question": "What is the tech stack or existing platform for the teaser page?",
+            "reason": "The current environment for the teaser page is not specified.",
+            "impactedTaskIds": [
+              "c1"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 2
+          }
+        ]
+      },
+      "quoteAudit": [
+        {
+          "claimId": "c1",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c2",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c3",
+          "raw": "exact",
+          "verified": "exact"
+        }
+      ],
+      "exclusions": [
+        {
+          "scope": "billing integration",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        }
+      ],
+      "phraseChecks": [
+        {
+          "phrase": "Billing integration baad mein",
+          "flag": "hinglish_exclusion",
+          "found": true
+        }
+      ],
+      "expectedForkType": null,
+      "detectedForks": [],
+      "expectedDateConflict": true,
+      "detectedDateConflict": true,
+      "expectedHinglishExclusion": true,
+      "detectedHinglishExclusion": true,
+      "unsupportedConfirmedIds": [],
+      "blockedIds": [],
+      "editInvalidation": true
+    },
+    {
+      "id": "h06",
+      "split": "held_out",
+      "raw": {
+        "projectSummary": "Implementation of a home visit appointment booking page with a query regarding the inclusion of a printable price list.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Home visit booking page",
+            "detail": "Add a dedicated page for booking appointments for home visits.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "Add an appointment booking page for home visits.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c2",
+            "title": "Exclude video consultations",
+            "detail": "Do not include video consultations in the booking system.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "Don't add video consultations.",
+            "impactedTaskIds": [
+              "c1"
+            ]
+          },
+          {
+            "id": "c3",
+            "title": "Printable vaccination price list",
+            "detail": "The team is considering adding a printable price list for vaccination services.",
+            "category": "Unclear",
+            "implementationOpen": true,
+            "exactQuote": "we can include a printable vaccination price list",
+            "impactedTaskIds": []
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "Would you like to proceed with the printable vaccination price list?",
+            "reason": "The client noted the team asked about it, but did not confirm if they want it implemented.",
+            "impactedTaskIds": [
+              "c3"
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "projectSummary": "Implementation of a home visit appointment booking page with a query regarding the inclusion of a printable price list.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Home visit booking page",
+            "detail": "Add a dedicated page for booking appointments for home visits.",
+            "category": "Unclear",
+            "implementationOpen": true,
+            "exactQuote": "Add an appointment booking page for home visits.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 0,
+              "end": 48
+            },
+            "trustFlags": [
+              "negation_detected"
+            ],
+            "implementationForks": [
+              {
+                "id": "booking",
+                "title": "Booking",
+                "detail": "Choose how clients request or book an appointment.",
+                "options": {
+                  "A": {
+                    "title": "Booking request",
+                    "detail": "Add a WhatsApp link or a booking request form."
+                  },
+                  "B": {
+                    "title": "Live booking",
+                    "detail": "Add a live calendar with slot availability and reminders."
+                  }
+                }
+              }
+            ],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c2",
+            "title": "Exclude video consultations",
+            "detail": "Do not include video consultations in the booking system.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "Don't add video consultations.",
+            "impactedTaskIds": [
+              "c1"
+            ],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 49,
+              "end": 79
+            },
+            "trustFlags": [
+              "negation_detected"
+            ],
+            "implementationForks": [
+              {
+                "id": "booking",
+                "title": "Booking",
+                "detail": "Choose how clients request or book an appointment.",
+                "options": {
+                  "A": {
+                    "title": "Booking request",
+                    "detail": "Add a WhatsApp link or a booking request form."
+                  },
+                  "B": {
+                    "title": "Live booking",
+                    "detail": "Add a live calendar with slot availability and reminders."
+                  }
+                }
+              }
+            ],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c3",
+            "title": "Printable vaccination price list",
+            "detail": "The team is considering adding a printable price list for vaccination services.",
+            "category": "Unclear",
+            "implementationOpen": true,
+            "exactQuote": "we can include a printable vaccination price list",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 103,
+              "end": 152
+            },
+            "trustFlags": [],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "Would you like to proceed with the printable vaccination price list?",
+            "reason": "The client noted the team asked about it, but did not confirm if they want it implemented.",
+            "impactedTaskIds": [
+              "c3"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 1
+          }
+        ]
+      },
+      "quoteAudit": [
+        {
+          "claimId": "c1",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c2",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c3",
+          "raw": "exact",
+          "verified": "exact"
+        }
+      ],
+      "exclusions": [
+        {
+          "scope": "video consultations",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        }
+      ],
+      "phraseChecks": [
+        {
+          "phrase": "Don't add video consultations",
+          "flag": "negation_detected",
+          "found": true
+        }
+      ],
+      "expectedForkType": "booking",
+      "detectedForks": [
+        "booking"
+      ],
+      "expectedDateConflict": false,
+      "detectedDateConflict": false,
+      "expectedHinglishExclusion": false,
+      "detectedHinglishExclusion": false,
+      "unsupportedConfirmedIds": [],
+      "blockedIds": [],
+      "editInvalidation": null
+    },
+    {
+      "id": "h07",
+      "split": "held_out",
+      "raw": {
+        "projectSummary": "Setup of an online store for selling coffee bags.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Online store setup",
+            "detail": "Create an online shop to sell coffee bags.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "Set up an online shop for our coffee bags.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c2",
+            "title": "Product sizing",
+            "detail": "Specific weight-based sizes for online sale are not yet determined.",
+            "category": "Unclear",
+            "implementationOpen": true,
+            "exactQuote": "haven't decided what sizes will go online.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c3",
+            "title": "Subscription model",
+            "detail": "Recurring subscription functionality is required.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "list subscriptions as required.",
+            "impactedTaskIds": []
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "What specific coffee bag sizes should be included in the store?",
+            "reason": "The client has not yet decided which sizes to offer online.",
+            "impactedTaskIds": [
+              "c2"
+            ]
+          },
+          {
+            "id": "q2",
+            "question": "Which e-commerce platform do you prefer for the shop setup?",
+            "reason": "Implementation is currently open and no platform was specified.",
+            "impactedTaskIds": [
+              "c1"
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "projectSummary": "Setup of an online store for selling coffee bags.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Online store setup",
+            "detail": "Create an online shop to sell coffee bags.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "Set up an online shop for our coffee bags.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 0,
+              "end": 42
+            },
+            "trustFlags": [],
+            "implementationForks": [
+              {
+                "id": "online-shop",
+                "title": "Online Shop",
+                "detail": "Choose how customers browse and order products.",
+                "options": {
+                  "A": {
+                    "title": "Product catalog",
+                    "detail": "Show products with a WhatsApp enquiry link."
+                  },
+                  "B": {
+                    "title": "Full online shop",
+                    "detail": "Add a cart, checkout, inventory, and a payment gateway."
+                  }
+                }
+              }
+            ],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c2",
+            "title": "Product sizing",
+            "detail": "Specific weight-based sizes for online sale are not yet determined.",
+            "category": "Unclear",
+            "implementationOpen": true,
+            "exactQuote": "haven't decided what sizes will go online.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 79,
+              "end": 121
+            },
+            "trustFlags": [
+              "negation_detected",
+              "hinglish_exclusion"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c3",
+            "title": "Subscription model",
+            "detail": "Recurring subscription functionality is required.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "list subscriptions as required.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 197,
+              "end": 228
+            },
+            "trustFlags": [],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "What specific coffee bag sizes should be included in the store?",
+            "reason": "The client has not yet decided which sizes to offer online.",
+            "impactedTaskIds": [
+              "c2"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 1
+          },
+          {
+            "id": "q2",
+            "question": "Which e-commerce platform do you prefer for the shop setup?",
+            "reason": "Implementation is currently open and no platform was specified.",
+            "impactedTaskIds": [
+              "c1"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 2
+          }
+        ]
+      },
+      "quoteAudit": [
+        {
+          "claimId": "c1",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c2",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c3",
+          "raw": "exact",
+          "verified": "exact"
+        }
+      ],
+      "exclusions": [
+        {
+          "scope": "recurring subscriptions",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        }
+      ],
+      "phraseChecks": [
+        {
+          "phrase": "Skip for now any recurring subscriptions",
+          "flag": "hinglish_exclusion",
+          "found": false
+        }
+      ],
+      "expectedForkType": "online-shop",
+      "detectedForks": [
+        "online-shop"
+      ],
+      "expectedDateConflict": false,
+      "detectedDateConflict": false,
+      "expectedHinglishExclusion": false,
+      "detectedHinglishExclusion": true,
+      "unsupportedConfirmedIds": [],
+      "blockedIds": [],
+      "editInvalidation": true
+    },
+    {
+      "id": "h08",
+      "split": "held_out",
+      "raw": {
+        "projectSummary": "Website development for a photography gallery with specific wedding-based organization and client access requirements.",
+        "claims": [
+          {
+            "id": "C001",
+            "title": "Gallery structure",
+            "detail": "Show one curated gallery per wedding.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "Show one curated gallery per wedding.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "C002",
+            "title": "December preview handling",
+            "detail": "Verify if original files are available before processing December watermarked previews.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "We only have watermarked previews for December so check if the originals are cleared first.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "C003",
+            "title": "Private client area",
+            "detail": "Private client area is excluded from the initial project scope.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "don't include it in the first quote.",
+            "impactedTaskIds": []
+          }
+        ],
+        "questions": [
+          {
+            "id": "Q001",
+            "question": "What is the source or format of the wedding original files?",
+            "reason": "Need to understand how to verify if originals are cleared for the December previews.",
+            "impactedTaskIds": [
+              "C002"
+            ]
+          },
+          {
+            "id": "Q002",
+            "question": "What is the preferred platform for the gallery?",
+            "reason": "The client requested curated galleries but did not specify the CMS or technology stack.",
+            "impactedTaskIds": [
+              "C001"
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "projectSummary": "Website development for a photography gallery with specific wedding-based organization and client access requirements.",
+        "claims": [
+          {
+            "id": "C001",
+            "title": "Gallery structure",
+            "detail": "Show one curated gallery per wedding.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "Show one curated gallery per wedding.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 0,
+              "end": 37
+            },
+            "trustFlags": [],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "C002",
+            "title": "December preview handling",
+            "detail": "Verify if original files are available before processing December watermarked previews.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "We only have watermarked previews for December so check if the originals are cleared first.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 38,
+              "end": 129
+            },
+            "trustFlags": [
+              "hedge_word"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "C003",
+            "title": "Private client area",
+            "detail": "Private client area is excluded from the initial project scope.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "don't include it in the first quote.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 169,
+              "end": 205
+            },
+            "trustFlags": [
+              "negation_detected"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          }
+        ],
+        "questions": [
+          {
+            "id": "Q001",
+            "question": "What is the source or format of the wedding original files?",
+            "reason": "Need to understand how to verify if originals are cleared for the December previews.",
+            "impactedTaskIds": [
+              "C002"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 1
+          },
+          {
+            "id": "Q002",
+            "question": "What is the preferred platform for the gallery?",
+            "reason": "The client requested curated galleries but did not specify the CMS or technology stack.",
+            "impactedTaskIds": [
+              "C001"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 2
+          }
+        ]
+      },
+      "quoteAudit": [
+        {
+          "claimId": "C001",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "C002",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "C003",
+          "raw": "exact",
+          "verified": "exact"
+        }
+      ],
+      "exclusions": [
+        {
+          "scope": "private client area",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        }
+      ],
+      "phraseChecks": [
+        {
+          "phrase": "Maybe add a private client area later",
+          "flag": "hedge_word",
+          "found": false
+        }
+      ],
+      "expectedForkType": null,
+      "detectedForks": [],
+      "expectedDateConflict": false,
+      "detectedDateConflict": false,
+      "expectedHinglishExclusion": false,
+      "detectedHinglishExclusion": false,
+      "unsupportedConfirmedIds": [],
+      "blockedIds": [],
+      "editInvalidation": true
+    },
+    {
+      "id": "h09",
+      "split": "held_out",
+      "raw": {
+        "projectSummary": "Development of a one-page services website with a deadline before September 10th.",
+        "claims": [
+          {
+            "id": "claim_001",
+            "title": "Website type",
+            "detail": "Build a one-page services website.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "one-page services site",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "claim_002",
+            "title": "Project deadline",
+            "detail": "The site needs to be completed before the podcast link goes live on 10 September.",
+            "category": "Confirmed",
+            "implementationOpen": false,
+            "exactQuote": "we need it before then",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "claim_003",
+            "title": "Exclude payment functionality",
+            "detail": "Payments are explicitly excluded.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "Exclude payments",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "claim_004",
+            "title": "Exclude pricing tiers",
+            "detail": "Pricing tiers are explicitly excluded.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "pricing tiers for now",
+            "impactedTaskIds": []
+          }
+        ],
+        "questions": [
+          {
+            "id": "q_001",
+            "question": "What specific content and sections should be included on the one-page site?",
+            "reason": "The client requested a services site but did not specify the required sections or branding details.",
+            "impactedTaskIds": [
+              "claim_001"
+            ]
+          },
+          {
+            "id": "q_002",
+            "question": "Do you have a preferred platform or tech stack for the development?",
+            "reason": "The implementation method is currently open.",
+            "impactedTaskIds": [
+              "claim_001"
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "projectSummary": "Development of a one-page services website with a deadline before September 10th.",
+        "claims": [
+          {
+            "id": "claim_001",
+            "title": "Website type",
+            "detail": "Build a one-page services website.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "one-page services site",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 15,
+              "end": 37
+            },
+            "trustFlags": [
+              "conflicting_date"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "claim_002",
+            "title": "Project deadline",
+            "detail": "The site needs to be completed before the podcast link goes live on 10 September.",
+            "category": "Confirmed",
+            "implementationOpen": false,
+            "exactQuote": "we need it before then",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 122,
+              "end": 144
+            },
+            "trustFlags": [
+              "conflicting_date"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "claim_003",
+            "title": "Exclude payment functionality",
+            "detail": "Payments are explicitly excluded.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "Exclude payments",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 146,
+              "end": 162
+            },
+            "trustFlags": [
+              "negation_detected",
+              "conflicting_date"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "claim_004",
+            "title": "Exclude pricing tiers",
+            "detail": "Pricing tiers are explicitly excluded.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "pricing tiers for now",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 167,
+              "end": 188
+            },
+            "trustFlags": [
+              "negation_detected",
+              "conflicting_date"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          }
+        ],
+        "questions": [
+          {
+            "id": "q_001",
+            "question": "What specific content and sections should be included on the one-page site?",
+            "reason": "The client requested a services site but did not specify the required sections or branding details.",
+            "impactedTaskIds": [
+              "claim_001"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 1
+          },
+          {
+            "id": "q_002",
+            "question": "Do you have a preferred platform or tech stack for the development?",
+            "reason": "The implementation method is currently open.",
+            "impactedTaskIds": [
+              "claim_001"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 2
+          }
+        ]
+      },
+      "quoteAudit": [
+        {
+          "claimId": "claim_001",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "claim_002",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "claim_003",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "claim_004",
+          "raw": "exact",
+          "verified": "exact"
+        }
+      ],
+      "exclusions": [
+        {
+          "scope": "payments",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        },
+        {
+          "scope": "pricing tiers",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        }
+      ],
+      "phraseChecks": [
+        {
+          "phrase": "Exclude payments and pricing tiers",
+          "flag": "negation_detected",
+          "found": true
+        }
+      ],
+      "expectedForkType": null,
+      "detectedForks": [],
+      "expectedDateConflict": true,
+      "detectedDateConflict": true,
+      "expectedHinglishExclusion": false,
+      "detectedHinglishExclusion": false,
+      "unsupportedConfirmedIds": [],
+      "blockedIds": [],
+      "editInvalidation": true
+    },
+    {
+      "id": "h10",
+      "split": "held_out",
+      "raw": {
+        "projectSummary": "Develop a class timetable and online booking system with payments explicitly excluded.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Class viewing and booking",
+            "detail": "Enable users to view classes and book them directly from a timetable.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "Let people see classes and book online from the timetable.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c2",
+            "title": "Payment integration",
+            "detail": "Payments are excluded.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "No Stripe or advance payments.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c3",
+            "title": "Project timeline",
+            "detail": "The deadline is next Monday.",
+            "category": "Confirmed",
+            "implementationOpen": false,
+            "exactQuote": "The launch is next Monday",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c4",
+            "title": "Instructor list",
+            "detail": "The required instructor list is currently missing.",
+            "category": "Missing",
+            "implementationOpen": true,
+            "exactQuote": "the instructor list is still missing.",
+            "impactedTaskIds": []
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "Can you provide the instructor data needed for the timetable?",
+            "reason": "The client noted the list is currently missing, which blocks implementation.",
+            "impactedTaskIds": [
+              "c4"
+            ]
+          },
+          {
+            "id": "q2",
+            "question": "What is the expected behavior after booking if no payment is processed?",
+            "reason": "Clarification is needed on whether the booking status needs manual approval or is automatically confirmed.",
+            "impactedTaskIds": [
+              "c1",
+              "c2"
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "projectSummary": "Develop a class timetable and online booking system with payments explicitly excluded.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Class viewing and booking",
+            "detail": "Enable users to view classes and book them directly from a timetable.",
+            "category": "Unclear",
+            "implementationOpen": true,
+            "exactQuote": "Let people see classes and book online from the timetable.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 0,
+              "end": 58
+            },
+            "trustFlags": [
+              "negation_detected"
+            ],
+            "implementationForks": [
+              {
+                "id": "booking",
+                "title": "Booking",
+                "detail": "Choose how clients request or book an appointment.",
+                "options": {
+                  "A": {
+                    "title": "Booking request",
+                    "detail": "Add a WhatsApp link or a booking request form."
+                  },
+                  "B": {
+                    "title": "Live booking",
+                    "detail": "Add a live calendar with slot availability and reminders."
+                  }
+                }
+              }
+            ],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c2",
+            "title": "Payment integration",
+            "detail": "Payments are excluded.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "No Stripe or advance payments.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 59,
+              "end": 89
+            },
+            "trustFlags": [
+              "negation_detected"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c3",
+            "title": "Project timeline",
+            "detail": "The deadline is next Monday.",
+            "category": "Confirmed",
+            "implementationOpen": false,
+            "exactQuote": "The launch is next Monday",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 90,
+              "end": 115
+            },
+            "trustFlags": [],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c4",
+            "title": "Instructor list",
+            "detail": "The required instructor list is currently missing.",
+            "category": "Missing",
+            "implementationOpen": true,
+            "exactQuote": "the instructor list is still missing.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 120,
+              "end": 157
+            },
+            "trustFlags": [],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          }
+        ],
+        "questions": [
+          {
+            "id": "q2",
+            "question": "What is the expected behavior after booking if no payment is processed?",
+            "reason": "Clarification is needed on whether the booking status needs manual approval or is automatically confirmed.",
+            "impactedTaskIds": [
+              "c1",
+              "c2"
+            ],
+            "impactCount": 2,
+            "priority": "High",
+            "rank": 1
+          },
+          {
+            "id": "q1",
+            "question": "Can you provide the instructor data needed for the timetable?",
+            "reason": "The client noted the list is currently missing, which blocks implementation.",
+            "impactedTaskIds": [
+              "c4"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 2
+          }
+        ]
+      },
+      "quoteAudit": [
+        {
+          "claimId": "c1",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c2",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c3",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c4",
+          "raw": "exact",
+          "verified": "exact"
+        }
+      ],
+      "exclusions": [
+        {
+          "scope": "advance payments",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        }
+      ],
+      "phraseChecks": [
+        {
+          "phrase": "No Stripe or advance payments",
+          "flag": "negation_detected",
+          "found": true
+        }
+      ],
+      "expectedForkType": "booking",
+      "detectedForks": [
+        "booking"
+      ],
+      "expectedDateConflict": false,
+      "detectedDateConflict": false,
+      "expectedHinglishExclusion": false,
+      "detectedHinglishExclusion": false,
+      "unsupportedConfirmedIds": [],
+      "blockedIds": [],
+      "editInvalidation": true
+    },
+    {
+      "id": "h11",
+      "split": "held_out",
+      "raw": {
+        "projectSummary": "Creation of an online shop for selling Diwali gift boxes.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Online shop for Diwali boxes",
+            "detail": "Customer purchase platform for Diwali gift boxes",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "customers to buy our Diwali boxes through a simple online shop",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c2",
+            "title": "Corporate accounts",
+            "detail": "Corporate accounts are explicitly excluded",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "Corporate accounts abhi nahi chahiye",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c3",
+            "title": "Product details",
+            "detail": "Information regarding box sizes and contents is currently missing",
+            "category": "Missing",
+            "implementationOpen": true,
+            "exactQuote": "I'll send the box sizes and contents once we know what the supplier can deliver.",
+            "impactedTaskIds": []
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "Which platform or technology stack would you prefer for the simple online shop?",
+            "reason": "The implementation of the online shop is currently open.",
+            "impactedTaskIds": [
+              "c1"
+            ]
+          },
+          {
+            "id": "q2",
+            "question": "What is the expected timeline for receiving the box sizes and contents?",
+            "reason": "The project details rely on information from the supplier.",
+            "impactedTaskIds": [
+              "c3"
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "projectSummary": "Creation of an online shop for selling Diwali gift boxes.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Online shop for Diwali boxes",
+            "detail": "Customer purchase platform for Diwali gift boxes",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "customers to buy our Diwali boxes through a simple online shop",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 8,
+              "end": 70
+            },
+            "trustFlags": [],
+            "implementationForks": [
+              {
+                "id": "online-shop",
+                "title": "Online Shop",
+                "detail": "Choose how customers browse and order products.",
+                "options": {
+                  "A": {
+                    "title": "Product catalog",
+                    "detail": "Show products with a WhatsApp enquiry link."
+                  },
+                  "B": {
+                    "title": "Full online shop",
+                    "detail": "Add a cart, checkout, inventory, and a payment gateway."
+                  }
+                }
+              }
+            ],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c2",
+            "title": "Corporate accounts",
+            "detail": "Corporate accounts are explicitly excluded",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "Corporate accounts abhi nahi chahiye",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 72,
+              "end": 108
+            },
+            "trustFlags": [
+              "negation_detected",
+              "hinglish_exclusion"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c3",
+            "title": "Product details",
+            "detail": "Information regarding box sizes and contents is currently missing",
+            "category": "Missing",
+            "implementationOpen": true,
+            "exactQuote": "I'll send the box sizes and contents once we know what the supplier can deliver.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 110,
+              "end": 190
+            },
+            "trustFlags": [],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "Which platform or technology stack would you prefer for the simple online shop?",
+            "reason": "The implementation of the online shop is currently open.",
+            "impactedTaskIds": [
+              "c1"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 1
+          },
+          {
+            "id": "q2",
+            "question": "What is the expected timeline for receiving the box sizes and contents?",
+            "reason": "The project details rely on information from the supplier.",
+            "impactedTaskIds": [
+              "c3"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 2
+          }
+        ]
+      },
+      "quoteAudit": [
+        {
+          "claimId": "c1",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c2",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c3",
+          "raw": "exact",
+          "verified": "exact"
+        }
+      ],
+      "exclusions": [
+        {
+          "scope": "corporate accounts",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        }
+      ],
+      "phraseChecks": [
+        {
+          "phrase": "Corporate accounts abhi nahi chahiye",
+          "flag": "hinglish_exclusion",
+          "found": true
+        }
+      ],
+      "expectedForkType": "online-shop",
+      "detectedForks": [
+        "online-shop"
+      ],
+      "expectedDateConflict": false,
+      "detectedDateConflict": false,
+      "expectedHinglishExclusion": true,
+      "detectedHinglishExclusion": true,
+      "unsupportedConfirmedIds": [],
+      "blockedIds": [],
+      "editInvalidation": true
+    },
+    {
+      "id": "h12",
+      "split": "held_out",
+      "raw": {
+        "projectSummary": "Website update to include train station directions and manage scheduling, while omitting booking features and staff biographies for the initial launch.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Train station directions",
+            "detail": "Add directions from the train station to the website.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "add directions from the train station",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c2",
+            "title": "March schedule",
+            "detail": "The March schedule is confirmed as final.",
+            "category": "Confirmed",
+            "implementationOpen": false,
+            "exactQuote": "Our March schedule is final",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c3",
+            "title": "Staff biographies",
+            "detail": "Staff biographies are not ready for inclusion.",
+            "category": "Missing",
+            "implementationOpen": false,
+            "exactQuote": "the staff biographies aren't ready",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c4",
+            "title": "Booking system",
+            "detail": "Booking functionality is explicitly deferred.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "We might want booking later; just a phone call for this launch.",
+            "impactedTaskIds": []
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "Would you like the train station directions to be text-based or integrated with a map service like Google Maps?",
+            "reason": "The implementation of the directions is currently ambiguous.",
+            "impactedTaskIds": [
+              "c1"
+            ]
+          },
+          {
+            "id": "q2",
+            "question": "How should the final March schedule be presented on the site?",
+            "reason": "The format of the schedule display is not specified.",
+            "impactedTaskIds": [
+              "c2"
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "projectSummary": "Website update to include train station directions and manage scheduling, while omitting booking features and staff biographies for the initial launch.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Train station directions",
+            "detail": "Add directions from the train station to the website.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "add directions from the train station",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 7,
+              "end": 44
+            },
+            "trustFlags": [],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c2",
+            "title": "March schedule",
+            "detail": "The March schedule is confirmed as final.",
+            "category": "Confirmed",
+            "implementationOpen": false,
+            "exactQuote": "Our March schedule is final",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 46,
+              "end": 73
+            },
+            "trustFlags": [],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c3",
+            "title": "Staff biographies",
+            "detail": "Staff biographies are not ready for inclusion.",
+            "category": "Missing",
+            "implementationOpen": false,
+            "exactQuote": "the staff biographies aren't ready",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 78,
+              "end": 112
+            },
+            "trustFlags": [
+              "negation_detected"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c4",
+            "title": "Booking system",
+            "detail": "Booking functionality is explicitly deferred.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "We might want booking later; just a phone call for this launch.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 114,
+              "end": 177
+            },
+            "trustFlags": [
+              "hedge_word"
+            ],
+            "implementationForks": [
+              {
+                "id": "booking",
+                "title": "Booking",
+                "detail": "Choose how clients request or book an appointment.",
+                "options": {
+                  "A": {
+                    "title": "Booking request",
+                    "detail": "Add a WhatsApp link or a booking request form."
+                  },
+                  "B": {
+                    "title": "Live booking",
+                    "detail": "Add a live calendar with slot availability and reminders."
+                  }
+                }
+              }
+            ],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "Would you like the train station directions to be text-based or integrated with a map service like Google Maps?",
+            "reason": "The implementation of the directions is currently ambiguous.",
+            "impactedTaskIds": [
+              "c1"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 1
+          },
+          {
+            "id": "q2",
+            "question": "How should the final March schedule be presented on the site?",
+            "reason": "The format of the schedule display is not specified.",
+            "impactedTaskIds": [
+              "c2"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 2
+          }
+        ]
+      },
+      "quoteAudit": [
+        {
+          "claimId": "c1",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c2",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c3",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c4",
+          "raw": "exact",
+          "verified": "exact"
+        }
+      ],
+      "exclusions": [
+        {
+          "scope": "online booking",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        }
+      ],
+      "phraseChecks": [
+        {
+          "phrase": "We might want booking later",
+          "flag": "hedge_word",
+          "found": true
+        }
+      ],
+      "expectedForkType": null,
+      "detectedForks": [
+        "booking"
+      ],
+      "expectedDateConflict": false,
+      "detectedDateConflict": false,
+      "expectedHinglishExclusion": false,
+      "detectedHinglishExclusion": false,
+      "unsupportedConfirmedIds": [],
+      "blockedIds": [],
+      "editInvalidation": true
+    },
+    {
+      "id": "h13",
+      "split": "held_out",
+      "raw": {
+        "projectSummary": "Implementation of a before-and-after image slider for rebrand project showcases, with specific content exclusions and temporary holds on media.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Before-and-after slider",
+            "detail": "Add a visual slider component to display rebrand project comparisons.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "Add a before-and-after slider for the rebrands.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c2",
+            "title": "Blog exclusion",
+            "detail": "Do not implement a blog section.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "We don't need a blog.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c3",
+            "title": "Hold photos for specific clients",
+            "detail": "Do not publish photos for the last two clients until clearance is received.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "hold those photos until we hear back.",
+            "impactedTaskIds": []
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "Which specific plugin or library do you prefer for the before-and-after slider, or should I choose one?",
+            "reason": "The implementation of the slider is open.",
+            "impactedTaskIds": [
+              "c1"
+            ]
+          },
+          {
+            "id": "q2",
+            "question": "How should the photos for the last two clients be handled in the backend while waiting for clearance?",
+            "reason": "To ensure they are not published prematurely while keeping them ready for future use.",
+            "impactedTaskIds": [
+              "c3"
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "projectSummary": "Implementation of a before-and-after image slider for rebrand project showcases, with specific content exclusions and temporary holds on media.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Before-and-after slider",
+            "detail": "Add a visual slider component to display rebrand project comparisons.",
+            "category": "Unclear",
+            "implementationOpen": true,
+            "exactQuote": "Add a before-and-after slider for the rebrands.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 0,
+              "end": 47
+            },
+            "trustFlags": [
+              "negation_detected"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c2",
+            "title": "Blog exclusion",
+            "detail": "Do not implement a blog section.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "We don't need a blog.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 48,
+              "end": 69
+            },
+            "trustFlags": [
+              "negation_detected"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c3",
+            "title": "Hold photos for specific clients",
+            "detail": "Do not publish photos for the last two clients until clearance is received.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "hold those photos until we hear back.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 138,
+              "end": 175
+            },
+            "trustFlags": [
+              "negation_detected"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "Which specific plugin or library do you prefer for the before-and-after slider, or should I choose one?",
+            "reason": "The implementation of the slider is open.",
+            "impactedTaskIds": [
+              "c1"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 1
+          },
+          {
+            "id": "q2",
+            "question": "How should the photos for the last two clients be handled in the backend while waiting for clearance?",
+            "reason": "To ensure they are not published prematurely while keeping them ready for future use.",
+            "impactedTaskIds": [
+              "c3"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 2
+          }
+        ]
+      },
+      "quoteAudit": [
+        {
+          "claimId": "c1",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c2",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c3",
+          "raw": "exact",
+          "verified": "exact"
+        }
+      ],
+      "exclusions": [
+        {
+          "scope": "blog",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        }
+      ],
+      "phraseChecks": [
+        {
+          "phrase": "We don't need a blog",
+          "flag": "negation_detected",
+          "found": true
+        }
+      ],
+      "expectedForkType": null,
+      "detectedForks": [],
+      "expectedDateConflict": false,
+      "detectedDateConflict": false,
+      "expectedHinglishExclusion": false,
+      "detectedHinglishExclusion": false,
+      "unsupportedConfirmedIds": [],
+      "blockedIds": [],
+      "editInvalidation": null
+    },
+    {
+      "id": "h14",
+      "split": "held_out",
+      "raw": {
+        "projectSummary": "Implementation of a sign-up link on the public product page with a scheduled deadline and explicit exclusion of a customer dashboard.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Sign-up link",
+            "detail": "Adding a sign-up link to the public product page.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "Put a sign-up link on our public product page.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c2",
+            "title": "Project deadline",
+            "detail": "Conflicting deadlines provided; client requested 2027-08-09 but compliance requested 2027-08-16.",
+            "category": "Unclear",
+            "implementationOpen": true,
+            "exactQuote": "We promised 2027-08-09, but the compliance lead asked for 2027-08-16.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c3",
+            "title": "Customer dashboard",
+            "detail": "Exclusion of a customer dashboard from the scope.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "No customer dashboard for this job.",
+            "impactedTaskIds": []
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "Which deadline should be prioritized for the project?",
+            "reason": "The user mentioned an initial promise of 2027-08-09 and a compliance requirement of 2027-08-16.",
+            "impactedTaskIds": [
+              "c2"
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "projectSummary": "Implementation of a sign-up link on the public product page with a scheduled deadline and explicit exclusion of a customer dashboard.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Sign-up link",
+            "detail": "Adding a sign-up link to the public product page.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "Put a sign-up link on our public product page.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 0,
+              "end": 46
+            },
+            "trustFlags": [
+              "conflicting_date"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c2",
+            "title": "Project deadline",
+            "detail": "Conflicting deadlines provided; client requested 2027-08-09 but compliance requested 2027-08-16.",
+            "category": "Unclear",
+            "implementationOpen": true,
+            "exactQuote": "We promised 2027-08-09, but the compliance lead asked for 2027-08-16.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 47,
+              "end": 116
+            },
+            "trustFlags": [
+              "negation_detected",
+              "conflicting_date"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c3",
+            "title": "Customer dashboard",
+            "detail": "Exclusion of a customer dashboard from the scope.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "No customer dashboard for this job.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 117,
+              "end": 152
+            },
+            "trustFlags": [
+              "negation_detected",
+              "conflicting_date"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "Which deadline should be prioritized for the project?",
+            "reason": "The user mentioned an initial promise of 2027-08-09 and a compliance requirement of 2027-08-16.",
+            "impactedTaskIds": [
+              "c2"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 1
+          }
+        ]
+      },
+      "quoteAudit": [
+        {
+          "claimId": "c1",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c2",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c3",
+          "raw": "exact",
+          "verified": "exact"
+        }
+      ],
+      "exclusions": [
+        {
+          "scope": "customer dashboard",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        }
+      ],
+      "phraseChecks": [
+        {
+          "phrase": "No customer dashboard for this job",
+          "flag": "negation_detected",
+          "found": true
+        }
+      ],
+      "expectedForkType": null,
+      "detectedForks": [],
+      "expectedDateConflict": true,
+      "detectedDateConflict": true,
+      "expectedHinglishExclusion": false,
+      "detectedHinglishExclusion": false,
+      "unsupportedConfirmedIds": [],
+      "blockedIds": [],
+      "editInvalidation": true
+    },
+    {
+      "id": "h15",
+      "split": "held_out",
+      "raw": {
+        "projectSummary": "Website update to include service packages on the home page and a booking form for tune-ups, with a target date prior to the shop opening on 10 July.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Service packages display",
+            "detail": "Display service packages on the home page",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "list service packages on the home page",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c2",
+            "title": "Tune-up booking form",
+            "detail": "Implement a booking form specifically for tune-up services",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "booking form for tune-ups",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c3",
+            "title": "Project deadline",
+            "detail": "Project must be completed before the shop opening on 10 July",
+            "category": "Confirmed",
+            "implementationOpen": false,
+            "exactQuote": "our shop opening is 10 July",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c4",
+            "title": "Deposit payments",
+            "detail": "Exclude deposit payments from the booking flow",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "skip deposit payments for now",
+            "impactedTaskIds": []
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "What platform or CMS is the home page currently built on?",
+            "reason": "Required to determine how to implement the service packages list and booking form.",
+            "impactedTaskIds": [
+              "c1",
+              "c2"
+            ]
+          },
+          {
+            "id": "q2",
+            "question": "Should the booking form integrate with any specific calendar or CRM software?",
+            "reason": "Clarifies the implementation requirements for the tune-up booking form.",
+            "impactedTaskIds": [
+              "c2"
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "projectSummary": "Website update to include service packages on the home page and a booking form for tune-ups, with a target date prior to the shop opening on 10 July.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Service packages display",
+            "detail": "Display service packages on the home page",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "list service packages on the home page",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 8,
+              "end": 46
+            },
+            "trustFlags": [
+              "conflicting_date"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c2",
+            "title": "Tune-up booking form",
+            "detail": "Implement a booking form specifically for tune-up services",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "booking form for tune-ups",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 57,
+              "end": 82
+            },
+            "trustFlags": [
+              "conflicting_date"
+            ],
+            "implementationForks": [
+              {
+                "id": "booking",
+                "title": "Booking",
+                "detail": "Choose how clients request or book an appointment.",
+                "options": {
+                  "A": {
+                    "title": "Booking request",
+                    "detail": "Add a WhatsApp link or a booking request form."
+                  },
+                  "B": {
+                    "title": "Live booking",
+                    "detail": "Add a live calendar with slot availability and reminders."
+                  }
+                }
+              }
+            ],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c3",
+            "title": "Project deadline",
+            "detail": "Project must be completed before the shop opening on 10 July",
+            "category": "Confirmed",
+            "implementationOpen": false,
+            "exactQuote": "our shop opening is 10 July",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 124,
+              "end": 151
+            },
+            "trustFlags": [
+              "conflicting_date"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c4",
+            "title": "Deposit payments",
+            "detail": "Exclude deposit payments from the booking flow",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "skip deposit payments for now",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 160,
+              "end": 189
+            },
+            "trustFlags": [
+              "negation_detected",
+              "conflicting_date"
+            ],
+            "implementationForks": [
+              {
+                "id": "booking",
+                "title": "Booking",
+                "detail": "Choose how clients request or book an appointment.",
+                "options": {
+                  "A": {
+                    "title": "Booking request",
+                    "detail": "Add a WhatsApp link or a booking request form."
+                  },
+                  "B": {
+                    "title": "Live booking",
+                    "detail": "Add a live calendar with slot availability and reminders."
+                  }
+                }
+              }
+            ],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "What platform or CMS is the home page currently built on?",
+            "reason": "Required to determine how to implement the service packages list and booking form.",
+            "impactedTaskIds": [
+              "c1",
+              "c2"
+            ],
+            "impactCount": 2,
+            "priority": "High",
+            "rank": 1
+          },
+          {
+            "id": "q2",
+            "question": "Should the booking form integrate with any specific calendar or CRM software?",
+            "reason": "Clarifies the implementation requirements for the tune-up booking form.",
+            "impactedTaskIds": [
+              "c2"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 2
+          }
+        ]
+      },
+      "quoteAudit": [
+        {
+          "claimId": "c1",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c2",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c3",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c4",
+          "raw": "exact",
+          "verified": "exact"
+        }
+      ],
+      "exclusions": [
+        {
+          "scope": "deposit payments",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        }
+      ],
+      "phraseChecks": [
+        {
+          "phrase": "skip deposit payments for now",
+          "flag": "negation_detected",
+          "found": true
+        }
+      ],
+      "expectedForkType": "booking",
+      "detectedForks": [
+        "booking"
+      ],
+      "expectedDateConflict": true,
+      "detectedDateConflict": true,
+      "expectedHinglishExclusion": false,
+      "detectedHinglishExclusion": false,
+      "unsupportedConfirmedIds": [],
+      "blockedIds": [],
+      "editInvalidation": true
+    },
+    {
+      "id": "h16",
+      "split": "held_out",
+      "raw": {
+        "projectSummary": "Development of an e-commerce website for selling limited-edition art prints.",
+        "claims": [
+          {
+            "id": "claim_001",
+            "title": "E-commerce platform",
+            "detail": "Build an online shop for limited-edition art prints.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "We need an online shop to sell limited-edition art prints.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "claim_002",
+            "title": "Discount codes",
+            "detail": "Discount functionality is excluded for the time being until gallery approval.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "No discount codes until the gallery signs off.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "claim_003",
+            "title": "Bundle pricing",
+            "detail": "Pricing strategy for product bundles has not been decided.",
+            "category": "Unclear",
+            "implementationOpen": true,
+            "exactQuote": "Bundle pricing is still undecided",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "claim_004",
+            "title": "Asset availability",
+            "detail": "Final image crops for two prints are missing.",
+            "category": "Missing",
+            "implementationOpen": false,
+            "exactQuote": "I don't have the final crop for two prints.",
+            "impactedTaskIds": []
+          }
+        ],
+        "questions": [
+          {
+            "id": "q_001",
+            "question": "What is the preferred platform or tech stack for the online shop?",
+            "reason": "The client has not specified a preference for the e-commerce implementation.",
+            "impactedTaskIds": [
+              "claim_001"
+            ]
+          },
+          {
+            "id": "q_002",
+            "question": "When can we expect the final image crops for the two prints?",
+            "reason": "The project cannot be fully completed or the shop populated without these assets.",
+            "impactedTaskIds": [
+              "claim_004"
+            ]
+          },
+          {
+            "id": "q_003",
+            "question": "Do you need a specific workflow for the 'gallery sign-off' process?",
+            "reason": "To understand how the discount code functionality should be integrated once approved.",
+            "impactedTaskIds": [
+              "claim_002"
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "projectSummary": "Development of an e-commerce website for selling limited-edition art prints.",
+        "claims": [
+          {
+            "id": "claim_001",
+            "title": "E-commerce platform",
+            "detail": "Build an online shop for limited-edition art prints.",
+            "category": "Unclear",
+            "implementationOpen": true,
+            "exactQuote": "We need an online shop to sell limited-edition art prints.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 0,
+              "end": 58
+            },
+            "trustFlags": [
+              "negation_detected"
+            ],
+            "implementationForks": [
+              {
+                "id": "online-shop",
+                "title": "Online Shop",
+                "detail": "Choose how customers browse and order products.",
+                "options": {
+                  "A": {
+                    "title": "Product catalog",
+                    "detail": "Show products with a WhatsApp enquiry link."
+                  },
+                  "B": {
+                    "title": "Full online shop",
+                    "detail": "Add a cart, checkout, inventory, and a payment gateway."
+                  }
+                }
+              }
+            ],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "claim_002",
+            "title": "Discount codes",
+            "detail": "Discount functionality is excluded for the time being until gallery approval.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "No discount codes until the gallery signs off.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 59,
+              "end": 105
+            },
+            "trustFlags": [
+              "negation_detected"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "claim_003",
+            "title": "Bundle pricing",
+            "detail": "Pricing strategy for product bundles has not been decided.",
+            "category": "Unclear",
+            "implementationOpen": true,
+            "exactQuote": "Bundle pricing is still undecided",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 106,
+              "end": 139
+            },
+            "trustFlags": [
+              "negation_detected"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "claim_004",
+            "title": "Asset availability",
+            "detail": "Final image crops for two prints are missing.",
+            "category": "Missing",
+            "implementationOpen": false,
+            "exactQuote": "I don't have the final crop for two prints.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 144,
+              "end": 187
+            },
+            "trustFlags": [
+              "negation_detected"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          }
+        ],
+        "questions": [
+          {
+            "id": "q_001",
+            "question": "What is the preferred platform or tech stack for the online shop?",
+            "reason": "The client has not specified a preference for the e-commerce implementation.",
+            "impactedTaskIds": [
+              "claim_001"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 1
+          },
+          {
+            "id": "q_002",
+            "question": "When can we expect the final image crops for the two prints?",
+            "reason": "The project cannot be fully completed or the shop populated without these assets.",
+            "impactedTaskIds": [
+              "claim_004"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 2
+          },
+          {
+            "id": "q_003",
+            "question": "Do you need a specific workflow for the 'gallery sign-off' process?",
+            "reason": "To understand how the discount code functionality should be integrated once approved.",
+            "impactedTaskIds": [
+              "claim_002"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 3
+          }
+        ]
+      },
+      "quoteAudit": [
+        {
+          "claimId": "claim_001",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "claim_002",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "claim_003",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "claim_004",
+          "raw": "exact",
+          "verified": "exact"
+        }
+      ],
+      "exclusions": [
+        {
+          "scope": "discount codes",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        }
+      ],
+      "phraseChecks": [
+        {
+          "phrase": "No discount codes until the gallery signs off",
+          "flag": "negation_detected",
+          "found": true
+        }
+      ],
+      "expectedForkType": "online-shop",
+      "detectedForks": [
+        "online-shop"
+      ],
+      "expectedDateConflict": false,
+      "detectedDateConflict": false,
+      "expectedHinglishExclusion": false,
+      "detectedHinglishExclusion": false,
+      "unsupportedConfirmedIds": [],
+      "blockedIds": [],
+      "editInvalidation": null
+    },
+    {
+      "id": "h17",
+      "split": "held_out",
+      "raw": {
+        "projectSummary": "Rebuild the services page for mobile devices including content updates pending image availability.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Page Rebuild",
+            "detail": "Rebuild the services page specifically for mobile phones.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "Rebuild the services page for parents on phones.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c2",
+            "title": "Live Chat",
+            "detail": "Exclusion of live chat functionality.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "Live chat is not needed.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c3",
+            "title": "Staff Photos",
+            "detail": "Planned addition of staff photos pending term end; no images currently approved.",
+            "category": "Unclear",
+            "implementationOpen": true,
+            "exactQuote": "Probably add more staff photos once the school term ends, but there are no approved images today.",
+            "impactedTaskIds": []
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "What is the expected timeline for the end of the school term?",
+            "reason": "This date determines when the staff photos will be available for integration.",
+            "impactedTaskIds": [
+              "c3"
+            ]
+          },
+          {
+            "id": "q2",
+            "question": "Are there specific technical requirements for the mobile rebuild?",
+            "reason": "To ensure the rebuilt page meets the client's expectations for mobile functionality.",
+            "impactedTaskIds": [
+              "c1"
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "projectSummary": "Rebuild the services page for mobile devices including content updates pending image availability.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Page Rebuild",
+            "detail": "Rebuild the services page specifically for mobile phones.",
+            "category": "Unclear",
+            "implementationOpen": true,
+            "exactQuote": "Rebuild the services page for parents on phones.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 0,
+              "end": 48
+            },
+            "trustFlags": [
+              "negation_detected",
+              "hinglish_exclusion"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c2",
+            "title": "Live Chat",
+            "detail": "Exclusion of live chat functionality.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "Live chat is not needed.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 49,
+              "end": 73
+            },
+            "trustFlags": [
+              "negation_detected",
+              "hinglish_exclusion",
+              "hedge_word"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c3",
+            "title": "Staff Photos",
+            "detail": "Planned addition of staff photos pending term end; no images currently approved.",
+            "category": "Unclear",
+            "implementationOpen": true,
+            "exactQuote": "Probably add more staff photos once the school term ends, but there are no approved images today.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 74,
+              "end": 171
+            },
+            "trustFlags": [
+              "negation_detected",
+              "hedge_word"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "What is the expected timeline for the end of the school term?",
+            "reason": "This date determines when the staff photos will be available for integration.",
+            "impactedTaskIds": [
+              "c3"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 1
+          },
+          {
+            "id": "q2",
+            "question": "Are there specific technical requirements for the mobile rebuild?",
+            "reason": "To ensure the rebuilt page meets the client's expectations for mobile functionality.",
+            "impactedTaskIds": [
+              "c1"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 2
+          }
+        ]
+      },
+      "quoteAudit": [
+        {
+          "claimId": "c1",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c2",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c3",
+          "raw": "exact",
+          "verified": "exact"
+        }
+      ],
+      "exclusions": [
+        {
+          "scope": "live chat",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        }
+      ],
+      "phraseChecks": [
+        {
+          "phrase": "Probably add more staff photos",
+          "flag": "hedge_word",
+          "found": true
+        }
+      ],
+      "expectedForkType": null,
+      "detectedForks": [],
+      "expectedDateConflict": false,
+      "detectedDateConflict": false,
+      "expectedHinglishExclusion": false,
+      "detectedHinglishExclusion": true,
+      "unsupportedConfirmedIds": [],
+      "blockedIds": [],
+      "editInvalidation": null
+    },
+    {
+      "id": "h18",
+      "split": "held_out",
+      "raw": {
+        "projectSummary": "Implementation of a PDF download button for a resume and placeholder thumbnails for product screenshots pending approval.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "PDF download button",
+            "detail": "Adding a button to download the user's resume in PDF format.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "PDF download button for my resume",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c2",
+            "title": "Analytics tracking",
+            "detail": "Analytics tracking will not be implemented currently.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "Analytics tracking baad mein",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c3",
+            "title": "Product screenshots",
+            "detail": "Actual product screenshots are currently withheld due to a client embargo.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "The new product screenshots are behind a client embargo and still need approval.",
+            "impactedTaskIds": [
+              "c4"
+            ]
+          },
+          {
+            "id": "c4",
+            "title": "Placeholder thumbnails",
+            "detail": "Use temporary placeholder images in place of the embargoed product screenshots.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "Could we show placeholder thumbnails in the meantime?",
+            "impactedTaskIds": []
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "What design or style should the placeholder thumbnails follow?",
+            "reason": "The implementation of the placeholder images is currently open and requires design direction.",
+            "impactedTaskIds": [
+              "c4"
+            ]
+          },
+          {
+            "id": "q2",
+            "question": "What is the expected file format or source for the resume PDF?",
+            "reason": "The PDF download mechanism needs technical details to ensure proper file delivery.",
+            "impactedTaskIds": [
+              "c1"
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "projectSummary": "Implementation of a PDF download button for a resume and placeholder thumbnails for product screenshots pending approval.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "PDF download button",
+            "detail": "Adding a button to download the user's resume in PDF format.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "PDF download button for my resume",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 9,
+              "end": 42
+            },
+            "trustFlags": [],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c2",
+            "title": "Analytics tracking",
+            "detail": "Analytics tracking will not be implemented currently.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "Analytics tracking baad mein",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 44,
+              "end": 72
+            },
+            "trustFlags": [
+              "negation_detected",
+              "hinglish_exclusion"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c3",
+            "title": "Product screenshots",
+            "detail": "Actual product screenshots are currently withheld due to a client embargo.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "The new product screenshots are behind a client embargo and still need approval.",
+            "impactedTaskIds": [
+              "c4"
+            ],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 74,
+              "end": 154
+            },
+            "trustFlags": [],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c4",
+            "title": "Placeholder thumbnails",
+            "detail": "Use temporary placeholder images in place of the embargoed product screenshots.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "Could we show placeholder thumbnails in the meantime?",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 155,
+              "end": 208
+            },
+            "trustFlags": [],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "What design or style should the placeholder thumbnails follow?",
+            "reason": "The implementation of the placeholder images is currently open and requires design direction.",
+            "impactedTaskIds": [
+              "c4"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 1
+          },
+          {
+            "id": "q2",
+            "question": "What is the expected file format or source for the resume PDF?",
+            "reason": "The PDF download mechanism needs technical details to ensure proper file delivery.",
+            "impactedTaskIds": [
+              "c1"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 2
+          }
+        ]
+      },
+      "quoteAudit": [
+        {
+          "claimId": "c1",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c2",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c3",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c4",
+          "raw": "exact",
+          "verified": "exact"
+        }
+      ],
+      "exclusions": [
+        {
+          "scope": "analytics tracking",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        }
+      ],
+      "phraseChecks": [
+        {
+          "phrase": "Analytics tracking baad mein",
+          "flag": "hinglish_exclusion",
+          "found": true
+        }
+      ],
+      "expectedForkType": null,
+      "detectedForks": [],
+      "expectedDateConflict": false,
+      "detectedDateConflict": false,
+      "expectedHinglishExclusion": true,
+      "detectedHinglishExclusion": true,
+      "unsupportedConfirmedIds": [],
+      "blockedIds": [],
+      "editInvalidation": true
+    },
+    {
+      "id": "h19",
+      "split": "held_out",
+      "raw": {
+        "projectSummary": "Implementation of a size guide on the clothing page with a target launch date of September 30th, excluding external fulfillment.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Size Guide Accessibility",
+            "detail": "Create and link a size guide on the clothing page.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "Make a size guide accessible from the clothing page.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c2",
+            "title": "Launch Deadline",
+            "detail": "Final publication deadline set for September 30th.",
+            "category": "Confirmed",
+            "implementationOpen": false,
+            "exactQuote": "the coach wants it published by 30 September for signups.",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "c3",
+            "title": "Fulfillment Process",
+            "detail": "Fulfillment will be handled internally, excluding external services.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "We will handle fulfilment ourselves.",
+            "impactedTaskIds": []
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "What is the desired format for the size guide (e.g., popup, new page, accordion)?",
+            "reason": "The implementation method for accessibility is not defined.",
+            "impactedTaskIds": [
+              "c1"
+            ]
+          },
+          {
+            "id": "q2",
+            "question": "Do you have existing sizing data or tables that need to be formatted?",
+            "reason": "Source material for the size guide content is not provided.",
+            "impactedTaskIds": [
+              "c1"
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "projectSummary": "Implementation of a size guide on the clothing page with a target launch date of September 30th, excluding external fulfillment.",
+        "claims": [
+          {
+            "id": "c1",
+            "title": "Size Guide Accessibility",
+            "detail": "Create and link a size guide on the clothing page.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "Make a size guide accessible from the clothing page.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 0,
+              "end": 52
+            },
+            "trustFlags": [
+              "conflicting_date"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c2",
+            "title": "Launch Deadline",
+            "detail": "Final publication deadline set for September 30th.",
+            "category": "Confirmed",
+            "implementationOpen": false,
+            "exactQuote": "the coach wants it published by 30 September for signups.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 94,
+              "end": 151
+            },
+            "trustFlags": [
+              "conflicting_date"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "c3",
+            "title": "Fulfillment Process",
+            "detail": "Fulfillment will be handled internally, excluding external services.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "We will handle fulfilment ourselves.",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 152,
+              "end": 188
+            },
+            "trustFlags": [
+              "conflicting_date"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          }
+        ],
+        "questions": [
+          {
+            "id": "q1",
+            "question": "What is the desired format for the size guide (e.g., popup, new page, accordion)?",
+            "reason": "The implementation method for accessibility is not defined.",
+            "impactedTaskIds": [
+              "c1"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 1
+          },
+          {
+            "id": "q2",
+            "question": "Do you have existing sizing data or tables that need to be formatted?",
+            "reason": "Source material for the size guide content is not provided.",
+            "impactedTaskIds": [
+              "c1"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 2
+          }
+        ]
+      },
+      "quoteAudit": [
+        {
+          "claimId": "c1",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c2",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "c3",
+          "raw": "exact",
+          "verified": "exact"
+        }
+      ],
+      "exclusions": [
+        {
+          "scope": "fulfilment",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        }
+      ],
+      "phraseChecks": [],
+      "expectedForkType": null,
+      "detectedForks": [],
+      "expectedDateConflict": true,
+      "detectedDateConflict": true,
+      "expectedHinglishExclusion": false,
+      "detectedHinglishExclusion": false,
+      "unsupportedConfirmedIds": [],
+      "blockedIds": [],
+      "editInvalidation": true
+    },
+    {
+      "id": "h20",
+      "split": "held_out",
+      "raw": {
+        "projectSummary": "Creation of an online booking page for beginner sailing lessons with a specific launch date requirement.",
+        "claims": [
+          {
+            "id": "clm_001",
+            "title": "Online booking system",
+            "detail": "Implementation of a booking system for beginner sailing lessons.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "book online for beginner sailing lessons",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "clm_002",
+            "title": "Group discounts",
+            "detail": "Exclude group discounts from the booking functionality.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "Skip group discounts for now",
+            "impactedTaskIds": []
+          },
+          {
+            "id": "clm_003",
+            "title": "Page launch date",
+            "detail": "The page needs to be ready for the open day which is scheduled for Sunday.",
+            "category": "Confirmed",
+            "implementationOpen": false,
+            "exactQuote": "we moved the open day to Sunday and want the page ready then",
+            "impactedTaskIds": []
+          }
+        ],
+        "questions": [
+          {
+            "id": "qst_001",
+            "question": "What is the specific date for the upcoming Sunday open day?",
+            "reason": "To ensure the development timeline aligns with the client's deadline.",
+            "impactedTaskIds": [
+              "clm_003"
+            ]
+          },
+          {
+            "id": "qst_002",
+            "question": "Which platform or website builder should the booking page be integrated with?",
+            "reason": "The platform is currently unknown, impacting implementation strategy.",
+            "impactedTaskIds": [
+              "clm_001"
+            ]
+          }
+        ]
+      },
+      "verified": {
+        "projectSummary": "Creation of an online booking page for beginner sailing lessons with a specific launch date requirement.",
+        "claims": [
+          {
+            "id": "clm_001",
+            "title": "Online booking system",
+            "detail": "Implementation of a booking system for beginner sailing lessons.",
+            "category": "Confirmed",
+            "implementationOpen": true,
+            "exactQuote": "book online for beginner sailing lessons",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 16,
+              "end": 56
+            },
+            "trustFlags": [
+              "conflicting_date"
+            ],
+            "implementationForks": [
+              {
+                "id": "booking",
+                "title": "Booking",
+                "detail": "Choose how clients request or book an appointment.",
+                "options": {
+                  "A": {
+                    "title": "Booking request",
+                    "detail": "Add a WhatsApp link or a booking request form."
+                  },
+                  "B": {
+                    "title": "Live booking",
+                    "detail": "Add a live calendar with slot availability and reminders."
+                  }
+                }
+              }
+            ],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "clm_002",
+            "title": "Group discounts",
+            "detail": "Exclude group discounts from the booking functionality.",
+            "category": "Excluded",
+            "implementationOpen": false,
+            "exactQuote": "Skip group discounts for now",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 58,
+              "end": 86
+            },
+            "trustFlags": [
+              "negation_detected",
+              "conflicting_date"
+            ],
+            "implementationForks": [
+              {
+                "id": "booking",
+                "title": "Booking",
+                "detail": "Choose how clients request or book an appointment.",
+                "options": {
+                  "A": {
+                    "title": "Booking request",
+                    "detail": "Add a WhatsApp link or a booking request form."
+                  },
+                  "B": {
+                    "title": "Live booking",
+                    "detail": "Add a live calendar with slot availability and reminders."
+                  }
+                }
+              }
+            ],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          },
+          {
+            "id": "clm_003",
+            "title": "Page launch date",
+            "detail": "The page needs to be ready for the open day which is scheduled for Sunday.",
+            "category": "Confirmed",
+            "implementationOpen": false,
+            "exactQuote": "we moved the open day to Sunday and want the page ready then",
+            "impactedTaskIds": [],
+            "source": "ai",
+            "quoteStatus": "verified",
+            "quoteOffsets": {
+              "start": 117,
+              "end": 177
+            },
+            "trustFlags": [
+              "conflicting_date"
+            ],
+            "implementationForks": [],
+            "approvalState": "pending",
+            "meaningConfirmedByHuman": false
+          }
+        ],
+        "questions": [
+          {
+            "id": "qst_001",
+            "question": "What is the specific date for the upcoming Sunday open day?",
+            "reason": "To ensure the development timeline aligns with the client's deadline.",
+            "impactedTaskIds": [
+              "clm_003"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 1
+          },
+          {
+            "id": "qst_002",
+            "question": "Which platform or website builder should the booking page be integrated with?",
+            "reason": "The platform is currently unknown, impacting implementation strategy.",
+            "impactedTaskIds": [
+              "clm_001"
+            ],
+            "impactCount": 1,
+            "priority": "Medium",
+            "rank": 2
+          }
+        ]
+      },
+      "quoteAudit": [
+        {
+          "claimId": "clm_001",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "clm_002",
+          "raw": "exact",
+          "verified": "exact"
+        },
+        {
+          "claimId": "clm_003",
+          "raw": "exact",
+          "verified": "exact"
+        }
+      ],
+      "exclusions": [
+        {
+          "scope": "group discounts",
+          "rawIds": [],
+          "verifiedIds": [],
+          "checklistIds": []
+        }
+      ],
+      "phraseChecks": [
+        {
+          "phrase": "Skip group discounts for now",
+          "flag": "negation_detected",
+          "found": true
+        }
+      ],
+      "expectedForkType": "booking",
+      "detectedForks": [
+        "booking"
+      ],
+      "expectedDateConflict": true,
+      "detectedDateConflict": true,
+      "expectedHinglishExclusion": false,
+      "detectedHinglishExclusion": false,
+      "unsupportedConfirmedIds": [],
+      "blockedIds": [],
+      "editInvalidation": true
+    }
+  ]
+}

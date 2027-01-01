@@ -1,0 +1,39 @@
+{
+  "name": "briefready",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "eval": "npx tsx scripts/run-eval.ts",
+    "eval:live": "npx tsx scripts/run-eval.ts --live",
+    "test:smoke": "node scripts/chaos-smoke.cjs"
+  },
+  "dependencies": {
+    "lucide-react": "^1.98.0",
+    "next": "16.5.3",
+    "openai": "^7.83.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.4.0",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "jsdom": "^26.1.0",
+    "playwright": "^1.66.1",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.18",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

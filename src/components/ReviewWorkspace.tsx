@@ -1,0 +1,61 @@
+import { useState } from "react";
+import { ClipboardCheck, Layers3, Plus } from "lucide-react";
+import { ClaimCategorySchema, type RankedQuestion, type VerifiedClaim } from "@/lib/schemas";
+import { ClaimCard, ClaimForm, claimEvidence } from "./ClaimCard";
+import { QuestionsPanel, type DraftQuestion } from "./QuestionsPanel";
+
+export function ReviewWorkspace({ source, claims, ranked, selectedId, showEvidence, addClaim, updateClaim, addQuestion, updateImpacts }: {
+  source: string;
+  claims: VerifiedClaim[];
+  ranked: RankedQuestion[];
+  selectedId: string | null;
+  showEvidence: (id: string) => void;
+  addClaim: (claim: VerifiedClaim) => void;
+  updateClaim: (claim: VerifiedClaim) => void;
+  addQuestion: (draft: DraftQuestion) => void;
+  updateImpacts: (id: string, impacts: string[]) => void;
+}) {
+  const [filter, setFilter] = useState<VerifiedClaim["category"] | "All">("All");
+  const [adding, setAdding] = useState(false);
+  const visible = filter === "All" ? claims : claims.filter(({ category }) => category === filter);
+
+  return (
+    <section className="panel review-pane" aria-labelledby="review-title">
+      <div className="panel-heading spaced">
+        <div className="panel-heading"><span className="section-icon"><ClipboardCheck size={19} aria-hidden /></span><div><h2 id="review-title">Scope review</h2><p>Verify claims and approve what belongs in the brief.</p></div></div>
+        {!adding && <button className="button primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden /> Add Claim</button>}
+      </div>
+      <div className="filters" role="group" aria-label="Filter claims">
+        {(["All", ...ClaimCategorySchema.options] as const).map((category) => (
+          <button key={category} className="filter" aria-pressed={filter === category} onClick={() => setFilter(category)}>
+            {category}<span>{category === "All" ? claims.length : claims.filter((item) => item.category === category).length}</span>
+          </button>
+        ))}
+      </div>
+      {adding && (
+        <ClaimForm submitLabel="Save claim" onCancel={() => setAdding(false)} onSave={(fields) => {
+          const claim: VerifiedClaim = {
+            ...fields, id: crypto.randomUUID(), source: "human", implementationOpen: false, impactedTaskIds: [],
+            approvalState: "pending", meaningConfirmedByHuman: false, trustFlags: [],
+            quoteStatus: "not_applicable", quoteOffsets: null, implementationForks: [],
+          };
+          addClaim({ ...claim, ...claimEvidence(claim, source) });
+          setFilter("All");
+          setAdding(false);
+        }} />
+      )}
+      {visible.length === 0 && !adding && (
+        <div className="empty">
+          <span className="empty-icon"><Layers3 size={26} aria-hidden /></span>
+          <h3>{claims.length ? `No ${filter.toLowerCase()} claims` : "Start with one claim"}</h3>
+          <p>{claims.length ? "Try a different filter to see your other claims."
+            : source.trim() ? "Select Add Claim and enter one thing your client wants, rules out, or still needs to clarify."
+              : "Paste a client message or load a sample, then select Add Claim to review your first requirement."}</p>
+        </div>
+      )}
+      <div className="claims">{visible.map((claim) => <ClaimCard key={claim.id} claim={claim} source={source}
+        selected={selectedId === claim.id} onSelect={() => showEvidence(claim.id)} onUpdate={updateClaim} />)}</div>
+      <QuestionsPanel claims={claims} questions={ranked} addQuestion={addQuestion} updateImpacts={updateImpacts} />
+    </section>
+  );
+}
