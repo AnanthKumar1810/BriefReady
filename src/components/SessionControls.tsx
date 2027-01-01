@@ -12,7 +12,7 @@ export function SessionControls({ session, restore, reset }: {
   const request = useRef(0);
   const mounted = useRef(false);
   const wasActive = useRef(false);
-  const active = !!(session.source || session.claims.length || session.questions.length || session.audit.length);
+  const active = !!(session.source || session.reply || session.claims.length || session.questions.length || session.audit.length);
   useEffect(() => {
     let cancelled = false;
     mounted.current = true;

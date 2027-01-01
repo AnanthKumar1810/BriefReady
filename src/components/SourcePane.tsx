@@ -17,11 +17,13 @@ type Props = {
   evidence: { text: string; offsets: QuoteOffsets; tick: number } | null;
   requestDraft: (draft: DraftInput) => void;
   analyzing: boolean;
+  cancel:()=>void;
+  step:number;
   hasDraft: boolean;
   analysisNotice: string;
 };
 
-export function SourcePane({ source, changeSource, evidence, requestDraft, analyzing, hasDraft, analysisNotice }: Props) {
+export function SourcePane({ source, changeSource, evidence, requestDraft, analyzing, cancel, step, hasDraft, analysisNotice }: Props) {
   const [truncated, setTruncated] = useState(false);
   const [consent, setConsent] = useState(false);
   const [unmasked, setUnmasked] = useState<string[]>([]);
@@ -100,6 +102,7 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
                   <input type="checkbox" checked={!unmasked.includes(finding.id)}
                     onChange={(event) => {
                       const checked = event.target.checked;
+                      setConsent(false);
                       setUnmasked((current) => checked ? current.filter((id) => id !== finding.id) : [...current, finding.id]);
                     }} />
                   <span><strong>{labels[finding.type]}</strong> {finding.original}</span>
@@ -110,12 +113,7 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
           </>
         )}
         <div className="ai-controls">
-          <p className="muted" id="provider-privacy">
-            The public demo uses Gemini. Its billing tier is unverified. Under unpaid terms, Google may use prompts and responses to improve products and people may review them.
-            {" "}<a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer">Gemini data terms</a> vary by region.
-            Use sample text or stay in Manual Mode for sensitive work. Remove personal and confidential details before sending.
-          </p>
-          <p className="muted">BriefReady does not save messages on the server. Drafts stay in this browser until wiped or reset. On deployments configured for OpenAI, API data is excluded from training by default and abuse logs may be kept for up to 30 days by default.</p>
+          <div id="provider-privacy"><ProviderNotice /></div>
           <label className="check consent"><input type="checkbox" aria-describedby="provider-privacy" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
             <span>Send redacted message for AI draft analysis</span>
           </label>
@@ -124,6 +122,7 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
             onClick={() => requestDraft({ ...preview, optIn: consent })}>
             <Sparkles size={15} aria-hidden /> {analyzing ? "Analyzing message…" : "Analyze with AI"}
           </button>
+          {analyzing && <Progress step={step} cancel={cancel}/>}
           <p className="muted ai-note" role="status">{analyzing ? "Drafting claims and checking quotes. This can take a few seconds." : analysisNotice ||
             (preview.message.length > 12000 ? "Shorten the redacted message to 12,000 characters or fewer." :
               truncated ? "Edit the message to enable AI analysis." : !validLength ? "Paste at least 10 characters or try a sample." : "You can add claims and questions manually at any time.")}</p>
@@ -131,4 +130,19 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
       </section>
     </section>
   );
+}
+
+export function ProviderNotice(){return <>
+          <p className="muted" >
+            The public demo uses Gemini. Its billing tier is unverified. Under unpaid terms, Google may use prompts and responses to improve products and people may review them.
+            {" "}<a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer">Gemini data terms</a> vary by region.
+            Use sample text or stay in Manual Mode for sensitive work. Remove personal and confidential details before sending.
+          </p>
+          <p className="muted">BriefReady does not save messages on the server. Drafts stay in this browser until wiped or reset. On deployments configured for OpenAI, API data is excluded from training by default and abuse logs may be kept for up to 30 days by default.</p>
+</>}
+
+export function Progress({step,cancel}:{step:number;cancel:()=>void}){
+  return <div role="status"><ol>{["Redacting PII","Sending redacted draft","Verifying quotes & flags"].map((s,i)=>
+    <li key={s} aria-current={step===i?"step":undefined}>{i<step?"✓ ":""}{s}</li>)}</ol>
+    <button type="button" className="button ghost" onClick={cancel}>Cancel &amp; Tag Manually</button></div>;
 }

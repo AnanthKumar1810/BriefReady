@@ -1,0 +1,8 @@
+[
+  {"title":"Gallery","reply":"Actually skip the gallery.","retract":true},
+  {"title":"Payment","reply":"Payment vaddu.","retract":true},
+  {"title":"Checkout","reply":"Checkout abhi nahi chahiye.","retract":true},
+  {"title":"Booking","reply":"No worries, add booking also.","retract":false},
+  {"title":"Login","reply":"Ignore my last message, we do need login.","retract":false},
+  {"title":"Maps","reply":"📍 Please use “Maps” — on the homepage.","retract":false}
+]

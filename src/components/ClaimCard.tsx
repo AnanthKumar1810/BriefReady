@@ -5,11 +5,12 @@ import { proposal, detectImplementationFork, inspectClaimEvidence } from "@/lib/
 
 type ClaimFields = Pick<VerifiedClaim, "title" | "detail" | "category" | "exactQuote">;
 
-const warningLabels: Record<TrustFlag, string> = {
+export const warningLabels: Record<TrustFlag, string> = {
   multiple_quote_matches: "Quote appears more than once. Check the highlighted occurrence.",
   quote_unverified: "Quote not found in message",
   quote_not_found: "Quote not found in message",
   source_conflict: "Conflicting source details",
+  invalid_target: "Unknown target",
   scope_deferred: "This may be for a later phase.",
   client_owned: "The client may be handling this work.",
   unverified_quote: "Quote not found in message",
@@ -60,7 +61,7 @@ export function ClaimForm({ initial = defaultFields, onSave, onCancel, submitLab
 export function claimEvidence(claim: VerifiedClaim, source: string) {
   const implementationForks = detectImplementationFork(claim).map((fork) => {
     const previous = claim.implementationForks.find(({ id }) => id === fork.id);
-    return previous?.selectedOption ? { ...fork, selectedOption: previous.selectedOption } : fork;
+    return previous?.selectedOption ? { ...fork, selectedOption: previous.selectedOption, clientExcludedB:previous.clientExcludedB && claim.exactQuote===claim.turn2Quote } : fork;
   });
   return {
     ...inspectClaimEvidence(claim, source),
@@ -134,13 +135,14 @@ export function ClaimCard({ claim, source, selected, onSelect, onUpdate }: {
                       onChange={() => {
                         setError("");
                         onUpdate(editClaim(claim, { implementationForks: claim.implementationForks.map((item) =>
-                          item.id === fork.id ? { ...item, selectedOption: option } : item) }));
+                          item.id === fork.id ? { ...item, clientExcludedB: false, selectedOption: option } : item) }));
                       }} />
                     <span><strong>Option {option} · {option === "A" ? "Lean/Fast" : "Full Custom"} · {fork.options[option].title}</strong><span>{fork.options[option].detail}</span></span>
                   </label>
                 ))}
               </div>
-              {fork.selectedOption === "A" && <p className="warning-text">Option B · {proposal}</p>}
+              {fork.clientExcludedB && <p>Option B · Client-confirmed exclusion</p>}
+              {fork.selectedOption === "A" && !fork.clientExcludedB && <p className="warning-text">Option B · {proposal}</p>}
             </fieldset>
           ))}
           {core ? <p className="muted">Select Edit to add the answer and change the category.</p> : <div className="approval">

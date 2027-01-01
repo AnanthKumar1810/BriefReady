@@ -466,6 +466,81 @@
       }
     ]
   },
+  "replies": {
+    "rows": [
+      {
+        "title": "Gallery",
+        "retract": true,
+        "untouched": true,
+        "preserved": true,
+        "caught": true,
+        "faithful": true
+      },
+      {
+        "title": "Payment",
+        "retract": true,
+        "untouched": true,
+        "preserved": true,
+        "caught": true,
+        "faithful": true
+      },
+      {
+        "title": "Checkout",
+        "retract": true,
+        "untouched": true,
+        "preserved": true,
+        "caught": true,
+        "faithful": true
+      },
+      {
+        "title": "Booking",
+        "retract": false,
+        "untouched": true,
+        "preserved": true,
+        "caught": false,
+        "faithful": true
+      },
+      {
+        "title": "Login",
+        "retract": false,
+        "untouched": true,
+        "preserved": true,
+        "caught": false,
+        "faithful": true
+      },
+      {
+        "title": "Maps",
+        "retract": false,
+        "untouched": true,
+        "preserved": true,
+        "caught": false,
+        "faithful": true
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Turn-1 unrelated-claim preservation",
+        "hits": 6,
+        "total": 6
+      },
+      {
+        "label": "Retraction/conflict catch rate",
+        "hits": 3,
+        "total": 3
+      },
+      {
+        "label": "Turn-2 quote offset fidelity",
+        "hits": 6,
+        "total": 6
+      },
+      {
+        "label": "Zero auto-mutation before Accept",
+        "hits": 6,
+        "total": 6
+      }
+    ],
+    "passed": true
+  },
   "failures": [],
   "cases": [
     {

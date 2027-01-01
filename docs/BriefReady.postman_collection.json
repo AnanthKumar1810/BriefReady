@@ -175,6 +175,144 @@
           }
         }
       ]
+    },
+    {
+      "name": "Reconcile — Salon reply",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/api/reconcile",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "reconcile"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"replyMessage\": \"Simple request form is fine, skip live calendar.\",\n  \"turn1Claims\": [\n    {\n      \"id\": \"booking\",\n      \"title\": \"Online booking\",\n      \"category\": \"Confirmed\",\n      \"detail\": \"Customers should book online\",\n      \"approvalState\": \"approved\",\n      \"selectedForkOption\": null\n    }\n  ],\n  \"turn1Questions\": [],\n  \"optIn\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Salon reply\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\");",
+              "  pm.expect(pm.response.json().proposals).to.be.an(\"array\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reconcile — Empty reply",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/api/reconcile",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "reconcile"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"replyMessage\": \"\",\n  \"turn1Claims\": [\n    {\n      \"id\": \"booking\",\n      \"title\": \"Online booking\",\n      \"category\": \"Confirmed\",\n      \"detail\": \"Customers should book online\",\n      \"approvalState\": \"approved\",\n      \"selectedForkOption\": null\n    }\n  ],\n  \"turn1Questions\": [],\n  \"optIn\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Empty reply\", function () {",
+              "  pm.response.to.have.status(400);",
+              "  pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\");",
+              "  pm.expect(pm.response.json().code).to.eql(\"INVALID_REPLY\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reconcile — Missing consent",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/api/reconcile",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "reconcile"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"replyMessage\": \"Keep the request form.\",\n  \"turn1Claims\": [\n    {\n      \"id\": \"booking\",\n      \"title\": \"Online booking\",\n      \"category\": \"Confirmed\",\n      \"detail\": \"Customers should book online\",\n      \"approvalState\": \"approved\",\n      \"selectedForkOption\": null\n    }\n  ],\n  \"turn1Questions\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Missing consent\", function () {",
+              "  pm.response.to.have.status(400);",
+              "  pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\");",
+              "  pm.expect(pm.response.json().code).to.eql(\"INVALID_REPLY\");",
+              "});"
+            ]
+          }
+        }
+      ]
     }
   ]
 }

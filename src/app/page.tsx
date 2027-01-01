@@ -41,10 +41,13 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
   const review = useMemo(() => reviewDetails(source, claims), [source, claims]);
   const outputs = useMemo(() => compileOutputs(summary, review.claims, questions), [summary, review, questions]);
 
+  const [step,setStep]=useState(0);
+  const [reply,setReply]=useState("");
+  const [proposals,setProposals]=useState<Session["proposals"]>([]);
   const [ledger, setLedger] = useState<AuditEntry[]>([]);
   const session = useMemo<Session>(() => ({
-    version: 1, source, claims, questions, summary, mode, hasDraft, audit: ledger,
-  }), [source, claims, questions, summary, mode, hasDraft, ledger]);
+    version: 1, source, claims, questions, summary, mode, hasDraft, audit: ledger,reply,proposals,
+  }), [source, claims, questions, summary, mode, hasDraft, ledger,reply,proposals]);
 
   const invalidateDraftRequest = useCallback(() => {
     sourceVersion.current++;
@@ -56,6 +59,7 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
     invalidateDraftRequest();
     setSourceKey(k => k + 1);
     setComparison(null);
+    setReply(saved.reply??"");setProposals(saved.proposals??[]);
     setSource(saved.source);
     setClaims(saved.claims);
     setQuestions(saved.questions);
@@ -107,6 +111,7 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
     if (!newProject) record(...claims.filter(c => c.approvalState === "approved")
       .map(c => audit("Claim Edited (Approval Expired)", c.title + " — source changed")));
     setComparison(null);
+    setReply("");setProposals([]);
     setSource(next);
     setEvidence(null);
     setAnalysisNotice("");
@@ -160,10 +165,12 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
     activeRequest.current = controller;
     const timer = setTimeout(() => controller.abort(), 30_000);
     setComparison(null);
+    setStep(0);
     setAnalyzing(true);
     setAnalysisNotice("");
     try {
-      const result = await analyze(draft, controller.signal);
+      queueMicrotask(()=>{if(version===sourceVersion.current)setStep(1)});
+      const result = await analyze(draft, controller.signal,()=>{if(version===sourceVersion.current)setStep(2);});
       if (version !== sourceVersion.current) return;
 
       // Imported drafts can reuse model IDs, including IDs from earlier runs.
@@ -232,8 +239,10 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
         <SessionControls session={session} restore={restore} reset={reset} />
         <div className="workspace">
           <SourcePane key={"source-" + sourceKey} source={source} changeSource={changeSource} evidence={activeEvidence}
-            requestDraft={requestDraft} analyzing={analyzing} hasDraft={hasDraft} analysisNotice={analysisNotice} />
-          <ReviewWorkspace key={reviewVersion} source={source} claims={review.claims} report={readiness(review)} ranked={outputs.questions.items} selectedId={evidence?.id ?? null} showEvidence={showEvidence}
+            step={step} cancel={()=>{invalidateDraftRequest();setAnalyzing(false);setMode("manual");setAnalysisNotice("Analysis cancelled. Add claims manually.");}} requestDraft={requestDraft} analyzing={analyzing} hasDraft={hasDraft} analysisNotice={analysisNotice} />
+          <ReviewWorkspace session={session} changeReply={(text,items)=>{setReply(text);setProposals(items);}}
+            applyDecision={next=>{setClaims(next.claims);setQuestions(next.questions);setLedger(next.audit);setProposals(next.proposals);setHasDraft(true);setEvidence(null);}}
+            key={reviewVersion} source={source} claims={review.claims} report={readiness(review)} ranked={outputs.questions.items} selectedId={evidence?.id ?? null} showEvidence={showEvidence}
             addClaim={(claim) => {
               record(audit("Manual Claim Added", claim.title));
               setClaims(current => [...current, claim]);

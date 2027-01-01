@@ -45,6 +45,7 @@ export type QuoteVerificationStatus =
   | "not_applicable";
 
 export type TrustFlag =
+  | "invalid_target"
   | "scope_deferred"
   | "client_owned"
   | "multiple_quote_matches"
@@ -73,6 +74,7 @@ export type ImplementationFork = {
   title: string;
   detail: string;
   options: Record<"A" | "B", { title: string; detail: string }>;
+  clientExcludedB?: boolean;
   selectedOption?: "A" | "B";
 };
 
@@ -81,6 +83,11 @@ export type VerifiedClaim = z.infer<typeof LlmCandidateClaimSchema> & {
   quoteStatus: QuoteVerificationStatus;
   quoteOffsets: QuoteOffsets | null;
   // In-memory only. Restored drafts use the re-verified saved source.
+  originTurn?: 1 | 2;
+  lastUpdatedTurn?: 1 | 2;
+  turn2Quote?: string | null;
+  turn2Offsets?: QuoteOffsets | null;
+  supersededHistory?: {turn: 1|2; title:string; detail:string; category:ClaimCategory; quote:string|null}[];
   evidenceSource?: string;
   trustFlags: TrustFlag[];
   trustEvidence?: { flag: TrustFlag; offsets: QuoteOffsets }[];
@@ -90,6 +97,8 @@ export type VerifiedClaim = z.infer<typeof LlmCandidateClaimSchema> & {
 };
 
 export type RankedQuestion = z.infer<typeof LlmCandidateQuestionSchema> & {
+  resolvedInTurn2?: boolean;
+  resolutionQuote?: string | null;
   rank: number;
   impactCount: number;
   priority: "High" | "Medium" | "Low";
@@ -140,3 +149,28 @@ export function editClaim(
       }
     : edited;
 }
+
+export type ClaimCategory = z.infer<typeof ClaimCategorySchema>;
+export const DiffActionSchema = z.enum(["resolve_claim","resolve_fork","supersede_or_conflict","new_claim","resolve_question"]);
+const bounded = (n:number) => z.string().min(1).max(n).regex(/\S/);
+export const DiffFields = z.object({
+  id: bounded(64), action: DiffActionSchema,
+  targetClaimId: bounded(128).nullable(), targetQuestionId: bounded(128).nullable(),
+  proposedTitle: bounded(160), proposedDetail: bounded(500), proposedCategory: ClaimCategorySchema,
+  proposedForkOption: z.enum(["A","B"]).nullable(), exactQuote: bounded(400).nullable(), rationale: bounded(300),
+}).strict();
+export const LlmDiffProposalSchema = DiffFields.refine(p =>
+  (p.action === "resolve_question") === !!p.targetQuestionId &&
+  (p.action !== "resolve_question" && p.action !== "new_claim") === !!p.targetClaimId &&
+  (p.action === "resolve_fork") === !!p.proposedForkOption);
+export const LlmReconcileSchema = z.object({
+  replySummary: bounded(400), proposals: z.array(LlmDiffProposalSchema).max(30),
+}).strict().refine(r => new Set(r.proposals.map(p => p.id)).size === r.proposals.length);
+export type LlmDiffProposal = z.infer<typeof LlmDiffProposalSchema>;
+export type DiffDecisionState = "pending" | "accepted" | "rejected";
+export type VerifiedDiffProposal = LlmDiffProposal & {
+  quoteStatus: QuoteVerificationStatus; offsets: QuoteOffsets|null; flags: TrustFlag[];
+  decisionState: DiffDecisionState; meaningConfirmedByHuman: boolean;
+  beforeSnapshot: (Pick<VerifiedClaim,"title"|"detail"|"category"|"approvalState"> & {selectedForkOption:"A"|"B"|null}) | null;
+  source: "ai"|"manual";
+};

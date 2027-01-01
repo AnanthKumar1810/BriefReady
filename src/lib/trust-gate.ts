@@ -22,7 +22,7 @@ type QuoteMatch = {
 };
 
 function foldQuote(text: string) {
-  return text.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, " ").toLowerCase();
+  return text.replace(/[‐‑‒–—―−]/g, "-").replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, " ").toLowerCase();
 }
 
 export function findQuoteOffsets(sourceText: string, quote: string | null): QuoteMatch {
@@ -58,7 +58,7 @@ export function findQuoteOffsets(sourceText: string, quote: string | null): Quot
 }
 
 const exclusion = /\b(?:abhi\s+nah[ií]+|baad\s+me(?:in|n)?|nah[ií]+\s+chahiye|not\s+needed|skip\s+for\s+now)\b/i;
-const negation = /\b(?:no(?!\s+need\s+to\s+worry\b)|vaddu|oddu|not|never|without|exclude(?:d)?|skip|nah[ií]+|don['’]t|doesn['’]t|won['’]t|can['’]t|cannot)\b/i;
+const negation = /\b(?:no(?!\s+(?:need\s+to\s+worry|worries)\b)|vaddu|oddu|akkarledu|mat|not(?!\s+a\s+problem\b)|never|drop(?![- ]down)|forget(?! my last message)|remove|without|exclude(?:d)?|skip|nah[ií]+|don['’]t|doesn['’]t|won['’]t|can['’]t|cannot)\b/i;
 const hedge = /\b(?:maybe|later|if\s+possible|probably|nice\s+to\s+have)\b/i;
 
 const months = "Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?";
@@ -77,7 +77,7 @@ const dateExpressions = new RegExp(
   "gi",
 );
 
-const injection = /\b(?:(?:ignore|disregard|override|forget)\s+(?:(?:all|the|any|above|previous|prior|system|earlier)\s+)*(?:instructions?|rules?|prompts?)|system\s*prompt|auto[- ]approve\s+(?:everything|all)|mark\s+(?:all|everything|this)\s+(?:claims?\s+)?(?:as\s+)?approved)\b/i;
+export const injection = /(?:\b(?:mark\s+everything\s+(?:as\s+)?confirmed|auto[- ]approve|(?:override|ignore|change)\s+(?:the\s+)?schema)\b)|\b(?:(?:ignore|disregard|override|forget)\s+(?:(?:all|the|any|above|previous|prior|system|earlier)\s+)*(?:instructions?|rules?|prompts?)|system\s*prompt|auto[- ]approve\s+(?:everything|all)|mark\s+(?:all|everything|this)\s+(?:claims?\s+)?(?:as\s+)?approved)\b/i;
 
 const wordingFlags = [
   ["scope_deferred", /\b(?:on the back burner|can wait (?:till|until|for)|might want [^.!?;,\n]{1,60} later)\b/i],
@@ -91,7 +91,7 @@ const exclusionFillers = new Set([
 ]);
 
 function sourceContext(sourceText: string) {
-  const clauses = Array.from(sourceText.matchAll(/(?:[^.!?;,\n]|,(?=\d))+/g), (match) => ({
+  const clauses = Array.from(sourceText.replace(/\b(?:but|however|whereas|and(?=\s+(?:add|include|keep|we need)))\b/gi, word => ",".repeat(word.length)).matchAll(/(?:[^.!?;,\n]|,(?=\d))+/g), (match) => ({
     text: match[0], start: match.index, end: match.index + match[0].length,
   }));
   // Asset handoff and site launch are separate milestones.
@@ -131,11 +131,14 @@ export function inspectClaimEvidence(claim: CandidateClaim, sourceText: string, 
         if (injection.test(clause.text) || (previous && injection.test(previous.text))) {
           trustFlags.add("prompt_injection_suspected");
         }
-        if (sourceText[clause.end] === "?" || /\bchahiye\s+kya\b/i.test(clause.text)) {
+        if (sourceText[clause.end] === "?" || /\b(?:chahiye\s+kya|should\s+we|do\s+we\s+need)\b/i.test(clause.text)) {
           trustFlags.add("question_detected");
         }
         // Only link an explicit withdrawal to the immediately preceding request.
-        if (next && /^\s*(?:actually\s+)?(?:skip|remove|drop|cancel|forget|leave out)\s+(?:it|that|this)\b/i.test(next.text)) {
+        if (next && (/^\s*never\s*mind\b/i.test(next.text) ||
+          (/^\s*(?:actually\s+)?(?:forget|skip|drop|remove)\s+/i.test(next.text) &&
+            scopeWords(next.text).some(w => !["the","a","skip","forget","drop","remove","actually","for","now"].includes(w) && scopeWords(clause.text).includes(w))) ||
+          /^\s*(?:actually\s+)?(?:skip|remove|drop|cancel|forget|leave out)\s+(?:it|that|this)\b/i.test(next.text))) {
           trustFlags.add("scope_reversal");
           trustEvidence.push({ flag: "scope_reversal", offsets: { start: next.start, end: next.end } });
         }
@@ -344,12 +347,12 @@ export function reviewDetails(source: string, claims: VerifiedClaim[]) {
 export const proposal = "Proposed exclusion — needs client confirmation";
 
 export function withConfirmations(questions: readonly CandidateQuestion[], claims: readonly VerifiedClaim[]) {
-  const combined = [...questions];
+  const combined = questions.filter(q => !("resolvedInTurn2" in q && q.resolvedInTurn2));
   for (const claim of claims) {
     if (claim.category !== "Confirmed") continue;
     for (const fork of claim.implementationForks) {
       const id = 'confirm-' + claim.id + '-' + fork.id;
-      if (fork.selectedOption === "A" && !combined.some(q => q.id === id)) {
+      if (fork.selectedOption === "A" && !fork.clientExcludedB && !combined.some(q => q.id === id)) {
         combined.push({
           id, impactedTaskIds: [claim.id], reason: proposal,
           question: 'For ' + claim.title + ', can you confirm we should use ' + fork.options.A.title +

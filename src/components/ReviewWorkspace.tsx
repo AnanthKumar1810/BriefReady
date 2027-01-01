@@ -1,3 +1,4 @@
+import { ReconcilePanel,type ReplyProps } from "./ReconcilePanel";
 import { ReadinessBar } from "./ReadinessBar";
 import type { readiness } from "@/lib/readiness";
 import { useState } from "react";
@@ -6,7 +7,7 @@ import { ClaimCategorySchema, type RankedQuestion, type VerifiedClaim } from "@/
 import { ClaimCard, ClaimForm, claimEvidence } from "./ClaimCard";
 import { QuestionsPanel, type DraftQuestion } from "./QuestionsPanel";
 
-export function ReviewWorkspace({ report, source, claims, ranked, selectedId, showEvidence, addClaim, updateClaim, addQuestion, updateImpacts }: {
+export function ReviewWorkspace({ session,changeReply,applyDecision,report, source, claims, ranked, selectedId, showEvidence, addClaim, updateClaim, addQuestion, updateImpacts }: ReplyProps & {
   report: ReturnType<typeof readiness>;
   source: string;
   claims: VerifiedClaim[];
@@ -18,6 +19,7 @@ export function ReviewWorkspace({ report, source, claims, ranked, selectedId, sh
   addQuestion: (draft: DraftQuestion) => void;
   updateImpacts: (id: string, impacts: string[]) => void;
 }) {
+  const [second,setSecond]=useState(false);
   const [filter, setFilter] = useState<VerifiedClaim["category"] | "All">("All");
   const [adding, setAdding] = useState(false);
   const [blocker, setBlocker] = useState("");
@@ -26,6 +28,9 @@ export function ReviewWorkspace({ report, source, claims, ranked, selectedId, sh
 
   return (
     <section className="panel review-pane" aria-labelledby="review-title">
+      <div className="actions"><button className="filter" aria-pressed={!second} onClick={()=>setSecond(false)}>Review scope</button>
+        <button className="filter" aria-pressed={second} onClick={()=>setSecond(true)}>Reconcile Reply (Turn 2)</button></div>
+      {second?<ReconcilePanel key={source} session={session} changeReply={changeReply} applyDecision={applyDecision}/>:<>
       <div className="panel-heading spaced">
         <div className="panel-heading"><span className="section-icon"><ClipboardCheck size={19} aria-hidden /></span><div><h2 id="review-title">Scope review</h2><p>Verify claims and approve what belongs in the brief.</p></div></div>
         {!adding && <button className={source.trim() ? "button primary" : "button secondary"} onClick={() => setAdding(true)}><Plus size={16} aria-hidden /> Add Claim</button>}
@@ -67,6 +72,7 @@ export function ReviewWorkspace({ report, source, claims, ranked, selectedId, sh
       <div className="claims">{visible.map((claim) => <ClaimCard key={claim.id} claim={claim} source={claim.evidenceSource ?? source}
         selected={selectedId === claim.id} onSelect={() => showEvidence(claim.id)} onUpdate={updateClaim} />)}</div>
       <QuestionsPanel claims={claims} questions={ranked} addQuestion={addQuestion} updateImpacts={updateImpacts} />
+    </>}
     </section>
   );
 }

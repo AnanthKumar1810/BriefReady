@@ -205,3 +205,7 @@ summary { cursor: pointer; width: fit-content; }
 .comparison { overflow-wrap: anywhere; }
 .comparison h3 { margin: 14px 0 4px; color: var(--accent); }
 .comparison p + p { margin-top: 4px; }
+
+.reply-panel, .reply-panel .stack { display:grid; gap:1rem; min-width:0; grid-template-columns:minmax(0,1fr); overflow-wrap:anywhere }
+.reply-panel pre { white-space:pre-wrap; max-height:14rem; overflow:auto; background:var(--panel); padding:.75rem; font:inherit }
+.reply-panel select, .reply-panel textarea, .reply-panel input:not([type=checkbox]) { display:block; width:100%; padding:.6rem; background:#101d30; color:white; border:1px solid #62738b; border-radius:.5rem }

@@ -80,7 +80,7 @@ beforeEach(() => {
       return route(body.message, body.optIn, options?.signal);
     }
     if (String(url).startsWith("https://generativelanguage.googleapis.com/")) {
-      return provider(body.contents[0].parts[0].text, body);
+      return provider(body.contents[0].parts[0].text.replace(/^<untrusted_client_message>|<\/untrusted_client_message>$/g,"").replaceAll("&lt;","<").replaceAll("&gt;",">").replaceAll("&amp;","&"), body);
     }
     throw new Error("Unexpected request in chaos integration test.");
   }));
@@ -479,4 +479,48 @@ describe("production audit", () => {
       vi.restoreAllMocks();
     }
   });
+});
+
+describe("reply review and cancellation",()=>{
+ const click=(name:string)=>fireEvent.click(screen.getByRole("button",{name}));
+ const open=()=>click("Reconcile Reply (Turn 2)");
+ it("cancels an active draft and keeps the pasted source in Manual Mode",async()=>{
+  const pending=later<Response>();provider.mockReturnValueOnce(pending.result);
+  render(createElement(Home));setSource("Keep this project message");analyze();
+  await waitFor(()=>expect(provider).toHaveBeenCalledOnce());
+  click("Cancel & Tag Manually");
+  expect(browserRequest.mock.calls[0][0]?.aborted).toBe(true);
+  await act(async()=>pending.resolve(geminiReply("Stale","project")));
+  expect(screen.queryByText("Stale")).toBeNull();expect(source().value).toBe("Keep this project message");
+  expect(screen.getByText("Local Manual Mode")).toBeTruthy();
+ });
+ it("supports offline acceptance, masked evidence and a clean new request",()=>{
+  render(createElement(Home));click("Try a sample");open();click("Try matching client reply");
+  const box=screen.getByLabelText<HTMLTextAreaElement>("Client reply");
+  expect(box.value).toContain("skip the Gallery");
+  fireEvent.change(box,{target:{value:"Call +91 98765 43210. Add maps please."}});
+  click("Reconcile Manually (Offline)");
+  fireEvent.change(screen.getByLabelText("Update type"),{target:{value:"new_claim"}});
+  fireEvent.change(screen.getByLabelText("Updated title"),{target:{value:"Directions"}});
+  fireEvent.change(screen.getByLabelText("Quote from redacted reply"),{target:{value:"Add maps please."}});
+  click("Add update for review");click("Add maps please.");
+  expect(document.querySelector(".reply-panel mark")?.textContent).toBe("Add maps please.");
+  expect(document.querySelector(".reply-panel pre")?.textContent).toContain("[PHONE_1]");
+  expect(screen.getByRole<HTMLButtonElement>("button",{name:"Accept"}).disabled).toBe(true);
+  fireEvent.click(screen.getByLabelText("I verified this reply quote supports this update"));click("Accept");
+  expect(screen.getByText(/Pending diffs 0 · Accepted 1/)).toBeTruthy();expect(fetch).not.toHaveBeenCalled();
+  reset();open();expect(screen.getByLabelText<HTMLTextAreaElement>("Client reply").value).toBe("");
+  expect(screen.queryByText("Directions")).toBeNull();expect(document.querySelector("mark")).toBeNull();
+ });
+ it("sends only masked evidence once and ignores a cancelled reply",async()=>{
+  const pending=later<Response>();const send=vi.fn(()=>pending.result);vi.stubGlobal("fetch",send);
+  render(createElement(Home));setSource("Keep original claims");open();
+  fireEvent.change(screen.getByLabelText("Client reply"),{target:{value:"Ask a@example.com about the gallery"}});
+  fireEvent.click(screen.getByLabelText(/Send the redacted reply/));click("Compare Reply with AI");click("Compare Reply with AI");
+  await waitFor(()=>expect(send).toHaveBeenCalledOnce());
+  expect(JSON.stringify(send.mock.calls)).not.toContain("a@example.com");expect(JSON.stringify(send.mock.calls)).toContain("[EMAIL_1]");
+  click("Cancel & Tag Manually");await act(async()=>pending.resolve(Response.json({replySummary:"Late result",proposals:[]})));
+  expect(screen.queryByText("Late result")).toBeNull();expect(screen.getByLabelText("Update type")).toBeTruthy();
+  setSource("Entirely separate request");expect(screen.getByLabelText<HTMLTextAreaElement>("Client reply").value).toBe("");
+ });
 });

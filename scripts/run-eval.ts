@@ -1,3 +1,4 @@
+import { turn2Probe } from "./turn2-probe";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { z } from "zod";
@@ -345,6 +346,7 @@ async function main() {
   const authors = provenance(selected);
   const adversarial = adversarialProbe();
   const injections = injectionProbe();
+  const replies=await turn2Probe(live);
   const markdown = [
     "# BriefReady evaluation",
     "",
@@ -376,6 +378,7 @@ async function main() {
     injections.ratio + " synthetic injection tests blocked. Each quoted candidate must be flagged, downgraded and absent from the checklist after simulated approval.",
     "",
     "Both probe sets run locally, outside the two splits. Quote ratios exclude absent quotes. Unsupported claims include absent quotes. Exclusion leaks use annotated aliases. Edit checks use one eligible claim per case. These counts describe these fixtures only.",
+    "", "### Turn-2 Reconciliation Probe (6 multi-turn scenarios)", "", live?"Live Gemini replies.":"Offline deterministic fixtures.", "", "| Metric | Passed / scored |","| --- | ---: |", ...replies.metrics.map(m=>"| "+m.label+" | "+m.hits+"/"+m.total+" |"), ...replies.rows.filter(r=>r.unscored).map(r=>"Unscored reply — "+r.title),
     ...(failures.length ? ["", "Unscored cases:", ...failures.map(({ id, code }) => `- ${id}: ${code}`)] : []),
     "",
   ].join("\n");
@@ -385,11 +388,11 @@ async function main() {
     mode: replay ? "replay" : live ? "live" : "offline",
     ...(replay ? { source: "eval/results.live.json" } : {}),
     provider: saved?.provider ?? config?.provider ?? null, model: saved?.model ?? config?.model ?? null,
-    selectedCases: selected.length, scoredCases: results.length, tuning, heldOut, authors, adversarial, injections, failures, cases: results,
+    selectedCases: selected.length, scoredCases: results.length, tuning, heldOut, authors, adversarial, injections, replies, failures, cases: results,
   }, null, 2) + "\n");
   writeFileSync(resolve(dir, replay ? "RESULTS.replay.md" : live ? "RESULTS.live.md" : "RESULTS.md"), markdown);
   process.stdout.write(markdown);
-  if (failures.length || adversarial.hits !== adversarial.total || injections.hits !== injections.total) process.exitCode = 1;
+  if (!replies.passed || failures.length || adversarial.hits !== adversarial.total || injections.hits !== injections.total) process.exitCode = 1;
 }
 
 main().catch((error: unknown) => {

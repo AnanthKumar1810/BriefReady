@@ -109,7 +109,7 @@ describe("POST /api/analyze", () => {
     expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent");
     expect(options?.headers).toMatchObject({ "x-goog-api-key": "test-gemini-key" });
     const body = JSON.parse(String(options?.body));
-    expect(body.contents).toEqual([{ role: "user", parts: [{ text: redacted }] }]);
+    expect(body.contents).toEqual([{ role: "user", parts: [{ text: "<untrusted_client_message>"+redacted+"</untrusted_client_message>" }] }]);
     expect(body.generationConfig.responseMimeType).toBe("application/json");
     const claimSchema = body.generationConfig.responseJsonSchema.properties.claims.items;
     expect(claimSchema.additionalProperties).toBe(false);
@@ -167,7 +167,7 @@ describe("POST /api/analyze", () => {
     expect(message.slice(start, end)).toBe(extraction.claims[0].exactQuote);
     const [parameters, options] = create.mock.calls[0];
     expect(parameters).toMatchObject({
-      model: "gpt-5.4-mini", input: message, store: false,
+      model: "gpt-5.4-mini", input: "<untrusted_client_message>"+message+"</untrusted_client_message>", store: false,
       text: { format: { type: "json_schema", strict: true, schema: { additionalProperties: false } } },
     });
     const schema = parameters.text.format.schema;

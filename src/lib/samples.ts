@@ -1,7 +1,8 @@
 export const sampleClientMessages = [
   {
     id: "salon-website",
-    evidence: [["Online booking", "customers should book online"], ["Mobile layout", "Should look good on phone"]],
+    sampleReply:"Simple request form is fine for now, keep our desk diary so skip live calendar. Yes to haircut/colour prices and the Maps link. Actually skip the Gallery page for now, we don't have photos ready. No worries, I'll send the logo. ₹35,000 approved, launch by 14 March with 2 revision rounds. Payment vaddu.",
+    evidence: [["Online booking", "customers should book online"], ["Mobile layout", "Should look good on phone"], ["Gallery page", "Gallery"]],
     title: "Salon Website (Booking Fork + Hinglish Exclusion)",
     channel: "WhatsApp",
     message: `Hey! Need a modern 5-page salon site for Juniper & Comb ✨ Home, Services, About, Gallery, Contact I think? Should look good on phone. Can you put the haircut/colour prices up and add the Maps link?
@@ -12,6 +13,7 @@ How soon can we get it up? ASAP if poss, next Friday maybe? The logo is on the s
   },
   {
     id: "boutique-online-shop",
+    sampleReply:"Hi! Catalogue and WhatsApp enquiries for our first 24 sarees please, no checkout. GST is included. I'll send photos and manage stock myself. Let's launch by 12 April. Skip the Instagram feed.",
     evidence: [["Online shop", "add an online shop for sarees"], ["Product details", "fabric, colour, care notes and price"]],
     title: "Boutique Online Shop (E-Commerce Fork + Hedge Words)",
     channel: "Email",
@@ -30,6 +32,7 @@ Mira`,
   },
   {
     id: "clinic-redesign",
+    sampleReply:"Checked with Dr Rao. Launch by 4 Jan, please ignore the 15 Jan date. Link the existing hosted portal for reports, no custom dashboard. Appointment requests can use our form. Reception will supply the photos.",
     evidence: [["Appointment button", "book appointment button"], ["Patient portal", "simple patient portal"]],
     title: "Clinic Redesign (Contradictory Deadlines + PII)",
     channel: "WhatsApp",

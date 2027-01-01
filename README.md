@@ -22,7 +22,8 @@ Open [localhost:3000](http://localhost:3000). **Full Manual Mode works with `OPE
 1. Select **Try a sample**. The salon example highlights the booking request immediately.
 2. Choose **Option A**, check the quote against the message and select **Approve**. Inspect **Deliverables Checklist** and **Client Message**.
 3. Return to the claim card and edit the approved title. The claim needs re-approval and leaves the checklist. Use the readiness blockers to find work that still needs review.
-4. Export a session for another review or choose **Print / Save Client PDF** for client-facing sections only.
+4. Open **Reconcile Reply (Turn 2)** and choose **Try matching client reply**. Select **Reconcile Manually (Offline)**, choose **Turn-1 vs. Turn-2 Conflict**, select Gallery page and paste “Actually skip the Gallery page for now” from the preview. Add the update, inspect the quote and accept it. Check Out of Scope.
+5. Export a session for another review or choose **Print / Save Client PDF** for client-facing sections only.
 
 ### Optional provider setup and privacy
 
@@ -37,6 +38,8 @@ After opt-in, the analysis route sends the preview to one configured provider. O
 ## Architecture
 
 ![Manual entry and consented AI drafts converge on quote checks and human review. Saved sessions are validated and checked again before compilation.](docs/architecture.png)
+
+[ReconcilePanel](src/components/ReconcilePanel.tsx) previews the masked reply. Manual updates and [Gemini comparisons](src/lib/reply-provider.ts) converge at the [reply checks](src/lib/reconcile-gate.ts). The [decision functions](src/lib/reconcile.ts) update only the accepted target and preserve previous wording. The existing compiler rebuilds client outputs. An explicit choice of A plus quoted rejection of B removes the follow-up. Choosing A alone keeps B proposed.
 
 [Diagram source](docs/architecture.dot) · [Trust Gate](src/lib/trust-gate.ts) · [Compiler](src/lib/compiler.ts) · [Session validation](src/lib/storage.ts)
 
@@ -53,18 +56,23 @@ After opt-in, the analysis route sends the preview to one configured provider. O
 | Missing details and readiness | Check deliverable quantity, content ownership, deadline, budget and approval, and completion or revision limits. Click a blocker to filter the review. The “X of Y checks resolved” count also tracks claim approvals, supplied quotes and applicable choices. |
 | Approval | A person confirms meaning. Editing approved scope clears confirmation. Only approved Confirmed claims enter the brief and checklist. Approved exclusions and proposed upgrades are separate. |
 | Session history | Autosave uses `briefready:session:v1`. Export and import `.briefready.json`. Browser and file restores validate the session, recompute evidence and demote unsafe approvals. The timestamped ledger records review actions. Imported history is editable and cannot prove who approved a claim. |
+| Client replies | Compare a masked reply with a compact scope snapshot using Gemini or enter updates offline. Review before and after, highlight quotes, accept or reject each change, lock a fork, withdraw work or answer a question. A new request clears the reply. |
 | Delivery | Copy Markdown sections or a WhatsApp or email message, with a clipboard fallback. Print the brief, checklist, exclusions and client questions without the ledger or interface. |
 
-## Postman
+## API endpoints and Postman
 
 Import [BriefReady.postman_collection.json](docs/BriefReady.postman_collection.json) into Postman. Start the server and keep the collection variable `baseUrl` at `http://localhost:3000`, or set it to your deployment origin without a trailing slash. The collection contains no credentials. Requests sent directly to the API bypass the browser's redaction preview. Use the included example or redact your own input first.
 
 | Request | Expected result |
 | --- | --- |
-| GET /api/health | 200, `{"status":"ok"}`, `Cache-Control: no-store`. Checks application availability only. |
+| GET /api/health | 200 with status, configured mode, model, package version and optional deployment revision, `Cache-Control: no-store`. Checks application availability only. |
 | POST /api/analyze with consent and sample | 200 with `claims` and `beforeVerification` when a working provider is configured. With no provider key the route returns 503 and the success assertion fails. |
 | POST /api/analyze with empty message | 400, `INVALID_MESSAGE_LENGTH` |
 | POST /api/analyze with optIn false | 400, `OPT_IN_REQUIRED` |
+| POST /api/reconcile with consent and a salon reply | 200 with pending proposals, verification counts and timing. Requires `GEMINI_API_KEY` even if Turn 1 uses OpenAI. Missing key returns 503 with manual fallback. |
+| POST /api/reconcile with empty reply or missing consent | 400, `INVALID_REPLY` |
+
+Both POST routes cap raw input at 32 KiB, have a 25-second provider timeout and return `Cache-Control: no-store`. Cancel keeps the pasted text available in Manual Mode. Reply comparison sends `replyMessage`, `optIn: true`, `turn1Claims` and `turn1Questions`. The extra budget and bank masking toggle applies to both the reply and the shared scope text. Check the existing scope for confidential details first.
 
 ### Reading a verification result
 
@@ -76,6 +84,7 @@ The team compared the release with the submitted nine-page **BriefReady: Evidenc
 
 | Area | Round 1 baseline | Shipped behavior and reason |
 | --- | --- | --- |
+| Reply reconciliation | Deferred to future scope in Round 1 | Shipped in Round 2 with targeted human approval, offline fallback, regression tests and six separate evaluation scenarios. This preserves unrelated edits and approvals. |
 | Provider and timeout (pp. 5–7) | OpenAI `gpt-5.4-mini`, 8 seconds | Google Gemini `gemini-3.1-flash-lite` served the live checks. The OpenAI adapter remains in `src/lib/draft-extraction.ts`. Provider selection lets the demo use its configured Gemini credentials without changing the review rules. The 25-second provider deadline and 30-second browser backstop allow slower responses. Manual review remains available. |
 | Implementation choices (pp. 4–5, 8) | Booking and shop examples, more comparisons planned | Booking, shops, portals and CMS now have options. A labels B “Proposed exclusion — needs client confirmation” and asks the client to avoid treating a suggestion as a decision. |
 | Evidence (pp. 3, 6) | Map quote offsets back to the original message | AI highlights stay on the submitted preview so masking cannot move them. Normalized matches and repeated-quote warnings help reviewers inspect wording. |
@@ -84,7 +93,7 @@ The team compared the release with the submitted nine-page **BriefReady: Evidenc
 | Ranking and output (pp. 3–7) | Rank by affected work with urgency and ownership tie-breaks. Separate client and developer lists. | Editable links determine impact. Ties keep input order. Reviewers edit cards and regenerate a single checklist. Manual Confirmed claims can be approved without a quote, but that approval expires on reload or import. Open choices require review before pricing. |
 | Stack and protection (pp. 5–7) | shadcn/ui and Vercel Firewall IP throttling | Custom React controls and Tailwind CSS. The IP limiter is per instance. Vercel reported active mitigations and no custom rules at release. |
 
-**Limits.** There is no reverse phrase-to-all-tasks lookup, dedicated gap dismissal, staged progress or dedicated cancel button. The public demo disclosure is static. Update it if the demo changes provider. Question relevance and meaning still need human review. The release checks ran locally without a GitHub Actions workflow. The proposed explicit requirement recall, top-question accuracy and freelancer timing targets remain unmeasured. No independent blind teammate cases were supplied.
+**Limits.** There is no reverse phrase-to-all-tasks lookup or dedicated gap dismissal. The public demo disclosure is static. Update it if the demo changes provider. Question relevance and meaning still need human review. GitHub Actions runs the offline checks on pushes and pull requests. The proposed explicit requirement recall, top-question accuracy and freelancer timing targets remain unmeasured. No independent blind teammate cases were supplied.
 
 ## Verification and evaluation
 
@@ -93,6 +102,10 @@ On a fresh clone, generate the Next.js route types before running TypeScript. Th
 ```sh
 npx next typegen && npx tsc --noEmit && npm run lint && npm test && npm run eval && npm run build
 ```
+
+Run `npm run test:smoke` after the build with Playwright Chromium or set `BRIEFREADY_CHROMIUM` to an installed Chromium executable. The mobile check covers manual reply review, reload and reset.
+
+The six [reply scenarios](eval/turn2.json) separately check unrelated edits, withdrawals, exact offset slices and unchanged state before acceptance. Offline runs use constructed proposals. Live evaluation requests six additional Gemini comparisons and lists failures as unscored. The archived live results predate this extension.
 
 The [offline report](eval/RESULTS.md) and [scored records](eval/results.json) cover **30/30 cases scored, 0 unscored**. The runner builds deterministic candidate fixtures, including deliberately unsupported claims. No model is called for these results. The [fixture file](eval/cases.json) contains 10 `tuning` and 20 `held_out` cases.
 
@@ -123,9 +136,9 @@ The checklist stress test simulates approval of every claim. Before the producti
 
 ## Post-hackathon roadmap
 
-1. Compare a follow-up client reply with the approved scope and return affected claims for review so unrelated approvals survive.
-2. Extend the implementation choices to third-party integrations so freelancers can separate setup from ongoing maintenance.
-3. Evaluate deferrals and client-owned work against independently authored cases before expanding the language rules to measure errors on unfamiliar wording.
+1. Add an independent meaning check to catch subtle changes in intent that exact quotes and wording rules miss.
+2. Provide a read-only sign-off link with timestamped client acceptance without a login, so both sides can reference the agreed version.
+3. Compare mid-build WhatsApp requests with a locked brief to identify potential change orders before extra work begins.
 
 ## AI Tools & Open-Source Libraries Disclosure (MeetAndHack Rules 5, 6, 8)
 

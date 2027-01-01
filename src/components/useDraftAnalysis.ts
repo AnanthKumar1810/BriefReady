@@ -17,7 +17,7 @@ type DraftResponse = {
 };
 
 export function useDraftAnalysis() {
-  async function analyze({ message, optIn }: DraftInput, signal: AbortSignal): Promise<DraftResponse> {
+  async function analyze({ message, optIn }: DraftInput, signal: AbortSignal, received:()=>void): Promise<DraftResponse> {
     if (!optIn) throw new Error("Opt in before sending a message for AI analysis.");
 
     const response = await fetch("/api/analyze", {
@@ -28,6 +28,7 @@ export function useDraftAnalysis() {
     });
     if (response.status === 429) throw new Error("Too many AI requests. Retry later or select Add Claim.");
     if (response.status === 504) throw new Error("AI analysis timed out. Retry Analyze with AI or select Add Claim.");
+    received();
     const result = await response.json();
     if (!response.ok) {
       throw new Error(typeof result?.error === "string" ? result.error : "AI analysis is unavailable.");

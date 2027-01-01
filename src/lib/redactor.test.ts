@@ -74,3 +74,10 @@ describe("detectAndRedactPii", () => {
     expect(redactedText).toContain("before 5 Jan for inauguration");
   });
 });
+
+it("masks a standalone Gemini token without a key label", () => {
+  const token = "AQ." + "x".repeat(48);
+  const result = detectAndRedactPii("Please remove " + token);
+  expect(result.redactedText).not.toContain(token);
+  expect(result.findings[0].type).toBe("api_key");
+});

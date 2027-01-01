@@ -49,7 +49,7 @@ export function compileOutputs(
       claim.implementationForks.filter((fork) => fork.selectedOption === "A").map((fork) => ({
         claimId: claim.id,
         title: `${fork.title} upgrade (Option B)`,
-        detail: proposal + ". " + fork.options.B.detail,
+        detail: (fork.clientExcludedB ? "Client-confirmed exclusion" : proposal) + ". " + fork.options.B.detail,
       })),
     ),
   ];

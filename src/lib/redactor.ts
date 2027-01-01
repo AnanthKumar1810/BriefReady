@@ -18,7 +18,7 @@ type Match = Pick<RedactionFinding, "type" | "start" | "end">;
 
 // Put more specific patterns first when two findings start at the same position.
 const patterns: ReadonlyArray<readonly [FindingType, RegExp]> = [
-  ["api_key", /(?<![\w-])(?:sk-(?:proj-|ant-|live-|test-)?[\w-]{16,}|(?:sk|rk)_(?:live|test)_[\w-]{12,}|(?:gh[pousr]_|github_pat_|xox[baprs]-)[\w-]{12,}|AIza[\w-]{35}|(?:AKIA|ASIA)[A-Z0-9]{16}|eyJ[\w-]+\.[\w-]+\.[\w-]+)(?![\w-])/g],
+  ["api_key", /(?<![\w-])(?:sk-(?:proj-|ant-|live-|test-)?[\w-]{16,}|(?:sk|rk)_(?:live|test)_[\w-]{12,}|(?:gh[pousr]_|github_pat_|xox[baprs]-)[\w-]{12,}|AQ\.[\w-]{32,}|AIza[\w-]{35}|(?:AKIA|ASIA)[A-Z0-9]{16}|eyJ[\w-]+\.[\w-]+\.[\w-]+)(?![\w-])/g],
   ["api_key", /\b(?:[\w-]+[_-])?(?:api[ _-]*key|access[ _-]*token|auth[ _-]*token|token|client[ _-]*secret|secret[ _-]*key)\s*[:=]\s*["']?([a-z0-9_./+=-]{7,}[a-z0-9_/+=-])/gi],
   ["api_key", /\bbearer[ \t]+([a-z0-9_./+=-]{7,}[a-z0-9_/+=-])/gi],
   ["upi", /(?<![\w.+@-])[a-z0-9][a-z0-9._+-]{0,63}@(?:upi|okaxis|okhdfcbank|okicici|oksbi|ybl|ibl|axl|paytm|ptyes|pthdfc|ptsbi|ptaxis|apl|waaxis|wahdfcbank|waicici|wasbi|axisbank|icici|sbi|hdfcbank|kotak|airtel|freecharge|ikwik|fbl|naviaxis|superyes|tapicici|yesbankltd|[a-z]{4}0[a-z0-9]{6})(?![\w@-]|\.[a-z0-9])/gi],
