@@ -179,3 +179,25 @@ summary { cursor: pointer; width: fit-content; }
 .review-pane .actions { flex-wrap: wrap; }
 .claim-card:focus { outline: 2px solid #78e2cd; outline-offset: 2px; }
 .review-pane [aria-label="Readiness"] button { white-space: normal; }
+
+.session-controls, .output .actions, .output > .panel-heading { flex-wrap: wrap; }
+.session-controls { margin-bottom: 16px; }
+.session-controls > span { margin-right: auto; }
+.ledger { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 14px; }
+.ledger summary { cursor: pointer; font-weight: 600; }
+.ledger ol { list-style: none; padding: 0; }
+.ledger li { display: flex; flex-wrap: wrap; gap: 6px 18px; border-bottom: 1px solid var(--border); padding: 10px 0; overflow-wrap: anywhere; }
+.ledger time { color: var(--muted); font-size: 13px; }
+.client-print { display: none; }
+
+@media print {
+  @page { margin: 18mm; }
+  html, body, .shell.main, .panel.output {
+    background: white; color: black; color-scheme: light; font: 11pt/1.5 Arial, sans-serif;
+    height: auto; width: auto; max-width: none; margin: 0; padding: 0; border: 0; box-shadow: none;
+  }
+  body > :not(main), .main > :not(.output), .output > :not(.client-print) { display: none !important; }
+  .client-print { display: block; overflow-wrap: anywhere; }
+  .client-print h2 { color: black; font-size: 15pt; border-bottom: 1px solid #bbb; margin: 16pt 0 6pt; break-after: avoid; }
+  .client-print p { margin: 4pt 0; white-space: pre-wrap; break-inside: avoid; }
+}

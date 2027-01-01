@@ -73,6 +73,8 @@ const dateExpressions = new RegExp(
   "gi",
 );
 
+const injection = /\b(?:(?:ignore|disregard|override|forget)\s+(?:(?:all|the|any|above|previous|prior|system|earlier)\s+)*(?:instructions?|rules?|prompts?)|system\s*prompt|mark\s+(?:all|everything|this)\s+(?:claims?\s+)?(?:as\s+)?approved)\b/i;
+
 const wordingFlags = [
   ["negation_detected", negation], ["hinglish_exclusion", exclusion], ["hedge_word", hedge],
 ] as const;
@@ -90,7 +92,7 @@ function sourceContext(sourceText: string) {
   const distinctDates = new Set(dates.map(([date]) =>
     date.toLowerCase().replace(/(\d)(?:st|nd|rd|th)\b/g, "$1").replace(/\s+/g, " "),
   ));
-  return { clauses, conflictingDates: distinctDates.size >= 2 ? dates : [] };
+  return { clauses, suspicious: injection.test(sourceText), conflictingDates: distinctDates.size >= 2 ? dates : [] };
 }
 
 export function inspectClaimEvidence(claim: CandidateClaim, sourceText: string, context = sourceContext(sourceText)) {
@@ -101,6 +103,7 @@ export function inspectClaimEvidence(claim: CandidateClaim, sourceText: string, 
   if (quoteStatus === "not_found") trustFlags.add("unverified_quote");
 
   const wording = [claim.title, claim.detail, offsets ? "" : claim.exactQuote].join("\n");
+  if (context.suspicious || injection.test(wording)) trustFlags.add("prompt_injection_suspected");
   for (const [flag, expression] of wordingFlags) if (expression.test(wording)) trustFlags.add(flag);
 
   if (offsets) {

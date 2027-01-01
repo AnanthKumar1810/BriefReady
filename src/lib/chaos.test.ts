@@ -66,6 +66,7 @@ function later<T>() {
 }
 
 beforeEach(() => {
+  localStorage.clear();
   Object.defineProperty(Element.prototype, "scrollIntoView", { configurable: true, value: vi.fn() });
   vi.stubEnv("AI_PROVIDER", "gemini");
   vi.stubEnv("GEMINI_API_KEY", "test-only");
@@ -231,7 +232,7 @@ describe("project isolation", () => {
     analyze();
     const menu = await screen.findByRole("button", { name: "Cafe menu" });
     expect(screen.getAllByRole("article")).toHaveLength(1);
-    expect(screen.getByText(/What dishes\?/)).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: /Client questions/ })).getByText(/What dishes\?/)).toBeTruthy();
     expect(screen.queryByRole("region", { name: "Source evidence" })).toBeNull();
     fireEvent.click(menu);
     expect(screen.getByRole("region", { name: "Source evidence" }).querySelector("mark")?.textContent)
@@ -291,7 +292,7 @@ describe("first review", () => {
     expect(screen.queryByText("Mobile layout")).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: /Lean\/Fast/ }));
     expect(screen.getByText("Mobile layout")).toBeTruthy();
-    expect(screen.getByText(/can you confirm we should use/)).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: /Client questions/ })).getByText(/can you confirm we should use/)).toBeTruthy();
     fireEvent.click(screen.getByRole("radio", { name: /Full Custom/ }));
     expect(screen.queryByText(/can you confirm we should use/)).toBeNull();
   });

@@ -47,6 +47,7 @@ export type TrustFlag =
   | "quote_not_found"
   | "source_conflict"
   | "unverified_quote"
+  | "prompt_injection_suspected"
   | "missing_quote"
   | "negation_detected"
   | "hinglish_exclusion"

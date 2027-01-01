@@ -1,3 +1,5 @@
+import { AuditLedger } from "./AuditLedger";
+import type { AuditEntry } from "@/lib/storage";
 import { copyText } from "@/lib/clipboard";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Check, Clipboard, Download, FileOutput } from "lucide-react";
@@ -11,7 +13,7 @@ const emptyMessages = [
   "Add a client question or approve a claim to prepare a message.",
 ];
 
-export function CompiledOutput({ outputs }: { outputs: ReturnType<typeof compileOutputs> }) {
+export function CompiledOutput({ outputs, ledger }: { ledger: AuditEntry[]; outputs: ReturnType<typeof compileOutputs> }) {
   const [tab, setTab] = useState(0);
   const [format, setFormat] = useState<"whatsapp" | "email">("whatsapp");
   const [toast, setToast] = useState("");
@@ -61,9 +63,12 @@ export function CompiledOutput({ outputs }: { outputs: ReturnType<typeof compile
     <section className="panel output" aria-labelledby="output-title">
       <div className="panel-heading spaced">
         <div className="panel-heading"><span className="section-icon"><FileOutput size={19} aria-hidden /></span><div><h2 id="output-title">Ready to share</h2><p>Approved scope and client questions, ready to copy.</p></div></div>
+        <div className="actions">
+        <button className="button secondary small" disabled={!clientSections.length} onClick={() => window.print()}>Print / Save Client PDF</button>
         <button className="button primary small" disabled={!hasContent} onClick={copy}>
           {toast === "Copied to clipboard" ? <Check size={16} aria-hidden /> : <Clipboard size={16} aria-hidden />} Copy
         </button>
+        </div>
       </div>
       <div className="output-tabs" role="tablist" aria-label="Compiled outputs">
         {tabs.map((title, index) => <button key={title} ref={(element) => { tabRefs.current[index] = element; }}
@@ -77,6 +82,34 @@ export function CompiledOutput({ outputs }: { outputs: ReturnType<typeof compile
           <button className="filter" aria-pressed={format === "email"} onClick={() => setFormat("email")}>Email</button>
         </div>}
         {hasContent ? <pre>{preview}</pre> : <p className="muted output-empty"><Download size={17} aria-hidden />{emptyMessages[tab]}</p>}
+      </div>
+      <AuditLedger entries={ledger} />
+      <div className="client-print">
+        <section>
+          <h2>Confirmed Project Brief</h2>
+          {!outputs.brief.items.length && <p>None listed.</p>}
+          {outputs.brief.items.map(item => <div key={item.claimId}>
+            <p><strong>{item.title}</strong>{item.detail && " — " + item.detail}</p>
+            {item.chosenOptions.map(option => <p key={option.forkId}>Option {option.option} · {option.title} — {option.detail}</p>)}
+          </div>)}
+        </section>
+        <section>
+          <h2>Deliverables Checklist</h2>
+          {!outputs.checklist.items.length && <p>None listed.</p>}
+          {outputs.checklist.items.map(item => <p key={item.claimId}>☐ {item.title}
+            {item.chosenOptions.map(option => <span key={option.forkId}> · {option.title}</span>)}
+          </p>)}
+        </section>
+        <section>
+          <h2>Proposed and Confirmed Exclusions</h2>
+          {!outputs.exclusions.items.length && <p>None listed.</p>}
+          {outputs.exclusions.items.map((item, index) => <p key={index}><strong>{item.title}</strong>{item.detail && " — " + item.detail}</p>)}
+        </section>
+        <section>
+          <h2>Client Questions</h2>
+          {!outputs.questions.items.length && <p>None listed.</p>}
+          {outputs.questions.items.map(item => <p key={item.id}>{item.rank}. {item.question}</p>)}
+        </section>
       </div>
       <div className="toast-region" role="status" aria-live="polite">{toast && <div className="toast">{toast}</div>}</div>
     </section>

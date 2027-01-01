@@ -10,6 +10,7 @@ const warningLabels: Record<TrustFlag, string> = {
   quote_not_found: "Quote not found in message",
   source_conflict: "Conflicting source details",
   unverified_quote: "Quote not found in message",
+  prompt_injection_suspected: "Possible instructions to the AI. Check the client request carefully.",
   missing_quote: "No source quote added",
   negation_detected: "Possible exclusion in the message",
   hinglish_exclusion: "Possible exclusion / Hinglish negation",
