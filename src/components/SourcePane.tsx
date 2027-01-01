@@ -22,6 +22,7 @@ type Props = {
 };
 
 export function SourcePane({ source, changeSource, evidence, requestDraft, analyzing, hasDraft, analysisNotice }: Props) {
+  const [truncated, setTruncated] = useState(false);
   const [consent, setConsent] = useState(false);
   const [unmasked, setUnmasked] = useState<string[]>([]);
   const [activeSample, setActiveSample] = useState<string | null>(null);
@@ -59,13 +60,14 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
       },
     };
   }, [source, findings, unmasked]);
-  const validLength = preview.message.length >= 10 && preview.message.length <= 12_000;
+  const validLength = !truncated && preview.message.length >= 10 && preview.message.length <= 12_000;
   const markRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (evidence) markRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [evidence]);
 
   function update(value: string, sample: string | null = null) {
+    setTruncated(value.length > 12_000);
     setActiveSample(sample);
     if (source !== value || sample !== null) {
       setConsent(false);
@@ -81,11 +83,12 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
         <div><h2 id="source-title">Client message</h2><p>Start with a WhatsApp message, email, or notes.</p></div>
       </div>
       <label htmlFor="source-message" className="sr-only">Paste the client message</label>
-      <textarea id="source-message" className="source-input" maxLength={12000} value={source}
+      <textarea id="source-message" className="source-input" value={source}
         placeholder="Paste the client message here…" onChange={(event) => update(event.target.value)} />
       <div className="source-meta"><span>{source.length === 12000 ? "Character limit reached" : hasDraft ? "Changing the message clears this review" : "Paste or type here"}</span><span>{source.length.toLocaleString("en-US")} / 12,000</span></div>
+      {truncated && <p className="warning-text" role="alert">The end of your message was cut off. Please shorten your message before sending.</p>}
       <div className="sample-row">
-        <span>Try a sample</span>
+        {!source.trim() && <button className="button primary" onClick={() => update(sampleClientMessages[0].message, sampleClientMessages[0].id)}>Try a sample</button>}
         {sampleClientMessages.map((sample, index) => (
           <button key={sample.id} className="button sample" aria-pressed={activeSample === sample.id} onClick={() => update(sample.message, sample.id)}>
             {sampleLabels[index]}<ArrowUpRight size={13} aria-hidden />
@@ -132,7 +135,8 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
             <Sparkles size={15} aria-hidden /> {analyzing ? "Analyzing message…" : "Analyze with AI"}
           </button>
           <p className="muted ai-note" role="status">{analyzing ? "Drafting claims and checking quotes. This can take a few seconds." : analysisNotice ||
-            (!validLength && source.trim() ? "The redacted message must be 10 to 12,000 characters for AI analysis." : "You can add claims and questions manually at any time.")}</p>
+            (preview.message.length > 12000 ? "Shorten the redacted message to 12,000 characters or fewer." :
+              truncated ? "Edit the message to enable AI analysis." : !validLength ? "Paste at least 10 characters or try a sample." : "You can add claims and questions manually at any time.")}</p>
         </div>
       </section>
     </section>

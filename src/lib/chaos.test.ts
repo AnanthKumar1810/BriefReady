@@ -103,6 +103,7 @@ describe("input boundaries", () => {
     setSource(message);
     analyze();
     expect(analyzeButton().disabled).toBe(true);
+    expect(screen.getByText(/Paste at least 10 characters/)).toBeTruthy();
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Add Claim" }).disabled).toBe(false);
     expect(browserRequest).not.toHaveBeenCalled();
     const response = await route(message);
@@ -117,6 +118,7 @@ describe("input boundaries", () => {
     setSource(message);
     expect(source().value).toBe(message.slice(0, 12_000));
     expect(screen.getByText("Character limit reached")).toBeTruthy();
+    expect(screen.getByText(/shorten your message before sending/)).toBeTruthy();
     expect(browserRequest).not.toHaveBeenCalled();
     const response = await route(message);
     expect(response.status).toBe(400);
@@ -273,7 +275,41 @@ describe("project isolation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save claim" }));
     expect(within(screen.getByRole("article")).getByText("Manual paintings claim")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Clinic redesign" }));
-    expect(screen.queryByRole("article")).toBeNull();
+    expect(screen.queryByText("Manual paintings claim")).toBeNull();
+    expect(screen.getByRole("region", { name: "Source evidence" }).querySelector("mark")?.textContent).toBe("book appointment button");
     expect(source().value).toContain("Cedar Lane Clinic");
+  });
+});
+
+describe("first review", () => {
+  it("highlights the sample and filters to unresolved options with one click", () => {
+    render(createElement(Home));
+    fireEvent.click(screen.getByRole("button", { name: "Try a sample" }));
+    expect(screen.getByRole("region", { name: "Source evidence" }).querySelector("mark")?.textContent)
+      .toBe("customers should book online");
+    fireEvent.click(screen.getByRole("button", { name: /implementation fork needs/ }));
+    expect(screen.queryByText("Mobile layout")).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: /Lean\/Fast/ }));
+    expect(screen.getByText("Mobile layout")).toBeTruthy();
+    expect(screen.getByText(/can you confirm we should use/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: /Full Custom/ }));
+    expect(screen.queryByText(/can you confirm we should use/)).toBeNull();
+  });
+
+  it.each([
+    [429, /Retry later or select Add Claim/],
+    [504, /timed out.*select Add Claim/],
+    [0, /Check your connection and retry/],
+  ] as const)("offers recovery when analysis fails (%i)", async (status, message) => {
+    vi.stubGlobal("fetch", async () => {
+      if (!status) throw new TypeError("offline");
+      return new Response(null, { status });
+    });
+    render(createElement(Home));
+    setSource("Build a salon website");
+    analyze();
+    expect(await screen.findByText(message)).toBeTruthy();
+    expect(analyzeButton().disabled).toBe(false);
+    expect(source().value).toBe("Build a salon website");
   });
 });

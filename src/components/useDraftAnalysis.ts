@@ -23,6 +23,8 @@ export function useDraftAnalysis() {
       body: JSON.stringify({ message, optIn }),
       signal,
     });
+    if (response.status === 429) throw new Error("Too many AI requests. Retry later or select Add Claim.");
+    if (response.status === 504) throw new Error("AI analysis timed out. Retry Analyze with AI or select Add Claim.");
     const result = await response.json();
     if (!response.ok) {
       throw new Error(typeof result?.error === "string" ? result.error : "AI analysis is unavailable.");

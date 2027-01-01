@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { AlertTriangle, Check, Pencil, Quote } from "lucide-react";
 import { approveClaim, ClaimCategorySchema, editClaim, type TrustFlag, type VerifiedClaim } from "@/lib/schemas";
-import { detectImplementationFork, inspectClaimEvidence } from "@/lib/trust-gate";
+import { proposal, detectImplementationFork, inspectClaimEvidence } from "@/lib/trust-gate";
 
 type ClaimFields = Pick<VerifiedClaim, "title" | "detail" | "category" | "exactQuote">;
 
@@ -72,6 +72,7 @@ export function ClaimCard({ claim, source, selected, onSelect, onUpdate }: {
   const [editing, setEditing] = useState(false);
   const [confirmedClaim, setConfirmedClaim] = useState<VerifiedClaim | null>(null);
   const [error, setError] = useState("");
+  const core = claim.id.startsWith("core-") && claim.category === "Missing";
   const approved = claim.approvalState === "approved";
   const verified = approved ? claim.meaningConfirmedByHuman : confirmedClaim === claim;
   const warnings = [...new Set(claim.trustFlags.map((flag) => warningLabels[flag]))];
@@ -94,14 +95,14 @@ export function ClaimCard({ claim, source, selected, onSelect, onUpdate }: {
   }
 
   return (
-    <article className={`claim-card${selected ? " selected" : ""}`} onClick={(event) => {
+    <article id={"claim-" + claim.id} tabIndex={-1} role={core ? "group" : undefined} className={`claim-card${selected ? " selected" : ""}`} onClick={(event) => {
       if (!(event.target as HTMLElement).closest("button, input, textarea, select, label, form")) onSelect();
     }}>
       <div className="claim-head">
         <div className="claim-badges">
           <span className={`badge category ${claim.category.toLowerCase()}`}>{claim.category}</span>
           <span className={`badge ${approved ? "confirmed" : claim.approvalState === "needs_reapproval" ? "unclear" : ""}`}>
-            {approved ? "Approved" : claim.approvalState === "needs_reapproval" ? "Needs Re-Approval" : "Pending review"}
+            {approved ? "Approved" : claim.approvalState === "needs_reapproval" ? "Needs Re-Approval" : core ? "Needs details" : "Pending review"}
           </span>
         </div>
         {!editing && <button className="button ghost small" onClick={() => setEditing(true)}><Pencil size={13} aria-hidden /> Edit</button>}
@@ -114,7 +115,7 @@ export function ClaimCard({ claim, source, selected, onSelect, onUpdate }: {
             <button className="quote-pill" onClick={onSelect} disabled={!claim.quoteOffsets}><Quote size={14} aria-hidden /><span>{claim.exactQuote}</span></button>
           )}
           {warnings.length > 0 && <ul className="warning-list">{warnings.map((warning) => <li key={warning}><AlertTriangle size={13} aria-hidden />{warning}</li>)}</ul>}
-          {claim.implementationForks.map((fork) => (
+          {claim.category === "Confirmed" && claim.implementationForks.map((fork) => (
             <fieldset className="fork" key={fork.id}>
               <legend>{fork.title} options</legend>
               <div className="fork-options">
@@ -126,13 +127,14 @@ export function ClaimCard({ claim, source, selected, onSelect, onUpdate }: {
                         onUpdate(editClaim(claim, { implementationForks: claim.implementationForks.map((item) =>
                           item.id === fork.id ? { ...item, selectedOption: option } : item) }));
                       }} />
-                    <span><strong>Option {option} · {fork.options[option].title}</strong><span>{fork.options[option].detail}</span></span>
+                    <span><strong>Option {option} · {option === "A" ? "Lean/Fast" : "Full Custom"} · {fork.options[option].title}</strong><span>{fork.options[option].detail}</span></span>
                   </label>
                 ))}
               </div>
+              {fork.selectedOption === "A" && <p className="warning-text">Option B · {proposal}</p>}
             </fieldset>
           ))}
-          <div className="approval">
+          {core ? <p className="muted">Select Edit to add the answer and change the category.</p> : <div className="approval">
             <label className="check"><input type="checkbox" checked={verified} disabled={approved} onChange={(event) => {
               setConfirmedClaim(event.target.checked ? claim : null);
               setError("");
@@ -140,7 +142,7 @@ export function ClaimCard({ claim, source, selected, onSelect, onUpdate }: {
               <span>{claim.quoteOffsets || claim.exactQuote ? "I verified the quote matches this requirement" : "I verified this requirement with the client"}</span>
             </label>
             <button className="button primary small" onClick={approve} disabled={!verified || approved}><Check size={15} aria-hidden />{approved ? "Approved" : "Approve"}</button>
-          </div>
+          </div>}
           {error && <p className="warning-text" role="alert">{error}</p>}
         </>
       )}

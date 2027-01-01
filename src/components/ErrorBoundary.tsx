@@ -1,0 +1,20 @@
+"use client";
+
+import { Component, type ReactNode } from "react";
+
+export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <main className="shell main">
+      <section className="panel stack" role="alert">
+        <h1>We couldn't display your workspace.</h1>
+        <p>Reset to start a fresh review. This clears the current draft.</p>
+        <button className="button primary" onClick={() => this.setState({ failed: false })}>Reset Workspace</button>
+      </section>
+    </main>;
+  }
+}

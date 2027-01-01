@@ -64,7 +64,7 @@ export function QuestionsPanel({ claims, questions, addQuestion, updateImpacts }
         <li className="inset" key={question.id}>
           <div className="question-heading"><strong>{question.rank}. {question.question}</strong><span className={`badge ${question.priority === "High" ? "unclear" : ""}`}>{question.priority} · Unlocks {question.impactCount} {question.impactCount === 1 ? "task" : "tasks"}</span></div>
           {question.reason && <p className="muted">{question.reason}</p>}
-          <details><summary>Change impacted tasks</summary><TaskToggles claims={claims} selected={question.impactedTaskIds} toggle={(ids) => updateImpacts(question.id, ids)} /></details>
+          {!question.id.startsWith("confirm-") && <details><summary>Change impacted tasks</summary><TaskToggles claims={claims} selected={question.impactedTaskIds} toggle={(ids) => updateImpacts(question.id, ids)} /></details>}
         </li>
       ))}</ol>}
     </section>

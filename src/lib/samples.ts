@@ -1,6 +1,7 @@
 export const sampleClientMessages = [
   {
     id: "salon-website",
+    evidence: [["Online booking", "customers should book online"], ["Mobile layout", "Should look good on phone"]],
     title: "Salon Website (Booking Fork + Hinglish Exclusion)",
     channel: "WhatsApp",
     message: `Hey! Need a modern 5-page salon site for Juniper & Comb ✨ Home, Services, About, Gallery, Contact I think? Should look good on phone. Can you put the haircut/colour prices up and add the Maps link?
@@ -11,6 +12,7 @@ How soon can we get it up? ASAP if poss, next Friday maybe? The logo is on the s
   },
   {
     id: "boutique-online-shop",
+    evidence: [["Online shop", "add an online shop for sarees"], ["Product details", "fabric, colour, care notes and price"]],
     title: "Boutique Online Shop (E-Commerce Fork + Hedge Words)",
     channel: "Email",
     message: `Subject: A shop for the Thread & Tamarind site
@@ -28,6 +30,7 @@ Mira`,
   },
   {
     id: "clinic-redesign",
+    evidence: [["Appointment button", "book appointment button"], ["Patient portal", "simple patient portal"]],
     title: "Clinic Redesign (Contradictory Deadlines + PII)",
     channel: "WhatsApp",
     message: `Hi, can you redo the Cedar Lane Clinic site? Reception keeps getting calls asking which entrance to use. Can we put hours, directions and a book appointment button right at the top on mobile? I'll check which doctors are still on the old page.
@@ -44,3 +47,13 @@ Actually before 5 Jan for inauguration. Just saw the banner, sorry!
 Also can we have a simple patient portal? Dr Rao said something about patients getting reports there. I'll ask her what she meant.`,
   },
 ] as const;
+
+export function sampleClaims(message: string) {
+  const sample = sampleClientMessages.find(item => item.message === message);
+  return (sample?.evidence ?? []).map(([title, exactQuote]) => ({
+    id: crypto.randomUUID(), title, exactQuote, category: "Confirmed" as const,
+    detail: exactQuote, implementationOpen: false, impactedTaskIds: [],
+    source: "human" as const, approvalState: "pending" as const, meaningConfirmedByHuman: false,
+    quoteStatus: "not_applicable" as const, quoteOffsets: null, trustFlags: [], implementationForks: [],
+  }));
+}

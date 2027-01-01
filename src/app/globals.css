@@ -174,3 +174,8 @@ summary { cursor: pointer; width: fit-content; }
   .panel { padding: 12px; }
   .fork-options { grid-template-columns: 1fr; }
 }
+
+.review-pane > [aria-label="Readiness"] { margin-top: 16px; }
+.review-pane .actions { flex-wrap: wrap; }
+.claim-card:focus { outline: 2px solid #78e2cd; outline-offset: 2px; }
+.review-pane [aria-label="Readiness"] button { white-space: normal; }

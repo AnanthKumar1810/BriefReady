@@ -9,7 +9,11 @@ import type { DraftQuestion } from "@/components/QuestionsPanel";
 import { useDraftAnalysis, type DraftInput } from "@/components/useDraftAnalysis";
 import { compileOutputs } from "@/lib/compiler";
 import { editClaim, type VerifiedClaim } from "@/lib/schemas";
-import { inspectClaimEvidence, rankQuestions } from "@/lib/trust-gate";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { claimEvidence } from "@/components/ClaimCard";
+import { sampleClaims } from "@/lib/samples";
+import { readiness } from "@/lib/readiness";
+import { inspectClaimEvidence, reviewDetails } from "@/lib/trust-gate";
 
 function BriefWorkspace({ reset }: { reset: () => void }) {
   const [source, setSource] = useState("");
@@ -29,8 +33,8 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
     activeRequest.current?.abort();
   }, []);
   const { analyze } = useDraftAnalysis();
-  const ranked = useMemo(() => rankQuestions(questions, claims), [questions, claims]);
-  const outputs = useMemo(() => compileOutputs(summary, claims, ranked), [summary, claims, ranked]);
+  const review = useMemo(() => reviewDetails(source, claims), [source, claims]);
+  const outputs = useMemo(() => compileOutputs(summary, review.claims, questions), [summary, review, questions]);
 
   function invalidateDraftRequest() {
     sourceVersion.current++;
@@ -48,11 +52,13 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
     setAnalysisNotice("");
     setAnalyzing(false);
     if (clearReview) {
-      setClaims([]);
+      const samples = newProject ? sampleClaims(next).map(item => ({ ...item, ...claimEvidence(item, next) })) : [];
+      setClaims(samples);
+      if (samples.length) showEvidence(samples[0].id);
       setQuestions([]);
       setSummary("");
       setMode("manual");
-      setHasDraft(false);
+      setHasDraft(samples.length > 0);
       setReviewVersion((version) => version + 1);
       return;
     }
@@ -118,10 +124,10 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
       if (version !== sourceVersion.current) return;
       setMode("manual");
       const message = controller.signal.aborted
-        ? "AI analysis timed out. You can keep working in manual mode."
+        ? "AI analysis timed out. Retry Analyze with AI or select Add Claim."
         : error instanceof Error && error.name !== "SyntaxError" && error.name !== "TypeError"
           ? error.message
-          : "Couldn't draft an analysis. You can keep working in manual mode.";
+          : "Could not reach the AI service. Check your connection and retry, or select Add Claim.";
       setAnalysisNotice(message);
     } finally {
       clearTimeout(timer);
@@ -154,9 +160,11 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
         <div className="workspace">
           <SourcePane source={source} changeSource={changeSource} evidence={activeEvidence}
             requestDraft={requestDraft} analyzing={analyzing} hasDraft={hasDraft} analysisNotice={analysisNotice} />
-          <ReviewWorkspace key={reviewVersion} source={source} claims={claims} ranked={ranked} selectedId={evidence?.id ?? null} showEvidence={showEvidence}
+          <ReviewWorkspace key={reviewVersion} source={source} claims={review.claims} report={readiness(review)} ranked={outputs.questions.items} selectedId={evidence?.id ?? null} showEvidence={showEvidence}
             addClaim={(claim) => setClaims((current) => [...current, claim])}
-            updateClaim={(claim) => setClaims((current) => current.map((item) => item.id === claim.id ? claim : item))}
+            updateClaim={(claim) => setClaims((current) => current.some(item => item.id === claim.id)
+              ? current.map(item => item.id === claim.id ? claim : item)
+              : [...current, claim])}
             addQuestion={(question) => setQuestions((current) => [...current, question])}
             updateImpacts={(id, impactedTaskIds) => setQuestions((current) =>
               current.map((question) => question.id === id ? { ...question, impactedTaskIds } : question))}
@@ -170,5 +178,5 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
 
 export default function Home() {
   const [session, setSession] = useState(0);
-  return <BriefWorkspace key={session} reset={() => setSession((id) => id + 1)} />;
+  return <ErrorBoundary><BriefWorkspace key={session} reset={() => setSession((id) => id + 1)} /></ErrorBoundary>;
 }

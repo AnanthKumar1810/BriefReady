@@ -1,3 +1,4 @@
+import { proposal, withConfirmations } from "./trust-gate";
 import type { RankedQuestion, VerifiedClaim } from "./schemas";
 
 function oneLine(text: string) {
@@ -24,7 +25,7 @@ function section<T>(
 export function compileOutputs(
   projectSummary: string,
   claims: readonly VerifiedClaim[],
-  questions: readonly RankedQuestion[],
+  questions: readonly Pick<RankedQuestion, "id" | "question" | "reason" | "impactedTaskIds">[],
 ) {
   const approved = claims.filter((claim) => claim.approvalState === "approved");
   const confirmed = approved.filter((claim) => claim.category === "Confirmed");
@@ -45,10 +46,10 @@ export function compileOutputs(
       detail: claim.detail,
     })),
     ...confirmed.flatMap((claim) =>
-      claim.implementationForks.filter((fork) => fork.selectedOption !== "B").map((fork) => ({
+      claim.implementationForks.filter((fork) => fork.selectedOption === "A").map((fork) => ({
         claimId: claim.id,
         title: `${fork.title} upgrade (Option B)`,
-        detail: fork.options.B.detail,
+        detail: proposal + ". " + fork.options.B.detail,
       })),
     ),
   ];
@@ -89,7 +90,7 @@ export function compileOutputs(
   );
   const clientQuestions = section(
     "Prioritized Client Questions",
-    [...questions].sort((a, b) => a.rank - b.rank),
+    withConfirmations(questions, claims),
     ({ question, priority }, index) => `${index + 1}. [${priority}] ${markdownText(question)}`,
     ({ question, priority }, index) => `${index + 1}. [${priority}] ${oneLine(question)}`,
   );

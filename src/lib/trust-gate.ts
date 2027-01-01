@@ -174,6 +174,24 @@ export function detectImplementationFork(claim: CandidateClaim): ImplementationF
       },
     });
   }
+  if (/\b(?:log[ -]?in|sign[ -]?in|accounts?|portals?|dashboards?)\b/i.test(wording)) {
+    forks.push({
+      id: "portal", title: "Client portal", detail: "Choose how clients access their information.",
+      options: {
+        A: { title: "Hosted portal", detail: "Link to an existing service with secure sign-in." },
+        B: { title: "Custom dashboard", detail: "Build accounts, access controls and a personal dashboard." },
+      },
+    });
+  }
+  if (/\b(?:easy to edit|update (?:it )?ourselves|cms|admin panel to change text|self[ -]editing)\b/i.test(wording)) {
+    forks.push({
+      id: "cms", title: "Content editing", detail: "Choose how the team updates the site.",
+      options: {
+        A: { title: "Ready-made editor", detail: "Use a hosted CMS with editable text and image fields." },
+        B: { title: "Custom editor", detail: "Build an admin panel with roles, previews and publishing approvals." },
+      },
+    });
+  }
   return forks;
 }
 
@@ -219,4 +237,86 @@ export function verifyExtraction(sourceText: string, extraction: Extraction) {
     claims,
     questions: rankQuestions(extraction.questions, claims),
   };
+}
+
+// Check the original message locally, including details masked before AI analysis.
+const dimensions = [
+  {
+    key: "count", title: "Deliverables and page count",
+    question: "Which items do you need, and how many pages or versions?",
+    answer: /\b(?:\d+|single|one|two|three|four|five|six|seven|eight|nine|ten|a)[ -]+(?:landing pages?|pages?|screens?|logos?|videos?|posts?|designs?|deliverables?|versions?)\b|\bpages?:\s*\d/i,
+    topic: /page count|number of pages|how many (?:pages|items|screens)|deliverables|pages? needed/i,
+  },
+  {
+    key: "assets", title: "Content and asset ownership",
+    question: "Who will supply the text, photos and logo, and who owns the rights?",
+    answer: /\b(?:(?:provide|send|write|own|create|deliver|share|handle)s?|suppl(?:y|ies)|responsible for)\b[^.!?\n]{0,45}\b(?:copy|content|assets|images|photos|text|logo|graphics)\b|\b(?:content|assets|photos|copy|images|text|logo)\b.{0,25}\b(?:provided|supplied|owned|by us|by client|from us)\b/i,
+    topic: /ownership|(?:content|asset|copy|photo|image|logo)s? (?:owner|provider|supply|responsibility)|who .{0,25}(?:content|copy|assets|photos|images|logo)/i,
+  },
+  {
+    key: "deadline", title: "Target deadline", question: "When should the finished work be ready?",
+    // A quantity after "deliver" can be a page count. Require a date or time unit.
+    answer: /\b(?:no deadline|asap|tomorrow|today|next (?:week|month)|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b|\b(?:in|within)\s+(?:\d+|one|two|three|four|a)\s+(?:days?|weeks?|months?)\b|\b(?:by|before|due|deadline|launch|deliver|ready|on|next)\b[^.!?\n]{0,22}\b(?:\d{1,4}[-/]\d{1,2}|\d{1,2}(?:st|nd|rd|th)|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/i,
+    topic: /deadline|target date|delivery date|launch date|timeline/i,
+  },
+  {
+    key: "budget", title: "Budget and approval process",
+    question: "What budget is available, and who approves the cost?",
+    answer: /(?:[$£€₹]|\b(?:rs\.?|inr|usd|budget(?: is| of)?)\s*[:=-]?)\s*\d|\b\d[\d,.]*k?\s*(?:usd|inr|rupees|dollars|budget)\b|(?:approve[sd]? (?:the )?(?:budget|cost|quote)|budget approved by)/i,
+    topic: /budget|approval process|approver|cost limit/i,
+  },
+  {
+    key: "finish", title: "Completion criteria and revision limits",
+    question: "What counts as finished, and how many rounds of changes are included?",
+    answer: /\b(?:\d+|one|two|three|no|unlimited|single|four|five)\s+(?:rounds? of )?(?:revisions?|changes|edits|feedback|review)\b|acceptance criteria:|(?:done|complete|finished) when|final sign.off by/i,
+    topic: /revision|rounds of changes|acceptance criteria|definition of done|completion criteria|sign.off/i,
+  },
+];
+
+export function reviewDetails(source: string, claims: VerifiedClaim[]) {
+  const missing: string[] = [];
+  const cards: VerifiedClaim[] = [];
+  if (!source.trim()) return { claims, missing, total: 0 };
+  for (const dimension of dimensions) {
+    if (dimension.answer.test(source)) continue;
+    const id = 'core-' + dimension.key;
+    const relevant = claims.filter(c => {
+      const text = c.title + " " + c.detail;
+      return c.id === id || dimension.answer.test(text) || dimension.topic.test(text) ||
+        (dimension.key === "assets" && c.category === "Missing" && /assets|content|photos|copy/i.test(text));
+    });
+    if (relevant.some(c => c.category === "Confirmed" || c.category === "Excluded")) continue;
+    if (relevant.length) {
+      missing.push(relevant[0].id);
+      continue;
+    }
+    missing.push(id);
+    cards.push({
+      id, title: dimension.title, detail: dimension.question, category: "Missing",
+      source: "human", exactQuote: null, quoteOffsets: null, quoteStatus: "not_applicable",
+      trustFlags: [], implementationOpen: false, implementationForks: [], impactedTaskIds: [],
+      approvalState: "pending", meaningConfirmedByHuman: false,
+    });
+  }
+  return { claims: [...claims, ...cards], missing, total: dimensions.length };
+}
+
+export const proposal = "Proposed exclusion — needs client confirmation";
+
+export function withConfirmations(questions: readonly CandidateQuestion[], claims: readonly VerifiedClaim[]) {
+  const combined = [...questions];
+  for (const claim of claims) {
+    if (claim.category !== "Confirmed") continue;
+    for (const fork of claim.implementationForks) {
+      const id = 'confirm-' + claim.id + '-' + fork.id;
+      if (fork.selectedOption === "A" && !combined.some(q => q.id === id)) {
+        combined.push({
+          id, impactedTaskIds: [claim.id], reason: proposal,
+          question: 'For ' + claim.title + ', can you confirm we should use ' + fork.options.A.title +
+            ' (Option A) and leave out ' + fork.options.B.title + ' (Option B)?',
+        });
+      }
+    }
+  }
+  return rankQuestions(combined, claims);
 }

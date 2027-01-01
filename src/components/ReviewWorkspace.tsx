@@ -1,10 +1,13 @@
+import { ReadinessBar } from "./ReadinessBar";
+import type { readiness } from "@/lib/readiness";
 import { useState } from "react";
 import { ClipboardCheck, Layers3, Plus } from "lucide-react";
 import { ClaimCategorySchema, type RankedQuestion, type VerifiedClaim } from "@/lib/schemas";
 import { ClaimCard, ClaimForm, claimEvidence } from "./ClaimCard";
 import { QuestionsPanel, type DraftQuestion } from "./QuestionsPanel";
 
-export function ReviewWorkspace({ source, claims, ranked, selectedId, showEvidence, addClaim, updateClaim, addQuestion, updateImpacts }: {
+export function ReviewWorkspace({ report, source, claims, ranked, selectedId, showEvidence, addClaim, updateClaim, addQuestion, updateImpacts }: {
+  report: ReturnType<typeof readiness>;
   source: string;
   claims: VerifiedClaim[];
   ranked: RankedQuestion[];
@@ -17,17 +20,24 @@ export function ReviewWorkspace({ source, claims, ranked, selectedId, showEviden
 }) {
   const [filter, setFilter] = useState<VerifiedClaim["category"] | "All">("All");
   const [adding, setAdding] = useState(false);
-  const visible = filter === "All" ? claims : claims.filter(({ category }) => category === filter);
+  const [blocker, setBlocker] = useState("");
+  const targets = report.blockers.find(group => group.key === blocker)?.ids ?? [];
+  const visible = targets.length ? claims.filter(item => targets.includes(item.id)) : filter === "All" ? claims : claims.filter(({ category }) => category === filter);
 
   return (
     <section className="panel review-pane" aria-labelledby="review-title">
       <div className="panel-heading spaced">
         <div className="panel-heading"><span className="section-icon"><ClipboardCheck size={19} aria-hidden /></span><div><h2 id="review-title">Scope review</h2><p>Verify claims and approve what belongs in the brief.</p></div></div>
-        {!adding && <button className="button primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden /> Add Claim</button>}
+        {!adding && <button className={source.trim() ? "button primary" : "button secondary"} onClick={() => setAdding(true)}><Plus size={16} aria-hidden /> Add Claim</button>}
       </div>
+      <ReadinessBar report={report} select={(key, firstId) => {
+        setFilter("All");
+        setBlocker(key);
+        requestAnimationFrame(() => document.getElementById("claim-" + firstId)?.focus());
+      }} />
       <div className="filters" role="group" aria-label="Filter claims">
         {(["All", ...ClaimCategorySchema.options] as const).map((category) => (
-          <button key={category} className="filter" aria-pressed={filter === category} onClick={() => setFilter(category)}>
+          <button key={category} className="filter" aria-pressed={!targets.length && filter === category} onClick={() => { setBlocker(""); setFilter(category); }}>
             {category}<span>{category === "All" ? claims.length : claims.filter((item) => item.category === category).length}</span>
           </button>
         ))}
@@ -40,6 +50,7 @@ export function ReviewWorkspace({ source, claims, ranked, selectedId, showEviden
             quoteStatus: "not_applicable", quoteOffsets: null, implementationForks: [],
           };
           addClaim({ ...claim, ...claimEvidence(claim, source) });
+          setBlocker("");
           setFilter("All");
           setAdding(false);
         }} />
@@ -50,7 +61,7 @@ export function ReviewWorkspace({ source, claims, ranked, selectedId, showEviden
           <h3>{claims.length ? `No ${filter.toLowerCase()} claims` : "Start with one claim"}</h3>
           <p>{claims.length ? "Try a different filter to see your other claims."
             : source.trim() ? "Select Add Claim and enter one thing your client wants, rules out, or still needs to clarify."
-              : "Paste a client message or load a sample, then select Add Claim to review your first requirement."}</p>
+              : "Paste a client message or try a sample to see a requirement next to its source."}</p>
         </div>
       )}
       <div className="claims">{visible.map((claim) => <ClaimCard key={claim.id} claim={claim} source={source}
