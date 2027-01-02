@@ -139,3 +139,43 @@ it("deduplicates task references and discards unknown targets in model responses
   expect(result?.claims[0].impactedTaskIds).toEqual(["a"]);
   expect(result?.questions[0].impactedTaskIds).toEqual(["a"]);
 });
+
+it.each([
+  ["We meet Friday to discuss the proposal.", "deadline", true],
+  ["Review on Wednesday. Launch Friday.", "deadline", false],
+  ["We supply photos Monday, review Wednesday, and launch Friday.", "deadline", false],
+  ["Budget $500. Logo approved by Kim.", "budget", true],
+  ["Budget $500 approved by Kim. Budget $800 approved by Sam.", "budget", true],
+  ["Budget $500. Kim approves the budget.", "budget", false],
+  ["Budget $500 approved by Kim. Budget $500 approved by Kim.", "budget", false],
+] as const)("scopes readiness for %s", (source, key, missing) => {
+  expect(reviewDetails(source, []).missing.includes("core-" + key)).toBe(missing);
+});
+
+it.each([
+  ["Add a shop. Actually, skip that.", "shop"],
+  ["Add online payment. Actually, remove it.", "online payment"],
+  ["Add a shop. No shop.", "shop"],
+  ["Add booking. Actually, forget it.", "booking"],
+  ["Maybe add online payment later.", "online payment"],
+  ["We need a site by Friday. Actually launch Monday.", "site by Friday"],
+])("keeps withdrawn or uncertain scope out of approved outputs for %s", (text, quote) => {
+  const source = "Include a gallery. " + text;
+  const claim = candidate(source, quote);
+  expect(claim.category).toBe("Unclear");
+  const manual = { ...claim, category: "Confirmed" as const, source: "human" as const };
+  expect(approveClaim(manual, true).approvalState).toBe("pending");
+  expect(compileOutputs("", [{ ...manual, approvalState:"approved", meaningConfirmedByHuman:true }], []).checklist.items).toEqual([]);
+  expect(approveClaim(candidate(source, "gallery"), true).approvalState).toBe("approved");
+});
+
+it("warns about competing dates without blocking an unrelated deliverable", () => {
+  const c = candidate("Add booking. Launch Friday. Actually launch Monday.", "booking");
+  expect(c.trustFlags).toContain("conflicting_date");
+  expect(approveClaim(c,true).approvalState).toBe("approved");
+});
+it("separates an explicit launch from the review milestone in evidence", () => {
+  const c = candidate("Review on Wednesday. Launch Friday.", "Launch Friday");
+  expect(c.trustFlags).not.toContain("conflicting_date");
+  expect(approveClaim(c,true).approvalState).toBe("approved");
+});

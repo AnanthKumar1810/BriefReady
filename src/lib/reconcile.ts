@@ -14,7 +14,7 @@ export function createManualTurn2Diff(session: Session, proposal: LlmDiffProposa
   return verifyReconciliation(
     session.reply ?? "",
     reviewDetails(session.source, session.claims).claims,
-    session.questions,
+    withConfirmations(session.questions, reviewDetails(session.source, session.claims).claims),
     { replySummary: "Manual review", proposals: [LlmDiffProposalSchema.parse(proposal)] },
     "manual",
   ).proposals[0];
@@ -53,12 +53,14 @@ export function rejectDiffProposal(s: Session, id: string): Session {
 export function acceptDiffProposal(s: Session, id: string, meaningConfirmed: boolean): Session {
   const p = s.proposals?.find((item) => item.id === id && item.decisionState === "pending");
   if (!p || !s.reply || meaningConfirmed !== true || blocked(p)) return s;
-  const old = reviewDetails(s.source, s.claims).claims.find((c) => c.id === p.targetClaimId);
+  const claims = reviewDetails(s.source, s.claims).claims;
+  const open = withConfirmations(s.questions, claims);
+  const old = claims.find((c) => c.id === p.targetClaimId);
   if (p.targetClaimId && (!old || JSON.stringify(snapshot(old)) !== JSON.stringify(p.beforeSnapshot))) return s;
   const verified = verifyReconciliation(
     s.reply,
     old ? [old] : [],
-    s.questions,
+    open,
     { replySummary: "Check", proposals: [p] },
     p.source,
   ).proposals[0];
@@ -73,10 +75,14 @@ export function acceptDiffProposal(s: Session, id: string, meaningConfirmed: boo
     return s;
   const next = decide(s, p, true);
   if (p.action === "resolve_question") {
-    if (!s.questions.some((q) => q.id === p.targetQuestionId && !q.resolvedInTurn2)) return s;
-    next.questions = s.questions.map((q) =>
-      q.id === p.targetQuestionId ? { ...q, resolvedInTurn2: true, resolutionQuote: p.exactQuote } : q,
-    );
+    const target = open.find(q => q.id === p.targetQuestionId);
+    if (!target) return s;
+    // Materialize only the answered prompt. Other generated prompts follow the current scope.
+    const { id, question, reason, impactedTaskIds } = target;
+    const answered = { id, question, reason, impactedTaskIds, resolvedInTurn2: true, resolutionQuote: p.exactQuote };
+    next.questions = s.questions.some(q => q.id === id)
+      ? s.questions.map(q => q.id === id ? answered : q)
+      : [...s.questions, answered];
   } else {
     const fork = p.action === "resolve_fork";
     if (fork && old?.implementationForks.length !== 1) return s;

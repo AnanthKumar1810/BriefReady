@@ -4,7 +4,7 @@ import { acceptDiffProposal, createManualTurn2Diff, rejectDiffProposal } from ".
 import { verifyReconciliation } from "./reconcile-gate";
 import { approveClaim, LlmReconcileSchema, type LlmDiffProposal } from "./schemas";
 import { exportSessionJson, importSessionJson, type Session } from "./storage";
-import { verifyExtraction } from "./trust-gate";
+import { reviewDetails, verifyExtraction } from "./trust-gate";
 
 function fixture(reply = "Actually skip the gallery", patch: Partial<LlmDiffProposal> = {}) {
   const source = "Gallery. Booking. Custom logo. Payment.";
@@ -206,4 +206,21 @@ it("remaps personal proposal and target IDs and reopens imported reply decisions
   expect(restored.proposals?.[0]).toMatchObject({
     targetClaimId:restored.claims[0].id, decisionState:"pending",meaningConfirmedByHuman:false
   });
+});
+
+it.each(["confirm-Booking-booking", "confirm-missing-core-budget"])("persists generated answer %s", id => {
+  const { session, raw } = fixture("Kim approves the budget of $500.", {
+    action:"resolve_question", targetClaimId:null, targetQuestionId:id,
+  });
+  session.claims[1].implementationForks[0].selectedOption = "A";
+  const visible = (s: Session) => compileOutputs("", reviewDetails(s.source,s.claims).claims, s.questions).questions.items.map(q=>q.id);
+  expect(visible(session)).toContain(id);
+  session.proposals = [createManualTurn2Diff(session, raw)];
+  expect(session.proposals[0].flags).not.toContain("invalid_target");
+  const accepted = apply(session);
+  expect(visible(accepted)).toEqual(visible(session).filter(q=>q!==id));
+  const restored = importSessionJson(exportSessionJson(accepted), "browser");
+  if (!restored.ok) throw Error(restored.error);
+  expect(visible(restored.session)).toEqual(visible(accepted));
+  expect(restored.session.proposals?.[0].decisionState).toBe("accepted");
 });

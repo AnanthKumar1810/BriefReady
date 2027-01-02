@@ -92,14 +92,38 @@ const exclusionFillers = new Set([
   "nahi", "nahin", "needed", "no", "not", "now", "our", "please", "skip", "the", "this", "version",
 ]);
 
+// Keep delivery dates separate from other milestones, including within a single sentence.
+function deliveryClauses(text: string) {
+  return text.split(/[.!?;\n]|,(?!\d)|\band\b(?=\s+(?:launch|review|meet|deliver|go live))/i)
+    .filter(part => /\b(?:launch|go live|project deadline|site due)\b/i.test(part) ||
+      !/\b(?:meet(?:ing)?|call|review|demo|discuss|photos|images|assets|content|logo|copy|text)\b/i.test(part));
+}
+
+function budgetResolved(statements: string[]) {
+  const amounts = new Set<string>();
+  let approved = false;
+  for (const part of statements) {
+    const prices = Array.from(part.matchAll(/(?:[$£€₹]|\b(?:rs\.?|inr|usd|budget(?: is| of)?)\s*[:=-]?)\s*\d+(?:,\d+)*(?:\.\d+)?k?|\b\d[\d,.]*k?\s*(?:usd|inr|rupees|dollars|budget)\b/gi));
+    for (const [price] of prices) amounts.add(price.toLowerCase().replace(/budget(?: is| of)?|[\s,:=]/g, ""));
+    if (/\b(?:\w+\s+(?:will )?approves? (?:the )?(?:budget|cost|quote)|(?:budget|cost|quote) (?:approved|signed off) by\s+\w+|(?:budget )?approver\s*:\s*\w+)/i.test(part) ||
+        prices.some(m => /^\s*(?:fixed\s*)?,?\s*(?:approved|signed off) by\s+\w+/i.test(part.slice(m.index + m[0].length)))) approved = true;
+  }
+  return approved && amounts.size === 1;
+}
+
 function sourceContext(sourceText: string) {
   const clauses = Array.from(sourceText.replace(/\b(?:but|however|whereas|and(?=\s+(?:add|include|keep|we need)))\b/gi, word => ",".repeat(word.length)).matchAll(/(?:[^.!?;,\n]|,(?=\d))+/g), (match) => ({
     text: match[0], start: match.index, end: match.index + match[0].length,
   }));
-  // Asset handoff and site launch are separate milestones.
-  const dates = Array.from(sourceText.matchAll(dateExpressions)).filter(match =>
-    !/\b(?:send|provide|supply|share)\b[^.!?;,\n]{0,50}\b(?:text|photos|assets|copy|content|images)\s+by\s*$/i
-      .test(sourceText.slice(Math.max(0, match.index - 80), match.index)));
+  // A date without an identified milestone can still conflict with another requested date.
+  // Once delivery is explicit, exclude separately labelled meetings and reviews.
+  const hasDelivery = /\b(?:launch|go live|deadline|due|deliver|ready)\b/i.test(sourceText);
+  const dates = Array.from(sourceText.matchAll(dateExpressions)).filter(match => {
+    const clause = clauses.find(c => c.start <= match.index && c.end > match.index);
+    if (!clause) return true;
+    if (!hasDelivery && !/\b(?:send|provide|supply|share|meet|meeting|call)\b/i.test(clause.text)) return true;
+    return deliveryClauses(clause.text).some(part => part.includes(match[0]));
+  });
   const distinctDates = new Set(dates.map(([date]) =>
     date.toLowerCase().replace(/(\d)(?:st|nd|rd|th)\b/g, "$1").replace(/\s+/g, " "),
   ));
@@ -128,7 +152,9 @@ export function inspectClaimEvidence(claim: CandidateClaim, sourceText: string, 
           sourceText.slice(Math.max(clause.start, offsets.start), Math.min(clause.end, offsets.end)).trim()) {
         linked.add(index);
         const previous = context.clauses[index - 1];
-        const next = context.clauses[index + 1];
+        let following = index + 1;
+        while (following < context.clauses.length && /^\s*(?:actually|then|please|on second thought)?\s*$/i.test(context.clauses[following].text)) following++;
+        const next = context.clauses[following];
         // A directive can occupy the quote's clause or introduce it in the preceding clause.
         if (injection.test(clause.text) || (previous && injection.test(previous.text))) {
           trustFlags.add("prompt_injection_suspected");
@@ -139,8 +165,8 @@ export function inspectClaimEvidence(claim: CandidateClaim, sourceText: string, 
         }
         // Only link an explicit withdrawal to the immediately preceding request.
         if (next && (/^\s*never\s*mind\b/i.test(next.text) ||
-          (/^\s*(?:actually\s+)?(?:forget|skip|drop|remove)\s+/i.test(next.text) &&
-            scopeWords(next.text).some(w => !["the","a","skip","forget","drop","remove","actually","for","now"].includes(w) && scopeWords(clause.text).includes(w))) ||
+          (/^\s*(?:actually\s+)?(?:forget|skip|drop|remove|no)\s+/i.test(next.text) &&
+            scopeWords(next.text).some(w => !["the","a","no","skip","forget","drop","remove","actually","for","now"].includes(w) && scopeWords(clause.text).includes(w))) ||
           /^\s*(?:(?:actually|then)\s+)?(?:skip|remove|drop|cancel|forget|leave out|(?:do not|don['’]t)\s+(?:include|add))\s+(?:it|that|this)\b/i.test(next.text))) {
           trustFlags.add("scope_reversal");
           trustEvidence.push({ flag: "scope_reversal", offsets: { start: next.start, end: next.end } });
@@ -172,6 +198,8 @@ export function inspectClaimEvidence(claim: CandidateClaim, sourceText: string, 
   }
 
   for (const date of context.conflictingDates) {
+    if (offsets && context.clauses.some(c => c.start <= date.index && c.end > date.index &&
+        c.start < offsets.end && c.end > offsets.start)) trustFlags.add("conflicting_deadline");
     trustFlags.add("conflicting_date");
     trustEvidence.push({ flag: "conflicting_date", offsets: { start: date.index, end: date.index + date[0].length } });
   }
@@ -302,8 +330,7 @@ const dimensions = [
   {
     key: "budget", title: "Budget and approval process",
     question: "What budget is available, and who approves the cost?",
-    answer: /(?:[$£€₹]|\b(?:rs\.?|inr|usd|budget(?: is| of)?)\s*[:=-]?)\s*\d|\b\d[\d,.]*k?\s*(?:usd|inr|rupees|dollars|budget)\b/i,
-    alsoRequires: /\b(?:(?:approved|signed off) by\s+\w+|\w+\s+(?:will )?approves? (?:the )?(?:budget|cost|quote)|approver\s*:\s*\w+)/i,
+    answer: /budget|cost|quote|approver/i,
     topic: /budget|approval process|approver|cost limit/i,
   },
   {
@@ -321,17 +348,17 @@ export function reviewDetails(source: string, claims: VerifiedClaim[]) {
   if (!source.trim()) return { claims, missing, total: 0 };
   const statements = [source, ...claims.filter(c => isApproved(c) && c.category === "Confirmed")
     .map(c => c.title + ". " + c.detail)]
-    .flatMap(text => text.match(/[^.!?;\n]+[.!?;]?/g) ?? [])
+    .flatMap(text => text.match(/(?:[^.!?;\n]|\.(?=\d))+[.!?;]?/g) ?? [])
     .filter(text => !text.includes("?") && !injection.test(text) && !hedge.test(text) &&
       !/^\s*(?:(?:can|could|would|should|do)\s+(?:you|we)|is there|who|when|what|how many)\b/i.test(text) &&
       !negation.test(text.replace(/\bno (?:deadline|revisions?)\b/gi, "")) && !exclusion.test(text));
   const answers = statements.join("\n");
   for (const dimension of dimensions) {
     let answered = dimension.answer.test(answers) && (!dimension.alsoRequires || dimension.alsoRequires.test(answers));
+    if (dimension.key === "budget") answered = budgetResolved(statements);
     if (dimension.key === "deadline") {
-      answered = !sourceContext(answers).conflictingDates.length && statements.some(text => dimension.answer.test(text) &&
-        (!/\b(?:photos|images|assets|content|logo|copy|text)\b/i.test(text) ||
-          /\b(?:launch|go live|project deadline|site due)\b/i.test(text)));
+      const delivery = deliveryClauses(answers).join("\n");
+      answered = !sourceContext(delivery).conflictingDates.length && dimension.answer.test(delivery);
     }
     if (answered) continue;
     const base = 'core-' + dimension.key;
@@ -362,7 +389,7 @@ export function reviewDetails(source: string, claims: VerifiedClaim[]) {
 export const proposal = "Proposed exclusion — needs client confirmation";
 
 export function withConfirmations(questions: readonly CandidateQuestion[], claims: readonly VerifiedClaim[]) {
-  const combined = questions.filter(q => !("resolvedInTurn2" in q && q.resolvedInTurn2));
+  const combined = [...questions];
   for (const claim of claims) {
     if (claim.category === "Missing") {
       const dimension = dimensions.find(d => claim.id === "core-" + d.key || d.topic.test(claim.title));
@@ -383,5 +410,5 @@ export function withConfirmations(questions: readonly CandidateQuestion[], claim
       }
     }
   }
-  return rankQuestions(combined, claims);
+  return rankQuestions(combined.filter(q => !("resolvedInTurn2" in q && q.resolvedInTurn2)), claims);
 }

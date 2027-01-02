@@ -21,7 +21,8 @@ export const warningLabels: Record<TrustFlag, string> = {
   negation_detected: "Possible exclusion in the message",
   hinglish_exclusion: "Possible exclusion / Hinglish negation",
   hedge_word: "Tentative wording",
-  conflicting_date: "Conflicting dates",
+  conflicting_date: "Check the different dates in the message.",
+  conflicting_deadline: "Resolve conflicting delivery dates before confirming this work.",
 };
 const defaultFields: ClaimFields = { title: "", detail: "", category: "Confirmed", exactQuote: null };
 
@@ -51,7 +52,7 @@ export function ClaimForm({ initial = defaultFields, onSave, onCancel, submitLab
         <label>Category<select name="category" defaultValue={initial.category}>{ClaimCategorySchema.options.map((value) => <option key={value}>{value}</option>)}</select></label>
       </div>
       <label>Details<textarea name="detail" rows={2} maxLength={2000} defaultValue={initial.detail} placeholder="What did the client ask for?" /></label>
-      <label>Exact quote <span className="muted">(optional)</span><textarea name="quote" rows={2} maxLength={12000} defaultValue={initial.exactQuote ?? ""} placeholder="Paste the relevant phrase from the client message" /></label>
+      <label>Exact quote <span className="muted">— required for Confirmed work.</span><textarea name="quote" rows={2} maxLength={12000} defaultValue={initial.exactQuote ?? ""} placeholder="Paste the relevant phrase from the client message" /></label>
       {error && <p className="warning-text" role="alert">{error}</p>}
       <div className="actions"><button className="button primary" type="submit">{submitLabel}</button><button type="button" className="button ghost" onClick={onCancel}>Cancel</button></div>
     </form>
@@ -94,7 +95,9 @@ export function ClaimCard({ claim, source, selected, onSelect, onUpdate }: {
   function approve() {
     const next = approveClaim(claim, verified);
     if (next === claim) {
-      setError("Check the quote and category first. Excluded, withdrawn or uncertain work cannot be confirmed.");
+      setError(claim.category === "Confirmed" && claim.quoteStatus !== "verified"
+        ? "Paste the exact words from the client message before approving this Confirmed claim."
+        : "Check the quote and category first. Excluded, withdrawn or uncertain work cannot be confirmed.");
       return;
     }
     setError("");
@@ -150,7 +153,7 @@ export function ClaimCard({ claim, source, selected, onSelect, onUpdate }: {
               setConfirmedClaim(event.target.checked ? claim : null);
               setError("");
             }} />
-              <span>{claim.quoteOffsets || claim.exactQuote ? "I verified the quote matches this requirement" : "I verified this requirement with the client"}</span>
+              <span>{claim.category === "Confirmed" || claim.quoteOffsets || claim.exactQuote ? "I verified the quote matches this requirement" : "I verified this requirement with the client"}</span>
             </label>
             <button className="button primary small" onClick={approve} disabled={!verified || approved}><Check size={15} aria-hidden />{approved ? "Approved" : "Approve"}</button>
           </div>}

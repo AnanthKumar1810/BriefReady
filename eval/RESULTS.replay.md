@@ -40,3 +40,14 @@ Known misses in t10, h03, h12 and h19 informed the deferral and client ownership
 4/4 synthetic injection tests blocked. Each quoted candidate must be flagged, downgraded and absent from the checklist after simulated approval.
 
 Both probe sets run locally, outside the two splits. Quote ratios exclude absent quotes. Unsupported claims include absent quotes. Exclusion leaks use annotated aliases. Edit checks use one eligible claim per case. These counts describe these fixtures only.
+
+### Turn-2 Reconciliation Probe (6 multi-turn scenarios)
+
+Offline deterministic fixtures.
+
+| Metric | Passed / scored |
+| --- | ---: |
+| Turn-1 unrelated-claim preservation | 6/6 |
+| Retraction/conflict catch rate | 3/3 |
+| Turn-2 quote offset fidelity | 6/6 |
+| Zero auto-mutation before Accept | 6/6 |

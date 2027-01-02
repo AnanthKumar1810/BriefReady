@@ -12,10 +12,14 @@ digraph BriefReady {
   storage [label="Local draft or JSON file\nMask before saving\nValidate and recheck on restore"]
   outputs [label="Client outputs\nBrief • Checklist • Exclusions • Questions\nCopy or print to PDF" fillcolor="#153650" fontcolor="white"]
   reply [label="Client reply\nBrowser redaction and preview"]
-  diff [label="Offline entry or opt-in Gemini\nPOST /api/reconcile\nCheck target IDs, wording and reply quotes"]
+  offline [label="Offline reply entry\nBrowser only"]
+  remote [label="Opt-in Gemini comparison\nPOST /api/reconcile" fillcolor="#E8EEFF"]
+  diff [label="Verify targets, wording and reply quotes"]
   decision [label="Review each change\nAccept or reject" fillcolor="#D6F5F0"]
   review -> reply [label=" Follow up"]
-  reply -> diff -> decision
+  reply -> offline -> diff
+  reply -> remote -> diff
+  diff -> decision
   decision -> review [label=" Apply accepted changes" constraint=false]
   input -> manual
   input -> preview -> ai -> verify

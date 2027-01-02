@@ -1,6 +1,8 @@
 import type { Comparison } from "./useDraftAnalysis";
 
 const reasons: Record<string, string> = {
+  hedge_word: "tentative wording",
+  conflicting_deadline: "conflicting dates",
   scope_deferred: "This may be for a later phase.",
   client_owned: "The client may be handling this work.",
   unverified_quote: "quote not found",

@@ -1,13 +1,17 @@
 # BriefReady handoff
 
-## Audit release
+**Local verification based on `9a51cfa`** — 244/244 tests across 14 files, including 19 additional regression cases. TypeScript, lint, the production build, 12/12 Chromium smoke checks and the local production audit passed. Offline evaluation scored 30/30 cases. Replay scored 20/20 archived responses with 7/7 date conflicts detected and 0/21 exclusion leaks. No new live provider run or deployment was performed.
+
+Meeting dates no longer count as deadlines, and a review milestone can coexist with a clear launch date. Approval must apply to the budget, and competing amounts require clarification. Withdrawn, tentative and conflicting scope is held for review. A reviewer can link a reply to a generated client question and the accepted answer survives a browser reload.
+
+## Historical audit release
 
 Application revision [62629aa](https://github.com/AnanthKumar1810/BriefReady/commit/62629aa) added 27 regression tests. [GitHub Actions](https://github.com/AnanthKumar1810/BriefReady/actions/runs/53231482141) passed. Subsequent documentation commits do not change the application.
 
 - Approval, compilation, reconciliation and browser restore share the evidence policy. External files reset approvals, remap identifiers and reopen reply decisions.
 - Questions, asset handoffs and partial budget or revision answers no longer complete the corresponding readiness checks. Missing cards generate questions. Unselected options appear in client outputs.
 - Storage events and checks before writes protect newer projects and wiped drafts. Repeated analysis is blocked after success. Draft additions and encoded requests are checked against storage and API limits.
-- The active Vercel Firewall rule “BriefReady AI requests” covers POST /api/analyze and POST /api/reconcile with a fixed window of 15 requests per IP per 600 seconds. The in-process limiter remains separate.
+- The previous release reported that the Vercel Firewall rule “BriefReady AI requests” covered POST /api/analyze and POST /api/reconcile with a fixed window of 15 requests per IP per 600 seconds. The in-process limiter remains separate. Dashboard status was not rechecked for this local revision.
 
 ## Project and architecture
 
@@ -55,7 +59,7 @@ Production uses Google Gemini `gemini-3.1-flash-lite`. OpenAI `gpt-5.4-mini` rem
 - Evaluation fixtures were authored during Slice 6 with Codex assistance before Slice 9 hardening. They are regression evidence, not independent blind validation.
 - Do not claim measured freelancer time savings, general AI accuracy, or guaranteed prompt-injection blocking.
 
-## Test results
+## Historical test results for 62629aa
 
 The local production build passed the following checks with Node 24.22.3.
 
@@ -68,7 +72,7 @@ The local production build passed the following checks with Node 24.22.3.
 
 The live checks used sample data. They do not measure live reply accuracy across the evaluation suite. The PDF distinguishes the archived live evaluation from the later offline replay. Vitest warns about a future Vite config loader change. Current tests pass with the installed loader.
 
-## Production verification
+## Historical production verification for 62629aa
 
 On 2 January 2027, [production health](https://briefready-ten-teal.vercel.app/api/health) returned the full application SHA for 62629aa and Gemini mode. The Vercel Git import returned git_info_fail. Deployment from the same committed application files succeeded on the existing project.
 

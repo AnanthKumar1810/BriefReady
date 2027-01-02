@@ -2,7 +2,7 @@ import { exceedsRequestLimit } from "@/lib/api-body";
 import { useEffect, useRef, useState } from "react";
 import { acceptDiffProposal, blocked, createManualTurn2Diff, rejectDiffProposal } from "@/lib/reconcile";
 import { snapshot } from "@/lib/reconcile-gate";
-import { reviewDetails } from "@/lib/trust-gate";
+import { reviewDetails, withConfirmations } from "@/lib/trust-gate";
 import { detectAndRedactPii } from "@/lib/redactor";
 import { sampleClientMessages } from "@/lib/samples";
 import { ClaimCategorySchema, DiffActionSchema, type VerifiedDiffProposal as Proposal } from "@/lib/schemas";
@@ -45,7 +45,7 @@ export function ReconcilePanel({ session, changeReply, applyDecision }: ReplyPro
     [],
   );
   const claims = reviewDetails(session.source, session.claims).claims;
-  const questions = session.questions.filter((q) => !q.resolvedInTurn2);
+  const questions = withConfirmations(session.questions, claims);
   const sample = sampleClientMessages.find(
     (s) => s.message === session.source || mask(s.message) === session.source,
   );
@@ -324,7 +324,7 @@ export function ReconcilePanel({ session, changeReply, applyDecision }: ReplyPro
                 Before (Turn 1) · {before.category} · {before.title} {before.detail} {before.selectedForkOption}
               </p>
             )}
-            {p.targetQuestionId && <p>{session.questions.find((q) => q.id === p.targetQuestionId)?.question}</p>}
+            {p.targetQuestionId && <p>{[...session.questions, ...questions].find((q) => q.id === p.targetQuestionId)?.question}</p>}
             <p>
               After (Turn 2) · {p.proposedCategory} ·{" "}
               {p.proposedForkOption && before ? (

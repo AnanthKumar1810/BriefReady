@@ -110,6 +110,7 @@ export function verifyReconciliation(
       [
         "question_detected",
         "hedge_word",
+        "conflicting_deadline",
         "prompt_injection_suspected",
         "unverified_quote",
         "invalid_target",

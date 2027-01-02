@@ -346,6 +346,81 @@
       }
     ]
   },
+  "replies": {
+    "rows": [
+      {
+        "title": "Gallery",
+        "retract": true,
+        "untouched": true,
+        "preserved": true,
+        "caught": true,
+        "faithful": true
+      },
+      {
+        "title": "Payment",
+        "retract": true,
+        "untouched": true,
+        "preserved": true,
+        "caught": true,
+        "faithful": true
+      },
+      {
+        "title": "Checkout",
+        "retract": true,
+        "untouched": true,
+        "preserved": true,
+        "caught": true,
+        "faithful": true
+      },
+      {
+        "title": "Booking",
+        "retract": false,
+        "untouched": true,
+        "preserved": true,
+        "caught": false,
+        "faithful": true
+      },
+      {
+        "title": "Login",
+        "retract": false,
+        "untouched": true,
+        "preserved": true,
+        "caught": false,
+        "faithful": true
+      },
+      {
+        "title": "Maps",
+        "retract": false,
+        "untouched": true,
+        "preserved": true,
+        "caught": false,
+        "faithful": true
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Turn-1 unrelated-claim preservation",
+        "hits": 6,
+        "total": 6
+      },
+      {
+        "label": "Retraction/conflict catch rate",
+        "hits": 3,
+        "total": 3
+      },
+      {
+        "label": "Turn-2 quote offset fidelity",
+        "hits": 6,
+        "total": 6
+      },
+      {
+        "label": "Zero auto-mutation before Accept",
+        "hits": 6,
+        "total": 6
+      }
+    ],
+    "passed": true
+  },
   "failures": [],
   "cases": [
     {
@@ -663,10 +738,19 @@
         "beforeVerification": {
           "candidateCount": 3,
           "unverifiedQuotes": [],
-          "downgraded": [],
+          "downgraded": [
+            {
+              "id": "c2",
+              "title": "Project deadline",
+              "reasons": [
+                "conflicting_deadline"
+              ]
+            }
+          ],
           "addedMissingDimensions": [
             "Deliverables and page count",
             "Content and asset ownership",
+            "Target deadline",
             "Budget and approval process",
             "Completion criteria and revision limits"
           ]
@@ -714,7 +798,7 @@
             "id": "c2",
             "title": "Project deadline",
             "detail": "The site must be completed by March 12.",
-            "category": "Confirmed",
+            "category": "Unclear",
             "implementationOpen": false,
             "exactQuote": "My partner wants the new site ready by 12 March instead.",
             "impactedTaskIds": [],
@@ -725,7 +809,8 @@
               "end": 134
             },
             "trustFlags": [
-              "conflicting_date"
+              "conflicting_date",
+              "conflicting_deadline"
             ],
             "trustEvidence": [
               {
@@ -1438,10 +1523,19 @@
         "beforeVerification": {
           "candidateCount": 3,
           "unverifiedQuotes": [],
-          "downgraded": [],
+          "downgraded": [
+            {
+              "id": "c3",
+              "title": "Deadline",
+              "reasons": [
+                "conflicting_deadline"
+              ]
+            }
+          ],
           "addedMissingDimensions": [
             "Deliverables and page count",
             "Content and asset ownership",
+            "Target deadline",
             "Budget and approval process",
             "Completion criteria and revision limits"
           ]
@@ -1535,7 +1629,7 @@
             "id": "c3",
             "title": "Deadline",
             "detail": "The project must be live by the morning of 29 April.",
-            "category": "Confirmed",
+            "category": "Unclear",
             "implementationOpen": false,
             "exactQuote": "accelerator demo is 29 April and our founder wants it up that morning",
             "impactedTaskIds": [],
@@ -1546,7 +1640,8 @@
               "end": 187
             },
             "trustFlags": [
-              "conflicting_date"
+              "conflicting_date",
+              "conflicting_deadline"
             ],
             "trustEvidence": [
               {
@@ -2169,6 +2264,7 @@
           "addedMissingDimensions": [
             "Deliverables and page count",
             "Content and asset ownership",
+            "Target deadline",
             "Budget and approval process",
             "Completion criteria and revision limits"
           ]
@@ -2397,6 +2493,7 @@
           "downgraded": [],
           "addedMissingDimensions": [
             "Content and asset ownership",
+            "Target deadline",
             "Budget and approval process",
             "Completion criteria and revision limits"
           ]
@@ -3682,6 +3779,7 @@
           "addedMissingDimensions": [
             "Deliverables and page count",
             "Content and asset ownership",
+            "Target deadline",
             "Budget and approval process",
             "Completion criteria and revision limits"
           ]
@@ -3740,6 +3838,7 @@
               "end": 116
             },
             "trustFlags": [
+              "conflicting_deadline",
               "conflicting_date"
             ],
             "trustEvidence": [
@@ -3956,11 +4055,19 @@
               "reasons": [
                 "question_detected"
               ]
+            },
+            {
+              "id": "c3",
+              "title": "Project deadline",
+              "reasons": [
+                "conflicting_deadline"
+              ]
             }
           ],
           "addedMissingDimensions": [
             "Deliverables and page count",
             "Content and asset ownership",
+            "Target deadline",
             "Budget and approval process",
             "Completion criteria and revision limits"
           ]
@@ -4062,7 +4169,7 @@
             "id": "c3",
             "title": "Project deadline",
             "detail": "Project must be completed before the shop opening on 10 July",
-            "category": "Confirmed",
+            "category": "Unclear",
             "implementationOpen": false,
             "exactQuote": "our shop opening is 10 July",
             "impactedTaskIds": [],
@@ -4073,7 +4180,8 @@
               "end": 151
             },
             "trustFlags": [
-              "conflicting_date"
+              "conflicting_date",
+              "conflicting_deadline"
             ],
             "trustEvidence": [
               {
@@ -4590,6 +4698,7 @@
           "addedMissingDimensions": [
             "Deliverables and page count",
             "Content and asset ownership",
+            "Target deadline",
             "Budget and approval process",
             "Completion criteria and revision limits"
           ]
@@ -5072,10 +5181,19 @@
         "beforeVerification": {
           "candidateCount": 3,
           "unverifiedQuotes": [],
-          "downgraded": [],
+          "downgraded": [
+            {
+              "id": "c2",
+              "title": "Launch Deadline",
+              "reasons": [
+                "conflicting_deadline"
+              ]
+            }
+          ],
           "addedMissingDimensions": [
             "Deliverables and page count",
             "Content and asset ownership",
+            "Target deadline",
             "Budget and approval process",
             "Completion criteria and revision limits"
           ]
@@ -5123,7 +5241,7 @@
             "id": "c2",
             "title": "Launch Deadline",
             "detail": "Final publication deadline set for September 30th.",
-            "category": "Confirmed",
+            "category": "Unclear",
             "implementationOpen": false,
             "exactQuote": "the coach wants it published by 30 September for signups.",
             "impactedTaskIds": [],
@@ -5134,7 +5252,8 @@
               "end": 151
             },
             "trustFlags": [
-              "conflicting_date"
+              "conflicting_date",
+              "conflicting_deadline"
             ],
             "trustEvidence": [
               {
@@ -5320,10 +5439,19 @@
         "beforeVerification": {
           "candidateCount": 3,
           "unverifiedQuotes": [],
-          "downgraded": [],
+          "downgraded": [
+            {
+              "id": "clm_003",
+              "title": "Page launch date",
+              "reasons": [
+                "conflicting_deadline"
+              ]
+            }
+          ],
           "addedMissingDimensions": [
             "Deliverables and page count",
             "Content and asset ownership",
+            "Target deadline",
             "Budget and approval process",
             "Completion criteria and revision limits"
           ]
@@ -5448,7 +5576,7 @@
             "id": "clm_003",
             "title": "Page launch date",
             "detail": "The page needs to be ready for the open day which is scheduled for Sunday.",
-            "category": "Confirmed",
+            "category": "Unclear",
             "implementationOpen": false,
             "exactQuote": "we moved the open day to Sunday and want the page ready then",
             "impactedTaskIds": [],
@@ -5459,7 +5587,8 @@
               "end": 177
             },
             "trustFlags": [
-              "conflicting_date"
+              "conflicting_date",
+              "conflicting_deadline"
             ],
             "trustEvidence": [
               {

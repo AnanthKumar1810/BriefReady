@@ -484,6 +484,49 @@ describe("production audit", () => {
 describe("reply review and cancellation",()=>{
  const click=(name:string)=>fireEvent.click(screen.getByRole("button",{name}));
  const open=()=>click("Reconcile Reply (Turn 2)");
+ it("shows the quote requirement and recovery action for a manual Confirmed claim", () => {
+  render(createElement(Home));
+  setSource("Build a website");
+  click("Add Claim");
+  expect(screen.getByLabelText(/Exact quote.*required for Confirmed work/)).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Claim title"), { target: { value: "Website" } });
+  click("Save claim");
+  const article = within(screen.getByRole("article"));
+  fireEvent.click(article.getByRole("checkbox"));
+  fireEvent.click(article.getByRole("button", {name:"Approve"}));
+  expect(article.getByText(/Paste the exact words from the client message/)).toBeTruthy();
+ });
+ it("offers the salon client message questions in Turn 2 and restores an accepted answer", async () => {
+  const view = render(createElement(Home));
+  click("Try a sample");
+  fireEvent.click(screen.getByRole("radio",{name:/Lean/}));
+  const message = () => {
+    fireEvent.click(screen.getByRole("tab",{name:"Client Message"}));
+    return screen.getByRole("tabpanel").textContent ?? "";
+  };
+  const before = message();
+  open();
+  click("Try matching client reply");
+  click("Reconcile Manually (Offline)");
+  fireEvent.change(screen.getByLabelText("Update type"),{target:{value:"resolve_question"}});
+  const select = screen.getByLabelText<HTMLSelectElement>("Question");
+  const options = Array.from(select.options);
+  expect(options.length).toBeGreaterThan(1);
+  for (const o of options) expect(before).toContain(o.text);
+  const option = options.find(o=>o.text.includes("Option B"))!;
+  fireEvent.change(select,{target:{value:option.value}});
+  fireEvent.change(screen.getByLabelText("Quote from redacted reply"),{target:{value:"Simple request form is fine for now"}});
+  click("Add update for review");
+  fireEvent.click(screen.getByLabelText("I verified this reply quote supports this update"));
+  click("Accept");
+  expect(message()).not.toContain(option.text);
+  await waitFor(()=>expect(localStorage.getItem("briefready:session:v1")).toContain('"resolvedInTurn2":true'));
+  view.unmount();
+  render(createElement(Home));
+  await screen.findByText("Online booking");
+  expect(message()).not.toContain(option.text);
+  expect(message()).toContain(options.find(o=>o!==option)!.text);
+ });
  it("cancels an active draft and keeps the pasted source in Manual Mode",async()=>{
   const pending=later<Response>();provider.mockReturnValueOnce(pending.result);
   render(createElement(Home));setSource("Keep this project message");analyze();

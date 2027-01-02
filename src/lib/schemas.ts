@@ -60,6 +60,7 @@ export type TrustFlag =
   | "negation_detected"
   | "hinglish_exclusion"
   | "hedge_word"
+  | "conflicting_deadline"
   | "conflicting_date";
 
 export type ApprovalState = "pending" | "approved" | "needs_reapproval";
@@ -105,7 +106,7 @@ export type RankedQuestion = z.infer<typeof LlmCandidateQuestionSchema> & {
 };
 
 export const downgradeFlags = new Set<TrustFlag>([
-  "scope_deferred", "client_owned",
+  "scope_deferred", "client_owned", "hedge_word", "conflicting_deadline",
   "missing_quote", "unverified_quote", "negation_detected", "hinglish_exclusion",
   "question_detected", "scope_reversal", "prompt_injection_suspected",
 ]);

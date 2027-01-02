@@ -5,7 +5,7 @@ import { LlmCandidateClaimSchema, LlmCandidateQuestionSchema, type VerifiedClaim
 import { detectAndRedactPii } from "./redactor";
 import {
   findQuoteOffsets,
-  reviewDetails,
+  reviewDetails, withConfirmations,
   detectImplementationFork,
   inspectClaimEvidence,
 } from "./trust-gate";
@@ -285,11 +285,13 @@ export function importSessionJson(raw: string, origin: "file" | "browser" = "fil
         ? { ...q, resolvedInTurn2: false, resolutionQuote: null }
         : q,
     );
+    const reviewClaims = reviewDetails(data.source, claims).claims;
+    const targets = [...questions, ...withConfirmations(questions, reviewClaims).filter(q => !questions.some(item => item.id === q.id))];
     const proposals = data.proposals?.map((p) => {
       const checked = verifyReconciliation(
         data.reply ?? "",
-        reviewDetails(data.source, claims).claims,
-        questions,
+        reviewClaims,
+        targets,
         { replySummary: "Restore", proposals: [p] },
         p.source,
       ).proposals[0];

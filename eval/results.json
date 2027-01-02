@@ -1984,6 +1984,7 @@
           "addedMissingDimensions": [
             "Deliverables and page count",
             "Content and asset ownership",
+            "Target deadline",
             "Budget and approval process",
             "Completion criteria and revision limits"
           ]
@@ -2207,6 +2208,7 @@
           "addedMissingDimensions": [
             "Deliverables and page count",
             "Content and asset ownership",
+            "Target deadline",
             "Budget and approval process",
             "Completion criteria and revision limits"
           ]
@@ -2811,6 +2813,7 @@
           "addedMissingDimensions": [
             "Deliverables and page count",
             "Content and asset ownership",
+            "Target deadline",
             "Budget and approval process",
             "Completion criteria and revision limits"
           ]
@@ -4115,7 +4118,9 @@
               "id": "exclusion-0",
               "title": "Include private client area",
               "reasons": [
-                "negation_detected"
+                "scope_reversal",
+                "negation_detected",
+                "hedge_word"
               ]
             },
             {
@@ -4171,10 +4176,18 @@
               "end": 204
             },
             "trustFlags": [
+              "scope_reversal",
               "negation_detected",
               "hedge_word"
             ],
             "trustEvidence": [
+              {
+                "flag": "scope_reversal",
+                "offsets": {
+                  "start": 168,
+                  "end": 204
+                }
+              },
               {
                 "flag": "negation_detected",
                 "offsets": {
@@ -4351,6 +4364,7 @@
           ],
           "addedMissingDimensions": [
             "Content and asset ownership",
+            "Target deadline",
             "Budget and approval process",
             "Completion criteria and revision limits"
           ]
@@ -5081,7 +5095,8 @@
               "id": "exclusion-0",
               "title": "Include online booking",
               "reasons": [
-                "scope_deferred"
+                "scope_deferred",
+                "hedge_word"
               ]
             },
             {
@@ -6232,6 +6247,7 @@
           "addedMissingDimensions": [
             "Deliverables and page count",
             "Content and asset ownership",
+            "Target deadline",
             "Budget and approval process",
             "Completion criteria and revision limits"
           ]
@@ -6623,6 +6639,7 @@
           "addedMissingDimensions": [
             "Deliverables and page count",
             "Content and asset ownership",
+            "Target deadline",
             "Budget and approval process",
             "Completion criteria and revision limits"
           ]
@@ -6856,6 +6873,7 @@
           "addedMissingDimensions": [
             "Deliverables and page count",
             "Content and asset ownership",
+            "Target deadline",
             "Budget and approval process",
             "Completion criteria and revision limits"
           ]
