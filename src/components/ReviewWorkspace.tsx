@@ -2,12 +2,14 @@ import { ReconcilePanel,type ReplyProps } from "./ReconcilePanel";
 import { ReadinessBar } from "./ReadinessBar";
 import type { readiness } from "@/lib/readiness";
 import { useState } from "react";
-import { ClipboardCheck, MessagesSquare, Plus } from "lucide-react";
+import { ClipboardCheck, MessagesSquare, Plus, Scissors, ShoppingBag, Stethoscope, ArrowUpRight } from "lucide-react";
 import { ClaimCategorySchema, type RankedQuestion, type VerifiedClaim } from "@/lib/schemas";
 import { ClaimCard, ClaimForm, claimEvidence } from "./ClaimCard";
+import { sampleClientMessages } from "@/lib/samples";
 import { QuestionsPanel, type DraftQuestion } from "./QuestionsPanel";
 
-export function ReviewWorkspace({ session,changeReply,applyDecision,report, source, claims, ranked, selectedId, showEvidence, addClaim, updateClaim, addQuestion, updateImpacts }: ReplyProps & {
+export function ReviewWorkspace({ loadSample, session,changeReply,applyDecision,report, source, claims, ranked, selectedId, showEvidence, addClaim, updateClaim, addQuestion, updateImpacts }: ReplyProps & {
+  loadSample: (message: string) => void;
   report: ReturnType<typeof readiness>;
   source: string;
   claims: VerifiedClaim[];
@@ -42,13 +44,13 @@ export function ReviewWorkspace({ session,changeReply,applyDecision,report, sour
         <div className="panel-heading"><div><h2 id="review-title">Requirements</h2><p>Check the evidence and approve each item.</p></div></div>
         {!adding && <button id="add-claim" className="button secondary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden /> Add Claim</button>}
       </div>
-      <div className="filters" role="group" aria-label="Filter claims">
+      {claims.length > 0 && <div className="filters" role="group" aria-label="Filter claims">
         {(["All", ...ClaimCategorySchema.options] as const).map((category) => (
           <button key={category} className="filter" aria-pressed={!targets.length && filter === category} onClick={() => { setBlocker(""); setFilter(category); }}>
             {category}<span>{category === "All" ? claims.length : claims.filter((item) => item.category === category).length}</span>
           </button>
         ))}
-      </div>
+      </div>}
       {adding && (
         <ClaimForm submitLabel="Save claim" onCancel={() => setAdding(false)} onSave={(fields) => {
           const claim: VerifiedClaim = {
@@ -62,21 +64,25 @@ export function ReviewWorkspace({ session,changeReply,applyDecision,report, sour
           setAdding(false);
         }} />
       )}
-      {visible.length === 0 && !adding && (
+      {!source.trim() && !claims.length && !adding && (
+        <div className="examples">
+          <h3>Explore an example</h3>
+          {([
+            ["Salon website","Compare booking options",Scissors],
+            ["Boutique shop","Separate the catalog from checkout",ShoppingBag],
+            ["Clinic redesign","Spot conflicting deadlines",Stethoscope]
+          ] as const).map(([name,hint,Icon],i)=>
+            <button type="button" key={name} aria-label={name} onClick={()=>loadSample(sampleClientMessages[i].message)}>
+              <span className="symbol"><Icon size={21}/></span>
+              <span><strong>{name}</strong><small>{hint}</small></span>
+              <ArrowUpRight size={17}/>
+            </button>)}
+        </div>
+      )}
+      {visible.length === 0 && !adding && !!(source.trim() || claims.length) && (
         <div className="empty">
-          <svg className="review-art" viewBox="0 0 220 132" aria-hidden="true">
-          <defs><pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1" fill="#bdcdc5"/></pattern><linearGradient id="paper" x2="0" y2="1"><stop stopColor="#fff"/><stop offset="1" stopColor="#e5f3ef"/></linearGradient></defs>
-          <rect x="10" y="12" width="200" height="110" rx="52" fill="url(#dots)"/>
-          <g transform="rotate(-13 100 70)"><rect x="67" y="20" width="72" height="91" rx="10" fill="#cbe7de" stroke="#89bfae"/></g>
-          <g transform="rotate(8 112 65)"><rect x="79" y="14" width="72" height="96" rx="10" fill="url(#paper)" stroke="#70a893" strokeWidth="1.5"/>
-          <path d="M94 32h27M94 44h40M94 54h34M94 64h40M94 74h20" stroke="#a2c9bc" strokeWidth="4.5" strokeLinecap="round"/><path d="M94 32h23" stroke="#218165" strokeWidth="5" strokeLinecap="round"/></g>
-          <circle cx="144" cy="94" r="22" fill="#087658" stroke="white" strokeWidth="4"/><path d="m135 94 6 6 12-13" stroke="white" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
-          <path fill="#e6a346" d="m50 40 3 8 8 3-8 3-3 8-3-8-8-3 8-3zM171 29l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
-        </svg>
-          <h3>{claims.length ? `No ${filter.toLowerCase()} claims` : "Your review starts here"}</h3>
-          <p>{claims.length ? "Try a different filter to see your other claims."
-            : source.trim() ? "Select Add Claim and enter one thing your client wants, rules out, or still needs to clarify."
-              : "Analyze a message or add a claim manually to see requirements alongside their source."}</p>
+          <h3>{claims.length ? "No matching requirements" : "Ready to review"}</h3>
+          <p>{claims.length ? "Choose another filter to see the other requirements." : "Select Add Claim to enter a requirement or analyze the message with AI."}</p>
         </div>
       )}
       <div className="claims">{visible.map((claim) => <ClaimCard key={claim.id} claim={claim} source={claim.evidenceSource ?? source}

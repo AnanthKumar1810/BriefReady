@@ -1,6 +1,6 @@
 import { exceedsRequestLimit } from "@/lib/api-body";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, FileText, LockKeyhole, ScanLine, Sparkles } from "lucide-react";
+import { ArrowUpRight, MessageSquareText, LockKeyhole, ScanLine, Sparkles } from "lucide-react";
 import { detectAndRedactPii, type FindingType } from "@/lib/redactor";
 import { sampleClientMessages } from "@/lib/samples";
 import type { QuoteOffsets } from "@/lib/schemas";
@@ -60,8 +60,8 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
   return (
     <section id="intake" tabIndex={-1} className="panel source-pane" aria-labelledby="source-title">
       <div className="panel-heading">
-        <span className="section-icon"><FileText size={19} aria-hidden /></span>
-        <div><h2 id="source-title">Client message</h2><p>Paste a WhatsApp message, email, or notes.</p></div>
+        <span className="section-icon"><MessageSquareText size={19} aria-hidden /></span>
+        <div><h2 id="source-title">Client message</h2><p>Paste an email, chat or meeting notes.</p></div>
         <span className="counter">{source.length.toLocaleString("en-US")} / 12,000</span>
       </div>
       <label htmlFor="source-message" className="sr-only">Paste the client message</label>
@@ -74,17 +74,18 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
             update(text.replace(/\r\n?/g, "\n"), null, true);
           }
         }}
-        placeholder="Paste the client message here…" onChange={(event) => update(event.target.value)} />
-      <div className="source-meta"><span>{source.length === 12000 ? "Character limit reached" : hasDraft ? "Changing the message clears this review" : "Detected contact details are masked in saved drafts."}</span></div>
+        placeholder="Paste your client’s request here…" onChange={(event) => update(event.target.value)} />
+      <div className="source-meta">
+        {!source.trim() && <button type="button" className="example" onClick={() => update(sampleClientMessages[0].message, sampleClientMessages[0].id)}>Try a sample<ArrowUpRight size={14}/></button>}
+        <span>{source.length === 12000 ? "Character limit reached" : hasDraft ? "Changing the message clears this review" : "Saved drafts mask detected contacts."}</span></div>
       {truncated && <p className="warning-text" role="alert">The end of your message was cut off. Please shorten your message before sending.</p>}
-      <div className="sample-row">
-        {!source.trim() && <button className="button example" onClick={() => update(sampleClientMessages[0].message, sampleClientMessages[0].id)}>Try a sample</button>}
+      {source.trim() && <div className="sample-row">
         {sampleClientMessages.map((sample, index) => (
-          <button key={sample.id} className="button sample" aria-pressed={activeSample === sample.id} onClick={() => update(sample.message, sample.id)}>
+          <button type="button" key={sample.id} className="button sample" aria-pressed={activeSample === sample.id || sample.message === source} onClick={() => update(sample.message, sample.id)}>
             {sampleLabels[index]}<ArrowUpRight size={13} aria-hidden />
           </button>
         ))}
-      </div>
+      </div>}
       {evidence && (
         <section className="inset evidence" aria-label="Source evidence">
           <h3><ScanLine size={16} aria-hidden /> Source evidence</h3>

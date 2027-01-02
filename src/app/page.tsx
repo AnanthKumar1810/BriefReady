@@ -1,10 +1,11 @@
 "use client";
 
+import { Flight } from "@/components/Flight";
 import { SessionControls } from "@/components/SessionControls";
 import { audit, clearAllLocalData, exportSessionJson, type Session, type AuditEntry } from "@/lib/storage";
 import { detectAndRedactPii } from "@/lib/redactor";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Layers, Plus, PanelLeft, FileText, ListChecks, History, Send, ShieldCheck, ChevronRight } from "lucide-react";
+import { Plus, LayoutGrid, History, Send, ShieldCheck } from "lucide-react";
 import { SourcePane } from "@/components/SourcePane";
 import { ReviewWorkspace } from "@/components/ReviewWorkspace";
 import { CompiledOutput } from "@/components/CompiledOutput";
@@ -249,65 +250,55 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
   }
 
   const project = sampleClientMessages.find(item => item.message === source);
-  const heading = project ? project.title.split(" (")[0] : source.trim() ? "Project scope" : "New project";
-  const [menu, setMenu] = useState(false);
+  const heading = project ? project.title.split(" (")[0] : "Project workspace";
+
   const [area, setArea] = useState("intake");
 
   function navigate(id: string) {
-    setMenu(false);
+
     setArea(id);
     const element = document.getElementById(id);
     if (element instanceof HTMLDetailsElement) element.open = true;
     requestAnimationFrame(() => {
       element?.focus({preventScroll:true});
-      if (id === "intake" && element) element.scrollTop = 0;
+      if (id === "intake" && element) {
+        element.scrollTop = 0;
+        document.documentElement.scrollTop = 0;
+        return;
+      }
       element?.scrollIntoView?.({block:"start"});
     });
   }
 
   return (
     <>
-      <header className="rail" onKeyDown={event=>{if(event.key==="Escape") setMenu(false)}}>
-        <div className="brand">
-          <span className="brand-icon"><Layers size={22} aria-hidden /></span>BriefReady
-          <button className="mobile-menu" aria-expanded={menu} aria-controls="navigation" aria-label="Workspace menu" onClick={()=>setMenu(!menu)}><PanelLeft size={20}/></button>
+      <header className="masthead">
+        <div className="shell top">
+          <button type="button" className="brand" onClick={()=>navigate("intake")}><Flight compact/>BriefReady</button>
+          <nav aria-label="Project navigation">
+            {([["intake","Workspace",LayoutGrid],["outputs","Outputs",Send],["history","Activity",History]] as const).map(([id,label,Icon]) =>
+              <button type="button" key={id} aria-current={area===id?"location":undefined} onClick={()=>navigate(id)}><Icon size={16}/>{label}</button>)}
+          </nav>
+          <span className="mode"><span/>{mode === "manual" ? "Local Manual Mode" : "AI-Assisted Mode"}</span>
+          <button type="button" aria-label="Reset / New Request" title="Clear the current draft and start a new request" className="button primary reset" onClick={()=>{resetWorkspace();navigate("intake")}}><Plus size={16}/>New request</button>
         </div>
-        <button aria-label="Reset / New Request" title="Clear the current workspace and start again" className="button reset" onClick={()=>{resetWorkspace();navigate("intake")}}><Plus size={17} aria-hidden />New request</button>
-        <nav id="navigation" className={menu?"expanded":""} aria-label="Project navigation">
-          <p>Workspace</p>
-          {([
-            ["intake","Client message",FileText],
-            ["review","Scope review",ListChecks],
-            ["outputs","Client outputs",Send],
-            ["history","Activity log",History]
-          ] as const).map(([id,label,Icon])=>
-            <button key={id} aria-current={area===id?"location":undefined} onClick={()=>navigate(id)}>
-              <Icon size={17}/>{label}
-              {id==="review" && claims.length>0 && <span>{claims.length}</span>}
-            </button>)}
-        </nav>
-        <div className="storage">
-          <p>Session</p>
-          <SessionControls lastSavedRef={lastSavedRef} session={session} restore={restore} reset={reset} />
-        </div>
-        <div className="local-note"><ShieldCheck size={19}/><div>Local workspace<small>Drafts stay on this device</small></div></div>
       </header>
       <main className="shell main" onFocus={e=>{
         const section=e.target.closest("#history,#outputs,#review,#intake");
-        if(section) setArea(section.id);
+        if(section) setArea(section.id==="review"?"intake":section.id);
       }}>
-        <div className="project-header">
-          <div className="breadcrumbs">Workspace <ChevronRight size={14}/> Project brief</div>
-          <div className="title-row">
-            <h1>{heading}</h1>
-            <span className="mode"><span className="mode-dot" />{mode === "manual" ? "Local Manual Mode" : "AI-Assisted Mode"}</span>
-          </div>
-          <p>{source.trim() ? "Check each requirement against the original message before sharing." : "Start with a client message. Review the scope, then share your brief."}</p>
-        </div>
+        <section className="cover" aria-label="Current project">
+          <Flight/>
+          <h1>{heading}</h1>
+          <p>{source.trim() ? "Check the source, resolve open questions and approve the work." : "Turn a client message into a clear, approved scope of work."}</p>
+        </section>
         <div className="workspace">
           <SourcePane analyzed={mode === "ai"} key={"source-" + sourceKey} source={source} changeSource={changeSource} evidence={activeEvidence}
             step={step} cancel={()=>{invalidateDraftRequest();setAnalyzing(false);setMode("manual");setAnalysisNotice("Analysis cancelled. Add claims manually.");}} requestDraft={requestDraft} analyzing={analyzing} hasDraft={hasDraft} analysisNotice={analysisNotice} />
-          <ReviewWorkspace session={session} changeReply={(text, items) => {
+          <ReviewWorkspace loadSample={message=>{
+            changeSource(message,true);
+            setSourceKey(k=>k+1);
+          }} session={session} changeReply={(text, items) => {
               if (!fits({reply: text, proposals: items})) return;
               setReply(text);
               setProposals(items);
@@ -338,6 +329,10 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
           />
         </div>
         <CompiledOutput key={reviewVersion} outputs={outputs} ledger={ledger} comparison={comparison} />
+        <footer className="storage">
+          <div><ShieldCheck size={17}/> Local draft <span>Stored in this browser</span></div>
+          <SessionControls lastSavedRef={lastSavedRef} session={session} restore={restore} reset={reset} />
+        </footer>
       </main>
     </>
   );

@@ -88,6 +88,7 @@ export function CompiledOutput({ outputs, ledger, comparison }: { comparison: Co
       </div>
       <AuditLedger entries={ledger} />
       <div className="client-print">
+        <div className="print-title"><strong>Project scope</strong><span>BriefReady</span></div>
         <section>
           <h2>Confirmed Project Brief</h2>
           {!outputs.brief.items.length && <p>None listed.</p>}
