@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { clearAllLocalData, exportSessionJson, importSessionJson, loadSession, maxSessionSize, sessionKey, type Session } from "@/lib/storage";
 
-export function SessionControls({ session, restore, reset }: {
+export function SessionControls({ session, restore, reset, lastSavedRef }: {
   session: Session;
+  lastSavedRef: React.RefObject<string | null>;
   restore: (session: Session) => void;
   reset: () => void;
 }) {
@@ -11,35 +12,65 @@ export function SessionControls({ session, restore, reset }: {
   const input = useRef<HTMLInputElement>(null);
   const request = useRef(0);
   const mounted = useRef(false);
+  const restoring = useRef(false);
   const wasActive = useRef(false);
   const active = !!(session.source || session.reply || session.claims.length || session.questions.length || session.audit.length);
   useEffect(() => {
     let cancelled = false;
     mounted.current = true;
+    // A restored tab must not write its own restore event back to other tabs.
+    try { lastSavedRef.current = localStorage.getItem(sessionKey); } catch { /* loadSession reports unavailable storage */ }
     const saved = loadSession();
+    const changed = (event: StorageEvent) => {
+      if (event.key !== sessionKey && event.key !== null) return;
+      if (localStorage.getItem(sessionKey) === lastSavedRef.current) return;
+      request.current++;
+      reset();
+    };
+    window.addEventListener("storage", changed);
     queueMicrotask(() => {
       if (cancelled) return;
-      if (saved?.ok) restore(saved.session);
+      if (saved?.ok) { restoring.current = true; restore(saved.session); }
       else if (saved) setNotice(saved.error);
       setReady(true);
     });
-    return () => { cancelled = true; mounted.current = false; };
-  }, [restore]);
+    return () => { cancelled = true; mounted.current = false; window.removeEventListener("storage", changed); };
+  }, [restore, reset, lastSavedRef]);
 
   useEffect(() => {
     if (!ready) return;
+    if (restoring.current) {
+      restoring.current = false;
+      wasActive.current = active;
+      return;
+    }
+    // A write can precede delivery of the other tab's storage event.
+    try {
+      if (localStorage.getItem(sessionKey) !== lastSavedRef.current) {
+        queueMicrotask(reset);
+        return;
+      }
+    } catch {
+      if (active) queueMicrotask(() => setNotice("Could not save this draft in your browser. Export a file to keep your work."));
+      return;
+    }
     if (!active) {
       if (wasActive.current && !clearAllLocalData()) queueMicrotask(() => setNotice("Could not clear your saved draft. Allow browser storage and retry."));
+      else lastSavedRef.current = null;
       wasActive.current = false;
       return;
     }
     wasActive.current = true;
     try {
-      localStorage.setItem(sessionKey, exportSessionJson(session));
+      const raw = exportSessionJson(session);
+      if (raw !== lastSavedRef.current) {
+        localStorage.setItem(sessionKey, raw);
+        lastSavedRef.current = raw;
+      }
     } catch {
       queueMicrotask(() => setNotice("Could not save this draft in your browser. Export a file to keep your work."));
     }
-  }, [active, ready, session]);
+  }, [active, ready, session, lastSavedRef, reset]);
 
   useEffect(() => {
     if (!notice) return;
@@ -69,7 +100,7 @@ export function SessionControls({ session, restore, reset }: {
       if (!result.ok) return setNotice(result.error);
       if (active && !window.confirm("Replace this review and its saved draft with the imported session?")) return;
       restore(result.session);
-      setNotice("Session imported. Quotes and approvals were checked again.");
+      setNotice("Session imported. Review imported commitments before approving them again.");
     } catch {
       if (mounted.current && current === request.current) setNotice("Could not read this file. Choose a .briefready.json file and try again.");
     }
@@ -86,7 +117,7 @@ export function SessionControls({ session, restore, reset }: {
     <button className="button secondary small" onClick={() => input.current?.click()}>Import session</button>
     <button className="button ghost small" onClick={() => {
       if (!window.confirm("Wipe the saved BriefReady draft and clear this workspace?")) return;
-      if (clearAllLocalData()) reset();
+      if (clearAllLocalData(lastSavedRef.current)) reset();
       else setNotice("Could not wipe your draft. Allow browser storage and try again.");
     }}>Wipe Local Data</button>
     {notice && <div className="toast" role="alert">{notice}</div>}

@@ -1,12 +1,11 @@
 import { verifyReconciliation, explicitForkExclusion } from "./reconcile-gate";
-import { LlmDiffProposalSchema, DiffFields, ClaimCategorySchema, type VerifiedDiffProposal } from "./schemas";
+import { approvalWarnings, LlmDiffProposalSchema, DiffFields, ClaimCategorySchema, type VerifiedDiffProposal } from "./schemas";
 import { z } from "zod";
 import { LlmCandidateClaimSchema, LlmCandidateQuestionSchema, type VerifiedClaim } from "./schemas";
 import { detectAndRedactPii } from "./redactor";
 import {
   findQuoteOffsets,
   reviewDetails,
-  downgradeFlags,
   detectImplementationFork,
   inspectClaimEvidence,
 } from "./trust-gate";
@@ -210,11 +209,38 @@ export function exportSessionJson(session: Session) {
   return raw;
 }
 
+// File IDs are untrusted free text. Rebuild the graph before restoring decisions.
+function remapFile(data: Stored) {
+  const proposals = new Map(data.proposals?.map((p,i) => [p.id, "diff-" + i]));
+  const questions = new Map(data.questions.map((q,i) => [q.id, "question-" + i]));
+  const claims = new Map(data.claims.map((c,i) => {
+    const reply = c.id.startsWith("reply-") && proposals.get(c.id.slice(6));
+    return [c.id, reply ? "reply-" + reply : "task-" + i];
+  }));
+  const core = /^core-(count|assets|deadline|budget|finish)$/;
+  const task = (id:string) => claims.get(id) ?? (core.test(id) ? id : null);
+  for (const item of [...data.claims, ...data.questions]) {
+    item.impactedTaskIds = [...new Set(item.impactedTaskIds.flatMap(id => task(id) ?? []))];
+  }
+  for (const c of data.claims) c.id = claims.get(c.id)!;
+  for (const q of data.questions) {
+    q.id = questions.get(q.id)!;
+    delete q.resolvedInTurn2;
+    delete q.resolutionQuote;
+  }
+  for (const p of data.proposals ?? []) {
+    p.id = proposals.get(p.id)!;
+    if (p.targetClaimId) p.targetClaimId = task(p.targetClaimId) ?? "unknown-task";
+    if (p.targetQuestionId) p.targetQuestionId = questions.get(p.targetQuestionId) ?? "unknown-question";
+  }
+}
+
 export function importSessionJson(raw: string, origin: "file" | "browser" = "file"): RestoreResult {
   try {
     if (new Blob([raw]).size > maxSessionSize) throw new Error();
     const parsed = sessionSchema.parse(JSON.parse(raw));
     const data = sanitize(parsed);
+    if (origin === 'file') remapFile(data);
     const history = [...data.audit];
     if (parsed.source !== data.source)
       history.push(audit("PII Redacted", "Private details masked during restore"));
@@ -243,14 +269,8 @@ export function importSessionJson(raw: string, origin: "file" | "browser" = "fil
       if (second && (c.turn2Quote !== c.exactQuote || evidence.quoteStatus !== "verified"))
         reasons.push("reply evidence changed");
       if (!claim.meaningConfirmedByHuman) reasons.push("human confirmation is missing");
-      const warnings = claim.trustFlags.filter(
-        (flag) =>
-          flag === "unverified_quote" ||
-          flag === "prompt_injection_suspected" ||
-          (claim.category === "Confirmed" &&
-            downgradeFlags.has(flag) &&
-            !(confirmedB && flag === "negation_detected")),
-      );
+      if (origin === "file") reasons.push("confirm imported wording");
+      const warnings = approvalWarnings(claim);
       if (warnings.length) reasons.push("check the source wording (" + warnings.join(", ") + ")");
       if (!reasons.length) return claim;
       history.push(audit("Approval Requires Review", claim.title.slice(0, 150) + " — " + reasons.join(", ")));
@@ -276,6 +296,7 @@ export function importSessionJson(raw: string, origin: "file" | "browser" = "fil
       if (p.flags?.includes("invalid_target") && !checked.flags.includes("invalid_target"))
         checked.flags.push("invalid_target");
       const invalid =
+        origin === "file" ||
         (!p.meaningConfirmedByHuman && p.decisionState === "accepted") ||
         checked.quoteStatus !== "verified" ||
         checked.flags.some((f) => f === "invalid_target" || f === "prompt_injection_suspected");
@@ -299,7 +320,9 @@ export function importSessionJson(raw: string, origin: "file" | "browser" = "fil
         meaningConfirmedByHuman: decisionState === "accepted" && p.meaningConfirmedByHuman,
       };
     });
-    return { ok: true, session: { ...data, claims, questions, proposals, audit: history } };
+    const session = { ...data, claims, questions, proposals, audit: history.slice(-10000) };
+    exportSessionJson(session);
+    return { ok: true, session };
   } catch {
     return {
       ok: false,
@@ -317,8 +340,9 @@ export function loadSession(): RestoreResult | null {
   }
 }
 
-export function clearAllLocalData() {
+export function clearAllLocalData(expected?: string | null) {
   try {
+    if (expected !== undefined && localStorage.getItem(sessionKey) !== expected) return false;
     localStorage.removeItem(sessionKey);
     return true;
   } catch {

@@ -1,5 +1,5 @@
 import { proposal, withConfirmations } from "./trust-gate";
-import type { RankedQuestion, VerifiedClaim } from "./schemas";
+import { isApproved, type RankedQuestion, type VerifiedClaim } from "./schemas";
 
 function oneLine(text: string) {
   return text.replace(/\s+/g, " ").trim();
@@ -27,11 +27,12 @@ export function compileOutputs(
   claims: readonly VerifiedClaim[],
   questions: readonly Pick<RankedQuestion, "id" | "question" | "reason" | "impactedTaskIds">[],
 ) {
-  const approved = claims.filter((claim) => claim.approvalState === "approved");
+  const approved = claims.filter(isApproved);
   const confirmed = approved.filter((claim) => claim.category === "Confirmed");
   const confirmedItems = confirmed.map((claim) => ({
     claimId: claim.id,
-    title: claim.title,
+    title: claim.title + claim.implementationForks.filter(f => !f.selectedOption)
+      .map(f => " (" + f.title + " option not chosen)").join(""),
     detail: claim.detail,
     chosenOptions: claim.implementationForks.flatMap((fork) =>
       fork.selectedOption

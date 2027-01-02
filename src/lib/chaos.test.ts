@@ -403,7 +403,7 @@ describe("production audit", () => {
 
   it.each([
     ["Build a salon website", "salon website", 5],
-    ["Build a 3-page static portfolio (Home, Work, Contact). I will send all text and photos by Jan 5. Launch by Jan 15. Budget ₹15,000 fixed, signed off by me, 2 revision rounds included. No blog or payments.", "3-page static portfolio", 0],
+    ["Build a 3-page static portfolio (Home, Work, Contact). I will send all text and photos by Jan 5. Launch by Jan 15. Budget ₹15,000 fixed, signed off by me, 2 revision rounds included. Complete when the site is live. No blog or payments.", "3-page static portfolio", 0],
   ] as const)("checks manual and AI detail cards for %s", async (message, quote, count) => {
     provider.mockResolvedValueOnce(geminiReply("Website", quote));
     const { container } = render(createElement(Home));
@@ -523,4 +523,44 @@ describe("reply review and cancellation",()=>{
   expect(screen.queryByText("Late result")).toBeNull();expect(screen.getByLabelText("Update type")).toBeTruthy();
   setSource("Entirely separate request");expect(screen.getByLabelText<HTMLTextAreaElement>("Client reply").value).toBe("");
  });
+});
+
+describe("audit input and storage limits", () => {
+  it("counts the full encoded request before either AI call", async () => {
+    const send = vi.fn();
+    vi.stubGlobal("fetch", send);
+    render(createElement(Home));
+    await act(async () => {});
+    const text = "క".repeat(11000);
+    setSource(text);
+    analyze();
+    expect(analyzeButton().disabled).toBe(true);
+    expect(source().value).toBe(text);
+    setSource("Build a website");
+    fireEvent.click(screen.getByRole("button", { name: "Reconcile Reply (Turn 2)" }));
+    fireEvent.change(screen.getByLabelText("Client reply"), { target: { value: text } });
+    fireEvent.click(screen.getByLabelText(/Send the redacted reply/));
+    fireEvent.click(screen.getByRole("button", { name: "Compare Reply with AI" }));
+    await screen.findByText(/exceed 32 KB/);
+    expect(send).not.toHaveBeenCalled();
+    expect(screen.getByLabelText<HTMLTextAreaElement>("Client reply").value).toBe(text);
+  });
+
+  it.each(["claims", "questions"])("rejects too many %s without replacing the exportable draft", async field => {
+    render(createElement(Home));
+    await act(async () => {});
+    setSource("Build a website");
+    const claim = { category:"Confirmed", detail:"", implementationOpen:false, exactQuote:"website", source:"ai", approvalState:"pending", implementationForks:[], meaningConfirmedByHuman:false, quoteStatus:"verified", quoteOffsets:{start:8,end:15}, trustFlags:[] };
+    const items = Array.from({length:field === "claims" ? 251 : 501}, (_,i) => ({
+      id:String(i), impactedTaskIds:[], ...(field === "claims" ? {...claim,title:"Page "+i} : {question:"Which page "+i+"?",reason:""})
+    }));
+    const data = { projectSummary:"Draft",claims:[],questions:[],[field]:items };
+    vi.stubGlobal("fetch",vi.fn().mockResolvedValue(Response.json(data)));
+    analyze();
+    await screen.findByText(/Draft limit reached/);
+    const saved = JSON.parse(localStorage.getItem("briefready:session:v1")!);
+    expect(saved[field]).toEqual([]);
+    expect(saved.source).toBe("Build a website");
+    expect(screen.getByRole<HTMLButtonElement>("button",{name:"Export session"}).disabled).toBe(false);
+  });
 });

@@ -52,7 +52,7 @@ it("preserves valid approvals and computes offsets after masking contacts", () =
   session.claims[0].implementationForks[0].selectedOption = "A";
   const raw = exportSessionJson(session);
   expect(raw).not.toContain("salon@example.com");
-  const result = importSessionJson(raw);
+  const result = importSessionJson(raw, "browser");
   if (!result.ok) throw new Error(result.error);
   const claim = result.session.claims[0];
   expect(claim.approvalState).toBe("approved");
@@ -121,8 +121,16 @@ it("saves ranked AI questions without persisting derived fields or relaxing impo
   for (const restored of [loadSession(), importSessionJson(raw)]) {
     if (!restored?.ok) throw new Error("Expected a saved AI draft");
     expect(restored.session.questions).toEqual([{
-      id: "q1", question: "Which booking system?", reason: "Choose scope", impactedTaskIds: ["task"],
+      id: restored.session.claims[0].id === "task" ? "q1" : "question-0", question: "Which booking system?", reason: "Choose scope", impactedTaskIds: [restored.session.claims[0].id],
     }]);
   }
   expect(importSessionJson(JSON.stringify({ ...JSON.parse(raw), questions: [ranked] })).ok).toBe(false);
+});
+
+it("refuses to clear a newer project from a stale tab", () => {
+  const first = exportSessionJson(fixture());
+  const second = exportSessionJson({...fixture(),source:"Another client"});
+  localStorage.setItem(sessionKey,second);
+  expect(clearAllLocalData(first)).toBe(false);
+  expect(localStorage.getItem(sessionKey)).toBe(second);
 });

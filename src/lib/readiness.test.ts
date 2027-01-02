@@ -33,7 +33,7 @@ describe("implementation choices", () => {
 });
 
 const sparse = "Build a salon website";
-const complete = "5 pages. We supply photos and copy. Due Friday. Budget $400 approved by Lee. Two revisions.";
+const complete = "5 pages. We supply photos and copy. Due Friday. Budget $400 approved by Lee. Two revisions. Complete when the site passes review.";
 it("asks about each missing dimension once in manual and AI reviews", () => {
   for (const claims of [[], [draft(sparse)]]) {
     const review = reviewDetails(sparse, claims);

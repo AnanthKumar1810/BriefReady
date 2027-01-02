@@ -139,7 +139,7 @@ it.each([true, false])("only explicit B exclusion removes follow-up (%s)", (expl
     explicit ? "Client-confirmed exclusion" : "Proposed exclusion",
   );
   expect(output(next).questions.items.some((q) => q.question.includes("Option B"))).toBe(!explicit);
-  const restored = importSessionJson(exportSessionJson(next));
+  const restored = importSessionJson(exportSessionJson(next), "browser");
   expect(restored.ok && output(restored.session).exclusions.markdown).toEqual(output(next).exclusions.markdown);
 });
 it("accepts manual new items offline and attaches forks", () => {
@@ -192,4 +192,18 @@ it("rejects stale evidence even if cached status still says verified", () => {
   const { session } = fixture();
   session.reply = "This reply changed";
   expect(apply(session)).toBe(session);
+});
+
+it("remaps personal proposal and target IDs and reopens imported reply decisions", () => {
+  const {session} = fixture();
+  const raw = JSON.parse(exportSessionJson(apply(session)));
+  raw.proposals[0].id = "private@example.org";
+  raw.proposals[0].targetClaimId = raw.claims[0].id = "9876543210";
+  const result = importSessionJson(JSON.stringify(raw));
+  if (!result.ok) throw Error(result.error);
+  const restored = result.session;
+  expect(exportSessionJson(restored)).not.toMatch(/private@example.org|9876543210/);
+  expect(restored.proposals?.[0]).toMatchObject({
+    targetClaimId:restored.claims[0].id, decisionState:"pending",meaningConfirmedByHuman:false
+  });
 });

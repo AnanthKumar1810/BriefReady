@@ -81,3 +81,9 @@ it("masks a standalone Gemini token without a key label", () => {
   expect(result.redactedText).not.toContain(token);
   expect(result.findings[0].type).toBe("api_key");
 });
+
+it("keeps overlapping phone-like emails and UPI handles intact as single redactions", () => {
+  const result = detectAndRedactPii("9876543210@upi or 9876543210@example.org");
+  expect(result.findings.map(f => f.type)).toEqual(["upi", "email"]);
+  expect(result.redactedText).toBe("[UPI_1] or [EMAIL_2]");
+});

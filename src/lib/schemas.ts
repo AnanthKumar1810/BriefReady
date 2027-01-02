@@ -104,15 +104,38 @@ export type RankedQuestion = z.infer<typeof LlmCandidateQuestionSchema> & {
   priority: "High" | "Medium" | "Low";
 };
 
+export const downgradeFlags = new Set<TrustFlag>([
+  "scope_deferred", "client_owned",
+  "missing_quote", "unverified_quote", "negation_detected", "hinglish_exclusion",
+  "question_detected", "scope_reversal", "prompt_injection_suspected",
+]);
+
+export function approvalWarnings(claim: VerifiedClaim) {
+  const explicitUpgradeExclusion = claim.lastUpdatedTurn === 2 && claim.turn2Quote === claim.exactQuote &&
+    claim.implementationForks.length === 1 && claim.implementationForks[0].selectedOption === "A" &&
+    claim.implementationForks[0].clientExcludedB;
+  const warnings = claim.trustFlags.filter(flag =>
+    flag === "unverified_quote" || flag === "prompt_injection_suspected" ||
+    (claim.category === "Confirmed" && downgradeFlags.has(flag) &&
+      !(flag === "negation_detected" && explicitUpgradeExclusion)));
+  if (claim.quoteStatus === "not_found" || claim.quoteStatus === "unverified" ||
+      (claim.category === "Confirmed" && (!claim.exactQuote?.trim() || !claim.quoteOffsets || claim.quoteStatus !== "verified"))) {
+    warnings.push("unverified_quote");
+  }
+  return [...new Set(warnings)];
+}
+
+export function isApproved(claim: VerifiedClaim) {
+  return claim.approvalState === "approved" && claim.meaningConfirmedByHuman && !approvalWarnings(claim).length;
+}
+
 export function approveClaim(
   claim: VerifiedClaim,
   meaningConfirmed: boolean,
 ): VerifiedClaim {
   if (
     meaningConfirmed !== true ||
-    (claim.source === "ai" &&
-      claim.category === "Confirmed" &&
-      claim.quoteStatus === "not_found")
+    approvalWarnings(claim).length > 0
   ) {
     return claim;
   }

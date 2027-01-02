@@ -1,3 +1,4 @@
+import { exceedsRequestLimit } from "@/lib/api-body";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, FileText, LockKeyhole, ScanLine, Sparkles } from "lucide-react";
 import { detectAndRedactPii, type FindingType } from "@/lib/redactor";
@@ -19,11 +20,12 @@ type Props = {
   analyzing: boolean;
   cancel:()=>void;
   step:number;
+  analyzed: boolean;
   hasDraft: boolean;
   analysisNotice: string;
 };
 
-export function SourcePane({ source, changeSource, evidence, requestDraft, analyzing, cancel, step, hasDraft, analysisNotice }: Props) {
+export function SourcePane({ source, changeSource, evidence, requestDraft, analyzing, cancel, step, hasDraft, analyzed, analysisNotice }: Props) {
   const [truncated, setTruncated] = useState(false);
   const [consent, setConsent] = useState(false);
   const [unmasked, setUnmasked] = useState<string[]>([]);
@@ -38,6 +40,7 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
     }
     return { message: text.trim() };
   }, [source, findings, unmasked]);
+  const tooLarge = exceedsRequestLimit(JSON.stringify({ ...preview, optIn:true }));
   const validLength = !truncated && preview.message.length >= 10 && preview.message.length <= 12_000;
   const markRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -118,7 +121,8 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
             <span>Send redacted message for AI draft analysis</span>
           </label>
           {unmasked.length > 0 && <p className="warning-text">Unchecked details will be included if you send this message.</p>}
-          <button className="button secondary" disabled={!consent || !validLength || analyzing} aria-busy={analyzing}
+          {tooLarge && <p role="alert">The redacted request exceeds 32 KB. Shorten it or continue manually.</p>}
+          <button className="button secondary" disabled={analyzed || tooLarge || !consent || !validLength || analyzing} aria-busy={analyzing}
             onClick={() => requestDraft({ ...preview, optIn: consent })}>
             <Sparkles size={15} aria-hidden /> {analyzing ? "Analyzing message…" : "Analyze with AI"}
           </button>

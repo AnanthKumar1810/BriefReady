@@ -64,6 +64,14 @@ export function parseDraft(output: string) {
   }
   const parsed = LlmExtractionSchema.safeParse(value);
   if (!parsed.success) return null;
-  const claims = parsed.data.claims;
-  return new Set(claims.map(({ id }) => id)).size === claims.length ? parsed.data : null;
+  const { claims, questions } = parsed.data;
+  for (const items of [claims, questions]) {
+    if (items.some(({id}) => !id.trim() || id !== id.trim() || id.length > 128) ||
+        new Set(items.map(({id}) => id)).size !== items.length) return null;
+  }
+  const valid = new Set(claims.map(c => c.id));
+  for (const item of [...claims, ...questions]) {
+    item.impactedTaskIds = [...new Set(item.impactedTaskIds.filter(id => valid.has(id)))];
+  }
+  return parsed.data;
 }

@@ -144,7 +144,7 @@ describe("Trust Gate", () => {
 describe("Zero-AI Compiler", () => {
   it("includes only approved Confirmed claims in the checklist", () => {
     const claim = verify("Add a landing page", candidate("Add a landing page"));
-    const approved: VerifiedClaim = { ...claim, approvalState: "approved" };
+    const approved: VerifiedClaim = { ...claim, approvalState: "approved", meaningConfirmedByHuman: true };
     const output = compileOutputs("", [
       approved,
       { ...claim, id: "pending", title: "Pending item" },
@@ -165,7 +165,7 @@ describe("Zero-AI Compiler", () => {
     const booking = claim.implementationForks[0];
     const approved: VerifiedClaim = {
       ...claim,
-      approvalState: "approved",
+      approvalState: "approved", meaningConfirmedByHuman: true,
       implementationForks: [{ ...booking, selectedOption: "A" }],
     };
     const questions = rankQuestions(

@@ -1,3 +1,4 @@
+import { isApproved } from "./schemas";
 import type { reviewDetails } from "./trust-gate";
 
 export function readiness(review: ReturnType<typeof reviewDetails>) {
@@ -13,7 +14,7 @@ export function readiness(review: ReturnType<typeof reviewDetails>) {
     if (claim.id.startsWith("core-") && claim.category === "Missing") continue;
     total++;
     if (claim.approvalState === "needs_reapproval") groups.edits.ids.push(claim.id);
-    if (claim.approvalState === "pending") groups.pending.ids.push(claim.id);
+    if (claim.approvalState !== "needs_reapproval" && !isApproved(claim)) groups.pending.ids.push(claim.id);
     if (claim.exactQuote || claim.quoteStatus !== "not_applicable") {
       total++;
       if (claim.quoteStatus !== "verified") groups.quotes.ids.push(claim.id);

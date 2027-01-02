@@ -65,7 +65,7 @@ export function CompiledOutput({ outputs, ledger, comparison }: { comparison: Co
   return (
     <section className="panel output" aria-labelledby="output-title">
       <div className="panel-heading spaced">
-        <div className="panel-heading"><span className="section-icon"><FileOutput size={19} aria-hidden /></span><div><h2 id="output-title">Ready to share</h2><p>Approved scope and client questions, ready to copy.</p></div></div>
+        <div className="panel-heading"><span className="section-icon"><FileOutput size={19} aria-hidden /></span><div><h2 id="output-title">Project outputs</h2><p>Check unresolved details before sharing approved scope.</p></div></div>
         <div className="actions">
         <button className="button secondary small" disabled={!clientSections.length} onClick={() => window.print()}>Print / Save Client PDF</button>
         <button className="button primary small" disabled={!hasContent} onClick={copy}>

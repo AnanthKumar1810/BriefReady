@@ -1,3 +1,8 @@
+const limit = 32 * 1024;
+export function exceedsRequestLimit(body: string) {
+  return new TextEncoder().encode(body).byteLength > limit;
+}
+
 export function response(body: object, status = 200, headers?: Record<string, string>) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
 }
@@ -9,7 +14,6 @@ export function fallback(status: number, code: string, error: string, headers?: 
 export async function readPayload(request: Request) {
   let payload: unknown;
   try {
-    const limit = 32 * 1024;
     const tooLarge = () =>
       response({ code: "BODY_TOO_LARGE", error: "Shorten your message to fit within 32 KB and try again." }, 413);
     if (Number(request.headers.get("content-length")) > limit) return tooLarge();

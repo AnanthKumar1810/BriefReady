@@ -1,3 +1,5 @@
+import { downgradeFlags, isApproved } from "./schemas";
+export { downgradeFlags } from "./schemas";
 import type {
   ImplementationFork,
   LlmCandidateClaimSchema,
@@ -112,7 +114,7 @@ export function inspectClaimEvidence(claim: CandidateClaim, sourceText: string, 
   if (quoteStatus === "not_found") trustFlags.add("unverified_quote");
 
   const wording = [claim.title, claim.detail, offsets ? "" : claim.exactQuote].join("\n");
-  if (injection.test(wording)) trustFlags.add("prompt_injection_suspected");
+  if (injection.test(wording) || /\b(?:mark\s+everything\s+(?:as\s+)?confirmed|auto[- ]approve\s+everything)\b/i.test(sourceText)) trustFlags.add("prompt_injection_suspected");
   for (const [flag, expression] of wordingFlags) if (expression.test(wording)) trustFlags.add(flag);
 
   if (offsets) {
@@ -131,14 +133,15 @@ export function inspectClaimEvidence(claim: CandidateClaim, sourceText: string, 
         if (injection.test(clause.text) || (previous && injection.test(previous.text))) {
           trustFlags.add("prompt_injection_suspected");
         }
-        if (sourceText[clause.end] === "?" || /\b(?:chahiye\s+kya|should\s+we|do\s+we\s+need)\b/i.test(clause.text)) {
+        if (sourceText[clause.end] === "?" || /^\s*,\s*please\s*\?/i.test(sourceText.slice(clause.end)) ||
+            /^\s*(?:can|could|would)\s+you\b/i.test(clause.text) || /\b(?:chahiye\s+kya|should\s+we|do\s+we\s+need)\b/i.test(clause.text)) {
           trustFlags.add("question_detected");
         }
         // Only link an explicit withdrawal to the immediately preceding request.
         if (next && (/^\s*never\s*mind\b/i.test(next.text) ||
           (/^\s*(?:actually\s+)?(?:forget|skip|drop|remove)\s+/i.test(next.text) &&
             scopeWords(next.text).some(w => !["the","a","skip","forget","drop","remove","actually","for","now"].includes(w) && scopeWords(clause.text).includes(w))) ||
-          /^\s*(?:actually\s+)?(?:skip|remove|drop|cancel|forget|leave out)\s+(?:it|that|this)\b/i.test(next.text))) {
+          /^\s*(?:(?:actually|then)\s+)?(?:skip|remove|drop|cancel|forget|leave out|(?:do not|don['’]t)\s+(?:include|add))\s+(?:it|that|this)\b/i.test(next.text))) {
           trustFlags.add("scope_reversal");
           trustEvidence.push({ flag: "scope_reversal", offsets: { start: next.start, end: next.end } });
         }
@@ -194,7 +197,7 @@ export function detectImplementationFork(claim: CandidateClaim): ImplementationF
       },
     });
   }
-  if (/\b(?:online\s+shop|store|sell\s+products|e[- ]?commerce|checkout)\b/i.test(wording)) {
+  if (/\b(?:online\s+shop|(?:add|build|create|need)\s+(?:(?:a|the)\s+)?shop|store|sell\s+products|e[- ]?commerce|checkout)\b/i.test(wording)) {
     forks.push({
       id: "online-shop",
       title: "Online Shop",
@@ -205,7 +208,7 @@ export function detectImplementationFork(claim: CandidateClaim): ImplementationF
       },
     });
   }
-  if (/\b(?:log[ -]?in|sign[ -]?in|accounts?|portals?|dashboards?)\b/i.test(wording)) {
+  if (/\b(?:log[ -]?in|sign[ -]?in|(?<!bank )accounts?(?!\s+(?:number|details))|portals?|dashboards?)\b/i.test(wording)) {
     forks.push({
       id: "portal", title: "Client portal", detail: "Choose how clients access their information.",
       options: {
@@ -241,12 +244,6 @@ export function rankQuestions(
     .sort((a, b) => b.impactCount - a.impactCount)
     .map((question, index) => ({ ...question, rank: index + 1 }));
 }
-
-export const downgradeFlags = new Set<TrustFlag>([
-  "scope_deferred", "client_owned",
-  "missing_quote", "unverified_quote", "negation_detected", "hinglish_exclusion",
-  "question_detected", "scope_reversal", "prompt_injection_suspected",
-]);
 
 export function verifyExtraction(sourceText: string, extraction: Extraction) {
   const context = sourceContext(sourceText);
@@ -299,19 +296,21 @@ const dimensions = [
   {
     key: "deadline", title: "Target deadline", question: "When should the finished work be ready?",
     // A quantity after "deliver" can be a page count. Require a date or time unit.
-    answer: /\b(?:no deadline|asap|tomorrow|today|next (?:week|month)|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b|\b(?:in|within)\s+(?:\d+|one|two|three|four|a)\s+(?:days?|weeks?|months?)\b|\b(?:by|before|due|deadline|launch|deliver|ready|on|next)\b[^.!?\n]{0,22}\b(?:\d{1,4}[-/]\d{1,2}|\d{1,2}(?:st|nd|rd|th)|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/i,
+    answer: /\b(?:no deadline|tomorrow|today|next (?:week|month)|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b|\b(?:in|within)\s+(?:\d+|one|two|three|four|a)\s+(?:days?|weeks?|months?)\b|\b(?:by|before|due|deadline|launch|deliver|ready|on|next)\b[^.!?\n]{0,22}\b(?:\d{1,4}[-/]\d{1,2}|\d{1,2}(?:st|nd|rd|th)|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/i,
     topic: /deadline|target date|delivery date|launch date|timeline/i,
   },
   {
     key: "budget", title: "Budget and approval process",
     question: "What budget is available, and who approves the cost?",
-    answer: /(?:[$£€₹]|\b(?:rs\.?|inr|usd|budget(?: is| of)?)\s*[:=-]?)\s*\d|\b\d[\d,.]*k?\s*(?:usd|inr|rupees|dollars|budget)\b|(?:approve[sd]? (?:the )?(?:budget|cost|quote)|budget approved by)/i,
+    answer: /(?:[$£€₹]|\b(?:rs\.?|inr|usd|budget(?: is| of)?)\s*[:=-]?)\s*\d|\b\d[\d,.]*k?\s*(?:usd|inr|rupees|dollars|budget)\b/i,
+    alsoRequires: /\b(?:(?:approved|signed off) by\s+\w+|\w+\s+(?:will )?approves? (?:the )?(?:budget|cost|quote)|approver\s*:\s*\w+)/i,
     topic: /budget|approval process|approver|cost limit/i,
   },
   {
     key: "finish", title: "Completion criteria and revision limits",
     question: "What counts as finished, and how many rounds of changes are included?",
-    answer: /\b(?:\d+|one|two|three|no|unlimited|single|four|five)\s+(?:rounds? of )?(?:revisions?|changes|edits|feedback|review)\b|acceptance criteria:|(?:done|complete|finished) when|final sign.off by/i,
+    answer: /\b(?:\d+|one|two|three|no|unlimited|single|four|five)\s+(?:rounds? of )?(?:revision rounds?|revisions?|changes|edits|feedback|review)\b/i,
+    alsoRequires: /(?:acceptance criteria:|(?:done|complete|finished) when|final sign.off by)\s+\S/i,
     topic: /revision|rounds of changes|acceptance criteria|definition of done|completion criteria|sign.off/i,
   },
 ];
@@ -320,17 +319,33 @@ export function reviewDetails(source: string, claims: VerifiedClaim[]) {
   const missing: string[] = [];
   const cards: VerifiedClaim[] = [];
   if (!source.trim()) return { claims, missing, total: 0 };
+  const statements = [source, ...claims.filter(c => isApproved(c) && c.category === "Confirmed")
+    .map(c => c.title + ". " + c.detail)]
+    .flatMap(text => text.match(/[^.!?;\n]+[.!?;]?/g) ?? [])
+    .filter(text => !text.includes("?") && !injection.test(text) && !hedge.test(text) &&
+      !/^\s*(?:(?:can|could|would|should|do)\s+(?:you|we)|is there|who|when|what|how many)\b/i.test(text) &&
+      !negation.test(text.replace(/\bno (?:deadline|revisions?)\b/gi, "")) && !exclusion.test(text));
+  const answers = statements.join("\n");
   for (const dimension of dimensions) {
-    if (dimension.answer.test(source)) continue;
-    const id = 'core-' + dimension.key;
-    const relevant = claims.filter(c => {
+    let answered = dimension.answer.test(answers) && (!dimension.alsoRequires || dimension.alsoRequires.test(answers));
+    if (dimension.key === "deadline") {
+      answered = !sourceContext(answers).conflictingDates.length && statements.some(text => dimension.answer.test(text) &&
+        (!/\b(?:photos|images|assets|content|logo|copy|text)\b/i.test(text) ||
+          /\b(?:launch|go live|project deadline|site due)\b/i.test(text)));
+    }
+    if (answered) continue;
+    const base = 'core-' + dimension.key;
+    // A partially answered card can still need a follow-up question.
+    let id = base;
+    while (claims.some(c => c.id === id && c.category !== "Missing")) id += "-more";
+    const existing = claims.find(c => {
+      if (c.category !== "Missing") return false;
       const text = c.title + " " + c.detail;
       return c.id === id || dimension.answer.test(text) || dimension.topic.test(text) ||
         (dimension.key === "assets" && c.category === "Missing" && /assets|content|photos|copy/i.test(text));
     });
-    if (relevant.some(c => c.category === "Confirmed" || c.category === "Excluded")) continue;
-    if (relevant.length) {
-      missing.push(relevant[0].id);
+    if (existing) {
+      missing.push(existing.id);
       continue;
     }
     missing.push(id);
@@ -349,6 +364,13 @@ export const proposal = "Proposed exclusion — needs client confirmation";
 export function withConfirmations(questions: readonly CandidateQuestion[], claims: readonly VerifiedClaim[]) {
   const combined = questions.filter(q => !("resolvedInTurn2" in q && q.resolvedInTurn2));
   for (const claim of claims) {
+    if (claim.category === "Missing") {
+      const dimension = dimensions.find(d => claim.id === "core-" + d.key || d.topic.test(claim.title));
+      const question = dimension?.question ?? (claim.detail.endsWith("?") ? claim.detail : "Can you clarify " + claim.title + "?");
+      if (!combined.some(q => q.impactedTaskIds.includes(claim.id) || q.question.trim().toLowerCase() === question.toLowerCase())) {
+        combined.push({id:"confirm-missing-" + claim.id, question, reason:"Missing project detail", impactedTaskIds:[claim.id]});
+      }
+    }
     if (claim.category !== "Confirmed") continue;
     for (const fork of claim.implementationForks) {
       const id = 'confirm-' + claim.id + '-' + fork.id;

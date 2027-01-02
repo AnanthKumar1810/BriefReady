@@ -1,7 +1,7 @@
 "use client";
 
 import { SessionControls } from "@/components/SessionControls";
-import { audit, clearAllLocalData, type Session, type AuditEntry } from "@/lib/storage";
+import { audit, clearAllLocalData, exportSessionJson, type Session, type AuditEntry } from "@/lib/storage";
 import { detectAndRedactPii } from "@/lib/redactor";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ClipboardCheck, RotateCcw, ShieldCheck } from "lucide-react";
@@ -31,6 +31,7 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
   const [hasDraft, setHasDraft] = useState(false);
   const [sourceKey, setSourceKey] = useState(0);
   const [reviewVersion, setReviewVersion] = useState(0);
+  const lastSavedRef = useRef<string | null>(null);
   const sourceVersion = useRef(0);
   const activeRequest = useRef<AbortController | null>(null);
   useEffect(() => () => {
@@ -48,6 +49,20 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
   const session = useMemo<Session>(() => ({
     version: 1, source, claims, questions, summary, mode, hasDraft, audit: ledger,reply,proposals,
   }), [source, claims, questions, summary, mode, hasDraft, ledger,reply,proposals]);
+
+  const latest = useRef(session);
+  useEffect(() => { latest.current = session; }, [session]);
+
+  // Validate the same redacted representation that autosave and export use.
+  function fits(patch: Partial<Session>) {
+    try {
+      exportSessionJson({ ...latest.current, ...patch });
+      return true;
+    } catch {
+      setAnalysisNotice("Draft limit reached. This change was not added. Export this draft before starting another.");
+      return false;
+    }
+  }
 
   const invalidateDraftRequest = useCallback(() => {
     sourceVersion.current++;
@@ -74,7 +89,7 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
   }, [invalidateDraftRequest]);
 
   function record(...entries: AuditEntry[]) {
-    if (entries.length) setLedger(current => [...current, ...entries]);
+    if (entries.length) setLedger(current => [...current, ...entries].slice(-10000));
   }
 
   function updateClaim(claim: VerifiedClaim) {
@@ -91,10 +106,12 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
         entries.push(audit("Fork Option Selected", claim.title + " — " + fork.title + " option " + fork.selectedOption));
       }
     }
+    const next = claims.some(item => item.id === claim.id)
+      ? claims.map(item => item.id === claim.id ? claim : item)
+      : [...claims, claim];
+    if (!fits({claims:next, audit:[...ledger,...entries].slice(-10000)})) return;
     record(...entries);
-    setClaims(current => current.some(item => item.id === claim.id)
-      ? current.map(item => item.id === claim.id ? claim : item)
-      : [...current, claim]);
+    setClaims(next);
   }
 
   function changeSource(text: string, newProject = false) {
@@ -139,7 +156,7 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
   }
 
   function resetWorkspace() {
-    if (!clearAllLocalData()) {
+    if (!clearAllLocalData(lastSavedRef.current)) {
       changeSource("", true);
       setSourceKey(k => k + 1);
       setAnalysisNotice("Workspace reset. Could not clear the saved draft. Allow browser storage and retry.");
@@ -159,7 +176,7 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
     : null, [evidence, selected, source]);
 
   async function requestDraft(draft: DraftInput) {
-    if (!draft.optIn || activeRequest.current) return;
+    if (mode === "ai" || !draft.optIn || activeRequest.current) return;
     const version = sourceVersion.current;
     const controller = new AbortController();
     activeRequest.current = controller;
@@ -174,9 +191,19 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
       if (version !== sourceVersion.current) return;
 
       // Imported drafts can reuse model IDs, including IDs from earlier runs.
-      const ids = new Map(result.claims.map(({ id }) => [id, crypto.randomUUID()]));
+      const current = latest.current;
+      const existing = new Map(current.claims.map(c => [c.title.trim().toLowerCase() + "\n" + c.exactQuote, c.id]));
+      const ids = new Map<string,string>();
+      const unique = result.claims.filter(c => {
+        const key = c.title.trim().toLowerCase() + "\n" + c.exactQuote;
+        const prior = existing.get(key);
+        const id = prior ?? crypto.randomUUID();
+        ids.set(c.id, id);
+        existing.set(key, id);
+        return !prior;
+      });
       const remapIds = (taskIds: string[]) => taskIds.flatMap((id) => ids.get(id) ?? []);
-      const importedClaims = result.claims.map((claim): VerifiedClaim => {
+      const importedClaims = unique.map((claim): VerifiedClaim => {
         const offsets = claim.quoteOffsets;
         return {
           ...claim,
@@ -191,9 +218,13 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
         id: crypto.randomUUID(),
         impactedTaskIds: remapIds(question.impactedTaskIds),
       }));
-      setClaims((current) => [...current, ...importedClaims]);
-      setQuestions((current) => [...current, ...importedQuestions]);
-      record(audit("AI Draft Verified", importedClaims.length + " claims checked against the message"));
+      const entry = audit("AI Draft Verified", importedClaims.length + " claims checked against the message");
+      const next = {claims:[...current.claims, ...importedClaims], questions:[...current.questions, ...importedQuestions],
+        summary:result.projectSummary, audit:[...current.audit,entry].slice(-10000)};
+      if (!fits(next)) return;
+      setClaims(next.claims);
+      setQuestions(next.questions);
+      record(entry);
       setComparison(result.beforeVerification);
       setSummary(result.projectSummary);
       setHasDraft(true);
@@ -236,21 +267,38 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
           </div>
           <span className="privacy-note"><ShieldCheck size={17} aria-hidden /> Manual work stays in this browser</span>
         </section>
-        <SessionControls session={session} restore={restore} reset={reset} />
+        <SessionControls lastSavedRef={lastSavedRef} session={session} restore={restore} reset={reset} />
         <div className="workspace">
-          <SourcePane key={"source-" + sourceKey} source={source} changeSource={changeSource} evidence={activeEvidence}
+          <SourcePane analyzed={mode === "ai"} key={"source-" + sourceKey} source={source} changeSource={changeSource} evidence={activeEvidence}
             step={step} cancel={()=>{invalidateDraftRequest();setAnalyzing(false);setMode("manual");setAnalysisNotice("Analysis cancelled. Add claims manually.");}} requestDraft={requestDraft} analyzing={analyzing} hasDraft={hasDraft} analysisNotice={analysisNotice} />
-          <ReviewWorkspace session={session} changeReply={(text,items)=>{setReply(text);setProposals(items);}}
-            applyDecision={next=>{setClaims(next.claims);setQuestions(next.questions);setLedger(next.audit);setProposals(next.proposals);setHasDraft(true);setEvidence(null);}}
+          <ReviewWorkspace session={session} changeReply={(text, items) => {
+              if (!fits({reply: text, proposals: items})) return;
+              setReply(text);
+              setProposals(items);
+            }}
+            applyDecision={next => {
+              const audit = next.audit.slice(-10000);
+              if (!fits({claims: next.claims, questions: next.questions, audit, proposals: next.proposals})) return;
+              setClaims(next.claims);
+              setQuestions(next.questions);
+              setLedger(audit);
+              setProposals(next.proposals);
+              setHasDraft(true);
+              setEvidence(null);
+            }}
             key={reviewVersion} source={source} claims={review.claims} report={readiness(review)} ranked={outputs.questions.items} selectedId={evidence?.id ?? null} showEvidence={showEvidence}
             addClaim={(claim) => {
-              record(audit("Manual Claim Added", claim.title));
+              const entry = audit("Manual Claim Added", claim.title);
+              if (!fits({claims:[...claims,claim],audit:[...ledger,entry].slice(-10000)})) return;
+              record(entry);
               setClaims(current => [...current, claim]);
             }}
             updateClaim={updateClaim}
-            addQuestion={(question) => setQuestions((current) => [...current, question])}
-            updateImpacts={(id, impactedTaskIds) => setQuestions((current) =>
-              current.map((question) => question.id === id ? { ...question, impactedTaskIds } : question))}
+            addQuestion={(question) => {const next=[...questions,question]; if(fits({questions:next})) setQuestions(next);}}
+            updateImpacts={(id, impactedTaskIds) => {
+              const next = questions.map(question => question.id === id ? { ...question, impactedTaskIds } : question);
+              if (fits({questions: next})) setQuestions(next);
+            }}
           />
         </div>
         <CompiledOutput key={reviewVersion} outputs={outputs} ledger={ledger} comparison={comparison} />
@@ -261,5 +309,6 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
 
 export default function Home() {
   const [session, setSession] = useState(0);
-  return <ErrorBoundary><BriefWorkspace key={session} reset={() => setSession((id) => id + 1)} /></ErrorBoundary>;
+  const reset = useCallback(() => setSession(id => id + 1), []);
+  return <ErrorBoundary><BriefWorkspace key={session} reset={reset} /></ErrorBoundary>;
 }

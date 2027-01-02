@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { AlertTriangle, Check, Pencil, Quote } from "lucide-react";
-import { approveClaim, ClaimCategorySchema, editClaim, type TrustFlag, type VerifiedClaim } from "@/lib/schemas";
+import { isApproved, approveClaim, ClaimCategorySchema, editClaim, type TrustFlag, type VerifiedClaim } from "@/lib/schemas";
 import { proposal, detectImplementationFork, inspectClaimEvidence } from "@/lib/trust-gate";
 
 type ClaimFields = Pick<VerifiedClaim, "title" | "detail" | "category" | "exactQuote">;
@@ -80,7 +80,7 @@ export function ClaimCard({ claim, source, selected, onSelect, onUpdate }: {
   const [confirmedClaim, setConfirmedClaim] = useState<VerifiedClaim | null>(null);
   const [error, setError] = useState("");
   const core = claim.id.startsWith("core-") && claim.category === "Missing";
-  const approved = claim.approvalState === "approved";
+  const approved = isApproved(claim);
   const verified = approved ? claim.meaningConfirmedByHuman : confirmedClaim === claim;
   const warnings = [...new Set(claim.trustFlags.map((flag) => warningLabels[flag]))];
 
@@ -94,7 +94,7 @@ export function ClaimCard({ claim, source, selected, onSelect, onUpdate }: {
   function approve() {
     const next = approveClaim(claim, verified);
     if (next === claim) {
-      setError("Add a quote that matches the message before approving this claim.");
+      setError("Check the quote and category first. Excluded, withdrawn or uncertain work cannot be confirmed.");
       return;
     }
     setError("");
@@ -123,7 +123,7 @@ export function ClaimCard({ claim, source, selected, onSelect, onUpdate }: {
           )}
           {warnings.length > 0 && <ul className="warning-list">{warnings.map((warning) => <li key={warning}><AlertTriangle size={13} aria-hidden />{warning}</li>)}</ul>}
           {claim.category === "Confirmed" && claim.source === "human" && !claim.exactQuote && (
-            <p className="warning-text">Without a quote, this approval expires on reload or import. Select Edit and paste the client’s exact words to keep it.</p>
+            <p className="warning-text">Select Edit and paste the client’s exact words before confirming this work.</p>
           )}
           {claim.category === "Confirmed" && claim.implementationForks.map((fork) => (
             <fieldset className="fork" key={fork.id}>

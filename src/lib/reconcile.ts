@@ -1,3 +1,4 @@
+import { isApproved } from "./schemas";
 import { audit, type Session } from "./storage";
 import { explicitForkExclusion, snapshot, verifyReconciliation } from "./reconcile-gate";
 import { detectImplementationFork, inspectClaimEvidence, reviewDetails, withConfirmations } from "./trust-gate";
@@ -123,6 +124,7 @@ export function acceptDiffProposal(s: Session, id: string, meaningConfirmed: boo
       approvalState: "approved",
       meaningConfirmedByHuman: true,
     };
+    if (!isApproved(updated)) return s;
     next.claims = s.claims.some((c) => c.id === claimId)
       ? s.claims.map((c) => (c.id === claimId ? updated : c))
       : [...s.claims, updated];

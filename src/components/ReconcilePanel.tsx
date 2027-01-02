@@ -1,3 +1,4 @@
+import { exceedsRequestLimit } from "@/lib/api-body";
 import { useEffect, useRef, useState } from "react";
 import { acceptDiffProposal, blocked, createManualTurn2Diff, rejectDiffProposal } from "@/lib/reconcile";
 import { snapshot } from "@/lib/reconcile-gate";
@@ -90,12 +91,18 @@ export function ReconcilePanel({ session, changeReply, applyDecision }: ReplyPro
       const turn1Questions = questions.map((q) => ({ id: q.id, question: mask(q.question, financial) }));
       await new Promise((r) => setTimeout(r, 0));
       if (controller.signal.aborted) return;
+      const body = JSON.stringify({ replyMessage: reply, turn1Claims, turn1Questions, optIn: true });
+      if (exceedsRequestLimit(body)) {
+        setManual(true);
+        setNotice("The reply and project details exceed 32 KB. Shorten the reply or continue manually.");
+        return;
+      }
       setStep(1);
       const response = await fetch("/api/reconcile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
-        body: JSON.stringify({ replyMessage: reply, turn1Claims, turn1Questions, optIn: true }),
+        body,
       });
       if (controller.signal.aborted) return;
       setStep(2);

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { chromium } from "playwright";
 
-const origin = "http://localhost:3000";
+const origin = process.env.AUDIT_ORIGIN || "http://localhost:3000";
 const home = await fetch(origin);
 assert.equal(home.status, 200);
 console.log("GET /", home.status);
@@ -65,7 +65,7 @@ try {
   assert(await button("Try a sample").evaluate(el => el.getBoundingClientRect().bottom <= innerHeight));
   await button("Try a sample").click();
   assert.equal(await mark.innerText(), "customers should book online");
-  assert.equal(await page.getByRole("article").count(), 2);
+  assert.equal(await page.getByRole("article").count(), 3);
   await button("Mobile layout").click();
   assert.equal(await mark.innerText(), "Should look good on phone");
   await button("Online booking").click();
@@ -136,14 +136,14 @@ try {
   await page.locator('input[type="file"]').setInputFiles({
     name: download.suggestedFilename(), mimeType: "application/json", buffer: Buffer.from(JSON.stringify(session)),
   });
-  await page.getByText("Needs Re-Approval", { exact: true }).waitFor();
-  assert.equal(await button("Approved").count(), 1);
+  await page.getByText("Needs Re-Approval", { exact: true }).nth(1).waitFor();
+  assert.equal(await button("Approved").count(), 0);
   assert.doesNotMatch(await output.innerText(), /Online booking/);
-  assert.match(await output.innerText(), /Mobile layout/);
+  assert.doesNotMatch(await output.innerText(), /Mobile layout/);
   await button("Wipe Local Data").click();
   await button("Try a sample").waitFor();
   assert.equal(await page.evaluate(() => localStorage.getItem("briefready:session:v1")), null);
-  console.log("Two approvals restored after reload. Export → forged quote → import expired only one approval. Wipe cleared browser storage.");
+  console.log("Two approvals restored after reload. Export → forged quote → import expired both external approvals. Wipe cleared browser storage.");
   assert.deepEqual(errors, []);
   assert.deepEqual(await page.evaluate(() => window.violations), []);
   console.log("Clean reset → boutique sample. 0 console errors, 0 page errors, 0 failed requests, 0 CSP violations.");
