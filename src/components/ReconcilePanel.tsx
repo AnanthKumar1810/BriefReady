@@ -137,11 +137,10 @@ export function ReconcilePanel({ session, changeReply, applyDecision }: ReplyPro
     <div className="stack reply-panel">
       <h2 id="review-title">Reconcile Reply (Turn 2)</h2>
       <p>
-        Paste your client&apos;s reply to your questions to review a clean Before/After diff without losing your
-        edits.
+        Compare the client’s reply with your existing scope. Your approvals stay intact until you accept a change.
       </p>
       {sample && (
-        <button className="button ghost" disabled={locked} onClick={() => update(sample.sampleReply)}>
+        <button className="button sample" disabled={locked} onClick={() => update(sample.sampleReply)}>
           Try matching client reply
         </button>
       )}
@@ -177,7 +176,7 @@ export function ReconcilePanel({ session, changeReply, applyDecision }: ReplyPro
           reply || "Your masked reply will appear here."
         )}
       </pre>
-      <ProviderNotice />
+      <div className="privacy-copy"><ProviderNotice /></div>
       <label className="check">
         <input
           type="checkbox"
@@ -308,24 +307,25 @@ export function ReconcilePanel({ session, changeReply, applyDecision }: ReplyPro
           </button>
         </form>
       )}
-      <strong>
+      <strong className="diff-count" aria-live="polite">
         Pending diffs {count("pending")} · Accepted {count("accepted")} · Rejected {count("rejected")}
       </strong>
       {proposals.map((p) => {
         const before = p.beforeSnapshot,
           verified = checked.includes(p.id);
         return (
-          <article className="claim-card stack" key={p.id}>
-            <strong>
+          <article className="claim-card stack" data-tone={p.action === "supersede_or_conflict" ? "Excluded" : p.proposedCategory} key={p.id}>
+            <strong className="badge">
               {labels[p.action]} · {p.decisionState}
             </strong>
+            <div className="diff">
             {before && (
-              <p>
+              <p className="before">
                 Before (Turn 1) · {before.category} · {before.title} {before.detail} {before.selectedForkOption}
               </p>
             )}
             {p.targetQuestionId && <p>{[...session.questions, ...questions].find((q) => q.id === p.targetQuestionId)?.question}</p>}
-            <p>
+            <p className="after">
               After (Turn 2) · {p.proposedCategory} ·{" "}
               {p.proposedForkOption && before ? (
                 <>
@@ -342,6 +342,7 @@ export function ReconcilePanel({ session, changeReply, applyDecision }: ReplyPro
                 </>
               )}
             </p>
+            </div>
             <p className="muted">{p.rationale}</p>
             <button
               className="quote-pill"
@@ -384,7 +385,7 @@ export function ReconcilePanel({ session, changeReply, applyDecision }: ReplyPro
                     Accept
                   </button>
                   <button
-                    className="button ghost"
+                    className="button ghost danger"
                     onClick={() => applyDecision(rejectDiffProposal(session, p.id))}
                   >
                     Reject

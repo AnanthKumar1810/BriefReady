@@ -4,7 +4,7 @@ import { SessionControls } from "@/components/SessionControls";
 import { audit, clearAllLocalData, exportSessionJson, type Session, type AuditEntry } from "@/lib/storage";
 import { detectAndRedactPii } from "@/lib/redactor";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ClipboardCheck, RotateCcw, ShieldCheck } from "lucide-react";
+import { ClipboardCheck, RotateCcw, ChevronRight } from "lucide-react";
 import { SourcePane } from "@/components/SourcePane";
 import { ReviewWorkspace } from "@/components/ReviewWorkspace";
 import { CompiledOutput } from "@/components/CompiledOutput";
@@ -252,22 +252,22 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
     <>
       <header className="topbar">
         <div className="shell topbar-inner">
-          <div className="brand"><span className="brand-icon"><ClipboardCheck size={22} aria-hidden /></span>BriefReady</div>
+          <div className="brand">
+            <span className="brand-icon"><ClipboardCheck size={20} aria-hidden /></span>
+            <h1>BriefReady<small>Evidence-Verified Project Scoping</small></h1>
+          </div>
+          <span className="mode"><span className="mode-dot" />{mode === "manual" ? "Local Manual Mode" : "AI-Assisted Mode"}</span>
+          <ol className="workflow" aria-label="Workflow">
+            {["Paste & Redact","Review & Approve","Share or Reconcile"].map((name,index) =>
+              <li key={name} className="stage">{index > 0 && <ChevronRight size={13} aria-hidden />}<span>{index+1}</span>{name}</li>)}
+          </ol>
           <div className="topbar-actions">
-            <span className="mode"><span className="mode-dot" />{mode === "manual" ? "Local Manual Mode" : "AI-Assisted Mode"}</span>
-            <button className="button ghost reset" onClick={resetWorkspace}><RotateCcw size={15} aria-hidden /> Reset / New Request</button>
+            <SessionControls lastSavedRef={lastSavedRef} session={session} restore={restore} reset={reset} />
+            <button aria-label="Reset / New Request" className="button ghost reset" onClick={resetWorkspace}><RotateCcw size={14} aria-hidden /> New Request</button>
           </div>
         </div>
       </header>
-      <main className="shell main">
-        <section className="intro" aria-labelledby="workspace-title">
-          <div>
-            <h1 id="workspace-title">From client message to <span>clear scope.</span></h1>
-            <p>Review what your client asked for, then turn approved scope into a brief you can share.</p>
-          </div>
-          <span className="privacy-note"><ShieldCheck size={17} aria-hidden /> Manual work stays in this browser</span>
-        </section>
-        <SessionControls lastSavedRef={lastSavedRef} session={session} restore={restore} reset={reset} />
+      <main className="shell main" data-stage={outputs.brief.items.length ? 3 : source.trim() ? 2 : 1}>
         <div className="workspace">
           <SourcePane analyzed={mode === "ai"} key={"source-" + sourceKey} source={source} changeSource={changeSource} evidence={activeEvidence}
             step={step} cancel={()=>{invalidateDraftRequest();setAnalyzing(false);setMode("manual");setAnalysisNotice("Analysis cancelled. Add claims manually.");}} requestDraft={requestDraft} analyzing={analyzing} hasDraft={hasDraft} analysisNotice={analysisNotice} />

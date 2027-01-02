@@ -62,6 +62,7 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
       <div className="panel-heading">
         <span className="section-icon"><FileText size={19} aria-hidden /></span>
         <div><h2 id="source-title">Client message</h2><p>Start with a WhatsApp message, email, or notes.</p></div>
+        <span className="counter">{source.length.toLocaleString("en-US")} / 12,000</span>
       </div>
       <label htmlFor="source-message" className="sr-only">Paste the client message</label>
       <textarea id="source-message" className="source-input" value={source}
@@ -74,7 +75,7 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
           }
         }}
         placeholder="Paste the client message here…" onChange={(event) => update(event.target.value)} />
-      <div className="source-meta"><span>{source.length === 12000 ? "Character limit reached" : hasDraft ? "Changing the message clears this review" : "Paste or type here"}</span><span>{source.length.toLocaleString("en-US")} / 12,000</span></div>
+      <div className="source-meta"><span>{source.length === 12000 ? "Character limit reached" : hasDraft ? "Changing the message clears this review" : "Drafts autosave on this device with detected contact details masked."}</span></div>
       {truncated && <p className="warning-text" role="alert">The end of your message was cut off. Please shorten your message before sending.</p>}
       <div className="sample-row">
         {!source.trim() && <button className="button primary" onClick={() => update(sampleClientMessages[0].message, sampleClientMessages[0].id)}>Try a sample</button>}
@@ -89,13 +90,13 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
           <h3><ScanLine size={16} aria-hidden /> Source evidence</h3>
           <div className="evidence-text" tabIndex={0}>
             {evidence.text.slice(0, evidence.offsets.start)}
-            <mark ref={markRef}>{evidence.text.slice(evidence.offsets.start, evidence.offsets.end)}</mark>
+            <mark key={evidence.tick} ref={markRef}>{evidence.text.slice(evidence.offsets.start, evidence.offsets.end)}</mark>
             {evidence.text.slice(evidence.offsets.end)}
           </div>
         </section>
       )}
       <section className="inset redaction" aria-labelledby="privacy-title">
-        <div className="privacy-header"><h3 id="privacy-title"><LockKeyhole size={16} aria-hidden /> PII redaction preview</h3><span className="badge">{findings.length} found</span></div>
+        <div className="privacy-header"><h3 id="privacy-title"><LockKeyhole size={16} aria-hidden /> PII redaction preview</h3><span className="badge">{findings.filter(f => !unmasked.includes(f.id)).length} masked locally</span></div>
         <p className="muted">{findings.length ? "Choose which detected details to mask in the draft preview." : source.trim() ? "No phone numbers, emails, UPI IDs, or keys detected." : "Paste a message to check for private details."}</p>
         {findings.length > 0 && (
           <>
@@ -122,14 +123,23 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
           </label>
           {unmasked.length > 0 && <p className="warning-text">Unchecked details will be included if you send this message.</p>}
           {tooLarge && <p role="alert">The redacted request exceeds 32 KB. Shorten it or continue manually.</p>}
-          <button className="button secondary" disabled={analyzed || tooLarge || !consent || !validLength || analyzing} aria-busy={analyzing}
+          <div className="actions">
+          <button className={source.trim() ? "button primary" : "button secondary"} aria-describedby="analysis-hint" aria-label={analyzing ? "Analyzing message…" : "Analyze with AI"} disabled={analyzed || tooLarge || !consent || !validLength || analyzing} aria-busy={analyzing}
             onClick={() => requestDraft({ ...preview, optIn: consent })}>
-            <Sparkles size={15} aria-hidden /> {analyzing ? "Analyzing message…" : "Analyze with AI"}
+            <Sparkles size={15} aria-hidden /> {analyzing ? "Analyzing message…" : "Analyze & Verify"}
           </button>
+          {!analyzing && <button className="button secondary" onClick={() => {
+            document.getElementById("review-scope")?.click();
+            requestAnimationFrame(() => {
+              document.getElementById("add-claim")?.click();
+              document.querySelector<HTMLInputElement>('.review-pane input[name="title"]')?.focus();
+            });
+          }}>Tag Manually (Offline)</button>}
+          </div>
           {analyzing && <Progress step={step} cancel={cancel}/>}
-          <p className="muted ai-note" role="status">{analyzing ? "Drafting claims and checking quotes. This can take a few seconds." : analysisNotice ||
+          <p id="analysis-hint" className="muted ai-note" role="status">{analyzing ? "Drafting claims and checking quotes. This can take a few seconds." : analysisNotice ||
             (preview.message.length > 12000 ? "Shorten the redacted message to 12,000 characters or fewer." :
-              truncated ? "Edit the message to enable AI analysis." : !validLength ? "Paste at least 10 characters or try a sample." : "You can add claims and questions manually at any time.")}</p>
+              truncated ? "Edit the message to enable AI analysis." : !validLength ? "Paste at least 10 characters or try a sample." : !consent ? "Check the consent box to analyze with AI, or tag manually." : "You can add claims and questions manually at any time.")}</p>
         </div>
       </section>
     </section>

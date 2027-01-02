@@ -105,10 +105,11 @@ export function ClaimCard({ claim, source, selected, onSelect, onUpdate }: {
   }
 
   return (
-    <article id={"claim-" + claim.id} tabIndex={-1} role={core ? "group" : undefined} className={`claim-card${selected ? " selected" : ""}`} onClick={(event) => {
+    <article data-tone={claim.approvalState === "needs_reapproval" ? "Unclear" : claim.category} id={"claim-" + claim.id} tabIndex={-1} role={core ? "group" : undefined} className={`claim-card${selected ? " selected" : ""}`} onClick={(event) => {
       if (!(event.target as HTMLElement).closest("button, input, textarea, select, label, form")) onSelect();
     }}>
       <div className="claim-head">
+        {!editing && <h3><button className="claim-title" onClick={onSelect} aria-pressed={selected}>{claim.title}</button></h3>}
         <div className="claim-badges">
           <span className={`badge category ${claim.category.toLowerCase()}`}>{claim.category}</span>
           <span className={`badge ${approved ? "confirmed" : claim.approvalState === "needs_reapproval" ? "unclear" : ""}`}>
@@ -119,7 +120,7 @@ export function ClaimCard({ claim, source, selected, onSelect, onUpdate }: {
       </div>
       {editing ? <ClaimForm initial={claim} onSave={save} onCancel={() => setEditing(false)} submitLabel="Save changes" /> : (
         <>
-          <h3><button className="claim-title" onClick={onSelect} aria-pressed={selected}>{claim.title}</button></h3>
+
           {claim.detail && <p className="claim-detail">{claim.detail}</p>}
           {claim.exactQuote && (
             <button className="quote-pill" onClick={onSelect} disabled={!claim.quoteOffsets}><Quote size={14} aria-hidden /><span>{claim.exactQuote}</span></button>

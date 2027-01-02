@@ -27,19 +27,21 @@ export function ReviewWorkspace({ session,changeReply,applyDecision,report, sour
   const visible = targets.length ? claims.filter(item => targets.includes(item.id)) : filter === "All" ? claims : claims.filter(({ category }) => category === filter);
 
   return (
-    <section className="panel review-pane" aria-labelledby="review-title">
-      <div className="actions"><button className="filter" aria-pressed={!second} onClick={()=>setSecond(false)}>Review scope</button>
-        <button className="filter" aria-pressed={second} onClick={()=>setSecond(true)}>Reconcile Reply (Turn 2)</button></div>
-      {second?<ReconcilePanel key={source} session={session} changeReply={changeReply} applyDecision={applyDecision}/>:<>
-      <div className="panel-heading spaced">
-        <div className="panel-heading"><span className="section-icon"><ClipboardCheck size={19} aria-hidden /></span><div><h2 id="review-title">Scope review</h2><p>Verify claims and approve what belongs in the brief.</p></div></div>
-        {!adding && <button className={source.trim() ? "button primary" : "button secondary"} onClick={() => setAdding(true)}><Plus size={16} aria-hidden /> Add Claim</button>}
-      </div>
+    <>
       <ReadinessBar report={report} select={(key, firstId) => {
+        setSecond(false);
         setFilter("All");
         setBlocker(key);
         requestAnimationFrame(() => document.getElementById("claim-" + firstId)?.focus());
       }} />
+    <section className="panel review-pane" aria-labelledby="review-title">
+      <div className="review-tabs"><button id="review-scope" className="filter" aria-pressed={!second} onClick={()=>setSecond(false)}>Review scope</button>
+        <button className="filter" aria-pressed={second} onClick={()=>setSecond(true)}>Reconcile Reply (Turn 2)</button></div>
+      {second?<ReconcilePanel key={source} session={session} changeReply={changeReply} applyDecision={applyDecision}/>:<>
+      <div className="panel-heading spaced">
+        <div className="panel-heading"><span className="section-icon"><ClipboardCheck size={19} aria-hidden /></span><div><h2 id="review-title">Scope review</h2><p>Verify claims and approve what belongs in the brief.</p></div></div>
+        {!adding && <button id="add-claim" className="button secondary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden /> Add Claim</button>}
+      </div>
       <div className="filters" role="group" aria-label="Filter claims">
         {(["All", ...ClaimCategorySchema.options] as const).map((category) => (
           <button key={category} className="filter" aria-pressed={!targets.length && filter === category} onClick={() => { setBlocker(""); setFilter(category); }}>
@@ -74,5 +76,6 @@ export function ReviewWorkspace({ session,changeReply,applyDecision,report, sour
       <QuestionsPanel claims={claims} questions={ranked} addQuestion={addQuestion} updateImpacts={updateImpacts} />
     </>}
     </section>
+    </>
   );
 }

@@ -19,6 +19,12 @@ export function ComparisonView({ summary }: { summary: Comparison | null }) {
   const absent = summary.unverifiedQuotes.filter(c => c.quoteStatus === "not_applicable");
   const unmatched = summary.unverifiedQuotes.filter(c => c.quoteStatus !== "not_applicable");
   return <div className="comparison">
+    <dl className="metrics">
+      <div><dt>Candidate claims</dt><dd>{summary.candidateCount}</dd></div>
+      <div><dt>Confirmed → Unclear</dt><dd>{summary.downgraded.length}</dd></div>
+      <div><dt>Missing details added</dt><dd>{summary.addedMissingDimensions.length}</dd></div>
+      <div><dt>Unverified quotes</dt><dd>{unmatched.length}</dd></div>
+    </dl>
     <p>Last AI analysis · {summary.candidateCount} candidate {summary.candidateCount === 1 ? "claim" : "claims"} before verification. Later edits are separate.</p>
     <h3>Quotes not found in the message ({unmatched.length})</h3>
     {unmatched.map(c => <p key={c.id}>{c.title} — check the quoted text</p>)}

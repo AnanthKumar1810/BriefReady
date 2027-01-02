@@ -10,7 +10,7 @@ import type { compileOutputs } from "@/lib/compiler";
 const tabs = ["Project Brief", "Deliverables Checklist", "Out of Scope", "Client Message", "Before & After Verification"] as const;
 const emptyMessages = [
   "Approve a Confirmed claim to start your project brief.",
-  "Approved Confirmed claims will appear as checklist items.",
+  "Verify a Confirmed claim and select Approve to add it to this checklist.",
   "Approve an Excluded claim or review a scope option to populate this section.",
   "Add a client question or approve a claim to prepare a message.",
 ];
@@ -65,11 +65,11 @@ export function CompiledOutput({ outputs, ledger, comparison }: { comparison: Co
   return (
     <section className="panel output" aria-labelledby="output-title">
       <div className="panel-heading spaced">
-        <div className="panel-heading"><span className="section-icon"><FileOutput size={19} aria-hidden /></span><div><h2 id="output-title">Project outputs</h2><p>Check unresolved details before sharing approved scope.</p></div></div>
+        <div className="panel-heading"><span className="section-icon"><FileOutput size={19} aria-hidden /></span><div><h2 id="output-title" aria-label="Project outputs">Ready to share</h2><p>Check unresolved details before sharing approved scope.</p></div></div>
         <div className="actions">
         <button className="button secondary small" disabled={!clientSections.length} onClick={() => window.print()}>Print / Save Client PDF</button>
         <button className="button primary small" disabled={!hasContent} onClick={copy}>
-          {toast === "Copied to clipboard" ? <Check size={16} aria-hidden /> : <Clipboard size={16} aria-hidden />} Copy
+          {toast === "Copied to clipboard" ? <Check className="copied" size={16} aria-hidden /> : <Clipboard size={16} aria-hidden />} Copy
         </button>
         </div>
       </div>
