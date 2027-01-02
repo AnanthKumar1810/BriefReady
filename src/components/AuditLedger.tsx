@@ -1,7 +1,7 @@
 import type { AuditEntry } from "@/lib/storage";
 
 export function AuditLedger({ entries }: { entries: AuditEntry[] }) {
-  return <details className="ledger">
+  return <details id="history" tabIndex={-1} className="ledger">
     <summary>Scope audit ledger ({entries.length})</summary>
     <p className="muted">Private review history. Imported entries come from the file and can be edited outside BriefReady.</p>
     <ol>{entries.map(({ timestamp, action, detail }, index) =>

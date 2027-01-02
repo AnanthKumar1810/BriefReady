@@ -4,7 +4,7 @@ import { SessionControls } from "@/components/SessionControls";
 import { audit, clearAllLocalData, exportSessionJson, type Session, type AuditEntry } from "@/lib/storage";
 import { detectAndRedactPii } from "@/lib/redactor";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ClipboardCheck, RotateCcw, ChevronRight } from "lucide-react";
+import { Layers, Plus, PanelLeft, FileText, ListChecks, History, Send, ShieldCheck, ChevronRight } from "lucide-react";
 import { SourcePane } from "@/components/SourcePane";
 import { ReviewWorkspace } from "@/components/ReviewWorkspace";
 import { CompiledOutput } from "@/components/CompiledOutput";
@@ -14,7 +14,7 @@ import { compileOutputs } from "@/lib/compiler";
 import { editClaim, type VerifiedClaim } from "@/lib/schemas";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { claimEvidence } from "@/components/ClaimCard";
-import { sampleClaims } from "@/lib/samples";
+import { sampleClaims, sampleClientMessages } from "@/lib/samples";
 import { readiness } from "@/lib/readiness";
 import { inspectClaimEvidence, reviewDetails } from "@/lib/trust-gate";
 
@@ -248,26 +248,62 @@ function BriefWorkspace({ reset }: { reset: () => void }) {
     }
   }
 
+  const project = sampleClientMessages.find(item => item.message === source);
+  const heading = project ? project.title.split(" (")[0] : source.trim() ? "Project scope" : "New project";
+  const [menu, setMenu] = useState(false);
+  const [area, setArea] = useState("intake");
+
+  function navigate(id: string) {
+    setMenu(false);
+    setArea(id);
+    const element = document.getElementById(id);
+    if (element instanceof HTMLDetailsElement) element.open = true;
+    requestAnimationFrame(() => {
+      element?.focus({preventScroll:true});
+      if (id === "intake" && element) element.scrollTop = 0;
+      element?.scrollIntoView?.({block:"start"});
+    });
+  }
+
   return (
     <>
-      <header className="topbar">
-        <div className="shell topbar-inner">
-          <div className="brand">
-            <span className="brand-icon"><ClipboardCheck size={20} aria-hidden /></span>
-            <h1>BriefReady<small>Evidence-Verified Project Scoping</small></h1>
-          </div>
-          <span className="mode"><span className="mode-dot" />{mode === "manual" ? "Local Manual Mode" : "AI-Assisted Mode"}</span>
-          <ol className="workflow" aria-label="Workflow">
-            {["Paste & Redact","Review & Approve","Share or Reconcile"].map((name,index) =>
-              <li key={name} className="stage">{index > 0 && <ChevronRight size={13} aria-hidden />}<span>{index+1}</span>{name}</li>)}
-          </ol>
-          <div className="topbar-actions">
-            <SessionControls lastSavedRef={lastSavedRef} session={session} restore={restore} reset={reset} />
-            <button aria-label="Reset / New Request" className="button ghost reset" onClick={resetWorkspace}><RotateCcw size={14} aria-hidden /> New Request</button>
-          </div>
+      <header className="rail" onKeyDown={event=>{if(event.key==="Escape") setMenu(false)}}>
+        <div className="brand">
+          <span className="brand-icon"><Layers size={22} aria-hidden /></span>BriefReady
+          <button className="mobile-menu" aria-expanded={menu} aria-controls="navigation" aria-label="Workspace menu" onClick={()=>setMenu(!menu)}><PanelLeft size={20}/></button>
         </div>
+        <button aria-label="Reset / New Request" title="Clear the current workspace and start again" className="button reset" onClick={()=>{resetWorkspace();navigate("intake")}}><Plus size={17} aria-hidden />New request</button>
+        <nav id="navigation" className={menu?"expanded":""} aria-label="Project navigation">
+          <p>Workspace</p>
+          {([
+            ["intake","Client message",FileText],
+            ["review","Scope review",ListChecks],
+            ["outputs","Client outputs",Send],
+            ["history","Activity log",History]
+          ] as const).map(([id,label,Icon])=>
+            <button key={id} aria-current={area===id?"location":undefined} onClick={()=>navigate(id)}>
+              <Icon size={17}/>{label}
+              {id==="review" && claims.length>0 && <span>{claims.length}</span>}
+            </button>)}
+        </nav>
+        <div className="storage">
+          <p>Session</p>
+          <SessionControls lastSavedRef={lastSavedRef} session={session} restore={restore} reset={reset} />
+        </div>
+        <div className="local-note"><ShieldCheck size={19}/><div>Local workspace<small>Drafts stay on this device</small></div></div>
       </header>
-      <main className="shell main" data-stage={outputs.brief.items.length ? 3 : source.trim() ? 2 : 1}>
+      <main className="shell main" onFocus={e=>{
+        const section=e.target.closest("#history,#outputs,#review,#intake");
+        if(section) setArea(section.id);
+      }}>
+        <div className="project-header">
+          <div className="breadcrumbs">Workspace <ChevronRight size={14}/> Project brief</div>
+          <div className="title-row">
+            <h1>{heading}</h1>
+            <span className="mode"><span className="mode-dot" />{mode === "manual" ? "Local Manual Mode" : "AI-Assisted Mode"}</span>
+          </div>
+          <p>{source.trim() ? "Check each requirement against the original message before sharing." : "Start with a client message. Review the scope, then share your brief."}</p>
+        </div>
         <div className="workspace">
           <SourcePane analyzed={mode === "ai"} key={"source-" + sourceKey} source={source} changeSource={changeSource} evidence={activeEvidence}
             step={step} cancel={()=>{invalidateDraftRequest();setAnalyzing(false);setMode("manual");setAnalysisNotice("Analysis cancelled. Add claims manually.");}} requestDraft={requestDraft} analyzing={analyzing} hasDraft={hasDraft} analysisNotice={analysisNotice} />

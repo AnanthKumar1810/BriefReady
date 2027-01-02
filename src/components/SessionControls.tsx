@@ -109,13 +109,13 @@ export function SessionControls({ session, restore, reset, lastSavedRef }: {
 
   return <section className="session-controls actions" aria-label="Draft storage">
 
-    <button aria-label="Export session" className="button ghost small" disabled={!active} onClick={download}><Download size={14} aria-hidden />Export</button>
+    <button aria-label="Export session" className="button ghost small" disabled={!active} onClick={download}><Download size={14} aria-hidden />Export session</button>
     <input hidden ref={input} type="file" accept=".json" onChange={event => {
       const file = event.target.files?.[0];
       event.target.value = "";
       if (file) void read(file);
     }} />
-    <button aria-label="Import session" className="button ghost small" onClick={() => input.current?.click()}><Upload size={14} aria-hidden />Import</button>
+    <button aria-label="Import session" className="button ghost small" onClick={() => input.current?.click()}><Upload size={14} aria-hidden />Import session</button>
     <button className="button ghost small danger" onClick={() => {
       if (!window.confirm("Wipe the saved BriefReady draft and clear this workspace?")) return;
       if (clearAllLocalData(lastSavedRef.current)) reset();

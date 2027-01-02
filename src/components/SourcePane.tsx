@@ -58,10 +58,10 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
   }
 
   return (
-    <section className="panel source-pane" aria-labelledby="source-title">
+    <section id="intake" tabIndex={-1} className="panel source-pane" aria-labelledby="source-title">
       <div className="panel-heading">
         <span className="section-icon"><FileText size={19} aria-hidden /></span>
-        <div><h2 id="source-title">Client message</h2><p>Start with a WhatsApp message, email, or notes.</p></div>
+        <div><h2 id="source-title">Client message</h2><p>Paste a WhatsApp message, email, or notes.</p></div>
         <span className="counter">{source.length.toLocaleString("en-US")} / 12,000</span>
       </div>
       <label htmlFor="source-message" className="sr-only">Paste the client message</label>
@@ -75,10 +75,10 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
           }
         }}
         placeholder="Paste the client message here…" onChange={(event) => update(event.target.value)} />
-      <div className="source-meta"><span>{source.length === 12000 ? "Character limit reached" : hasDraft ? "Changing the message clears this review" : "Drafts autosave on this device with detected contact details masked."}</span></div>
+      <div className="source-meta"><span>{source.length === 12000 ? "Character limit reached" : hasDraft ? "Changing the message clears this review" : "Detected contact details are masked in saved drafts."}</span></div>
       {truncated && <p className="warning-text" role="alert">The end of your message was cut off. Please shorten your message before sending.</p>}
       <div className="sample-row">
-        {!source.trim() && <button className="button primary" onClick={() => update(sampleClientMessages[0].message, sampleClientMessages[0].id)}>Try a sample</button>}
+        {!source.trim() && <button className="button example" onClick={() => update(sampleClientMessages[0].message, sampleClientMessages[0].id)}>Try a sample</button>}
         {sampleClientMessages.map((sample, index) => (
           <button key={sample.id} className="button sample" aria-pressed={activeSample === sample.id} onClick={() => update(sample.message, sample.id)}>
             {sampleLabels[index]}<ArrowUpRight size={13} aria-hidden />
@@ -96,7 +96,7 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
         </section>
       )}
       <section className="inset redaction" aria-labelledby="privacy-title">
-        <div className="privacy-header"><h3 id="privacy-title"><LockKeyhole size={16} aria-hidden /> PII redaction preview</h3><span className="badge">{findings.filter(f => !unmasked.includes(f.id)).length} masked locally</span></div>
+        <div className="privacy-header"><h3 id="privacy-title"><LockKeyhole size={16} aria-hidden /> Privacy check</h3><span className="badge">{findings.filter(f => !unmasked.includes(f.id)).length} masked locally</span></div>
         <p className="muted">{findings.length ? "Choose which detected details to mask in the draft preview." : source.trim() ? "No phone numbers, emails, UPI IDs, or keys detected." : "Paste a message to check for private details."}</p>
         {findings.length > 0 && (
           <>
@@ -126,7 +126,7 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
           <div className="actions">
           <button className={source.trim() ? "button primary" : "button secondary"} aria-describedby="analysis-hint" aria-label={analyzing ? "Analyzing message…" : "Analyze with AI"} disabled={analyzed || tooLarge || !consent || !validLength || analyzing} aria-busy={analyzing}
             onClick={() => requestDraft({ ...preview, optIn: consent })}>
-            <Sparkles size={15} aria-hidden /> {analyzing ? "Analyzing message…" : "Analyze & Verify"}
+            <Sparkles size={15} aria-hidden /> {analyzing ? "Analyzing message…" : "Analyze with AI"}
           </button>
           {!analyzing && <button className="button secondary" onClick={() => {
             document.getElementById("review-scope")?.click();
@@ -147,13 +147,15 @@ export function SourcePane({ source, changeSource, evidence, requestDraft, analy
 }
 
 export function ProviderNotice(){return <>
+          <p>Gemini may use submissions for training and human review. Keep confidential work in Manual Mode.</p>
+          <details><summary>Data handling and privacy</summary>
           <p className="muted" >
-            The public demo uses Gemini. Its billing tier is unverified. Under unpaid terms, Google may use prompts and responses to improve products and people may review them.
+            The hosted app uses Gemini. Its billing tier is unverified. Under unpaid terms, Google may use prompts and responses to improve products and people may review them.
             {" "}<a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer">Gemini data terms</a> vary by region.
             Use sample text or stay in Manual Mode for sensitive work. Remove personal and confidential details before sending.
           </p>
           <p className="muted">BriefReady does not save messages on the server. Drafts stay in this browser until wiped or reset. On deployments configured for OpenAI, API data is excluded from training by default and abuse logs may be kept for up to 30 days by default.</p>
-</>}
+</details></>}
 
 export function Progress({step,cancel}:{step:number;cancel:()=>void}){
   return <div role="status"><ol>{["Redacting PII","Sending redacted draft","Verifying quotes & flags"].map((s,i)=>
