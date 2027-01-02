@@ -17,8 +17,8 @@ function section<T>(
 ) {
   return {
     items,
-    markdown: [`## ${title}`, "", ...items.map(markdownLine)].join("\n").trimEnd(),
-    whatsapp: [`*${title}*`, ...items.map(whatsappLine)].join("\n"),
+    markdown: [`## ${title}`, "", ...items.map((item, index) => markdownLine(item, index))].join("\n").trimEnd(),
+    whatsapp: [`*${title}*`, ...items.map((item, index) => whatsappLine(item, index))].join("\n"),
   };
 }
 

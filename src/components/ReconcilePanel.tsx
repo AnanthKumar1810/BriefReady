@@ -302,7 +302,7 @@ export function ReconcilePanel({ session, changeReply, applyDecision }: ReplyPro
             Quote from redacted reply
             <textarea required name="quote" maxLength={400} />
           </label>
-          <button className="button primary" disabled={busy || !reply || proposals.length >= 30}>
+          <button type="submit" className="button primary" disabled={busy || !reply || proposals.length >= 30}>
             Add update for review
           </button>
         </form>

@@ -13,9 +13,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npx next typegen
-      - run: npx tsc --noEmit
+      - run: npm ci --ignore-scripts
+      - run: node_modules/.bin/next typegen
+      - run: node_modules/.bin/tsc --noEmit
       - run: npm run lint
       - run: npm test
       - run: npm run eval
