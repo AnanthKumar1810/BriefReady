@@ -147,6 +147,7 @@ export function ReconcilePanel({ session, changeReply, applyDecision }: ReplyPro
       <label>
         Client reply
         <textarea
+          id="client-reply"
           rows={5}
           disabled={locked}
           maxLength={12000}
