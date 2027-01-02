@@ -5,6 +5,8 @@ import { GeminiQuotaError } from "@/lib/gemini";
 import { DRAFT_TIMEOUT_MS, generateDraft, getDraftConfig, parseDraft } from "@/lib/draft-extraction";
 import { verifyExtraction } from "@/lib/trust-gate";
 
+export const maxDuration = 30;
+
 const requestSchema = z.strictObject({
   message: z.string(),
   optIn: z.literal(true),

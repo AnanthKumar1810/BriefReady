@@ -3,6 +3,8 @@ import { compareReply, replyRequest } from "@/lib/reply-provider";
 import { checkAnalyzeRateLimit, getAnalyzeClientIp } from "@/lib/rate-limit";
 import { GeminiQuotaError } from "@/lib/gemini";
 
+export const maxDuration = 30;
+
 export async function POST(request: Request) {
   const body = await readPayload(request);
   if (body instanceof Response) return body;

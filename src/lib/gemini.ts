@@ -10,6 +10,7 @@ const geminiResponse = z.object({
 });
 
 export class GeminiQuotaError extends Error {}
+export class GeminiTransientError extends Error {}
 
 export async function generateGeminiDraft({
   apiKey, model, message, instructions, schema, signal,
@@ -39,7 +40,12 @@ export async function generateGeminiDraft({
       }),
       signal,
     },
-  );
+  ).catch((error) => {
+    if (signal.aborted) throw error;
+    throw new GeminiTransientError("Gemini network failure");
+  });
+  if (response.status === 408 || response.status >= 500)
+    throw new GeminiTransientError("Gemini temporarily unavailable");
   if (response.status === 429) throw new GeminiQuotaError();
   if (!response.ok) throw new Error("Gemini request failed");
 
